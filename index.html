@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru" style="background-color: #18100a; color: #f5f5f4;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Play — Настольные игры</title>
+    <meta name="theme-color" content="#18100a" />
+    <meta name="description" content="Модульная платформа настольных игр: Каркассон и классические настольные игры локально, с ИИ и онлайн по одной ссылке." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Play" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <script data-cfasync="false">
+      (function () {
+        function sendDiag(type, msg, extra) {
+          try {
+            fetch('/api/client-log', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                type: type,
+                msg: String(msg || ''),
+                extra: String(extra || ''),
+                ua: navigator.userAgent,
+                url: location.href
+              })
+            }).catch(function () {});
+          } catch (e) {}
+        }
+
+        function showErrorOverlay(title, detail) {
+          var el = document.getElementById('play-diag-overlay');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = 'play-diag-overlay';
+            el.style.cssText =
+              'position:fixed;inset:0;z-index:99999;background:#18100a;color:#fde68a;padding:24px;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;';
+            document.body.appendChild(el);
+          }
+          el.innerHTML =
+            '<div style="max-width:420px;background:#291d12;border:2px solid #d97706;border-radius:16px;padding:20px;">' +
+            '<h3 style="margin:0 0 10px;font-size:1.125rem;color:#fef3c7;">' + title + '</h3>' +
+            '<pre style="white-space:pre-wrap;word-break:break-word;font-size:0.875rem;color:#fca5a5;background:#140d07;padding:10px;border-radius:8px;text-align:left;max-height:220px;overflow:auto;">' +
+            detail +
+            '</pre>' +
+            '<button onclick="location.href=\'/?v=\'+Date.now()" style="margin-top:14px;padding:10px 18px;border-radius:10px;border:none;background:#f59e0b;color:#18100a;font-weight: 500;font-size:1rem;cursor:pointer;">Обновить (сбросить кэш)</button>' +
+            '</div>';
+        }
+
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) {
+              var src = e.target.src || e.target.href || 'unknown-asset';
+              if (String(src).indexOf('cloudflareinsights') !== -1) return;
+              sendDiag('asset_load_error', src, '');
+              showErrorOverlay('Ошибка загрузки файла ресурса', 'Не удалось загрузить: ' + src);
+              return;
+            }
+            var errText = (e.message || 'Unknown error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0);
+            sendDiag('runtime_error', errText, e.error && e.error.stack ? e.error.stack : '');
+            showErrorOverlay('Ошибка выполнения на устройстве', errText);
+          },
+          true
+        );
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Promise rejected';
+          sendDiag('unhandled_rejection', reason, '');
+        });
+
+        sendDiag('page_boot', 'HTML loaded', '');
+      })();
+    </script>
+  </head>
+  <body style="background-color: #18100a; color: #f5f5f4; margin: 0; padding: 0;">
+    <div id="root">
+      <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #18100a; color: #fde68a; font-family: Georgia, serif; gap: 12px;">
+        <div style="font-size: 1.5rem; font-weight: 500;">PLAY.OREKI.CO</div>
+        <div style="font-size: 1rem; color: #a8a29e;">Загрузка игровой платформы…</div>
+      </div>
+    </div>
+    <script data-cfasync="false" type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

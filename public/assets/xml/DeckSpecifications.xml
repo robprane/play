@@ -1,0 +1,4038 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="transfer2html.xsl" type="text/xsl"?>
+<!-- Decks xmlns="http://www.example.org/CarcassonneCardSpecificationsShema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.example.org/CarcassonneCardSpecificationsShema CarcassonneCardSpecificationsShema.xsd " -->
+<Decks>
+  <Deck name="Basic">
+  	<Stack name="Basic_start" shuffle="false">
+  		<TileSpecId>03</TileSpecId>
+  	</Stack>
+    <Stack name="Basic_cards" shuffle="true">
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>05</TileSpecId>
+      <TileSpecId>05</TileSpecId>
+      <TileSpecId>06</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>08</TileSpecId>
+      <TileSpecId>08</TileSpecId>
+      <TileSpecId>09</TileSpecId>
+      <TileSpecId>09</TileSpecId>
+      <TileSpecId>09</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>11</TileSpecId>
+      <TileSpecId>11</TileSpecId>
+      <TileSpecId>11</TileSpecId>
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>14</TileSpecId>
+      <TileSpecId>14</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>16</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>18</TileSpecId>
+      <TileSpecId>18</TileSpecId>
+      <TileSpecId>19</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>23</TileSpecId>
+    </Stack>
+    <Stack name="Basic_tutorial" shuffle="false">
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>08</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>18</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>14</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_RainersDeck" shuffle="false">
+      <TileSpecId>400</TileSpecId>
+      <TileSpecId>401</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>403</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>401</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>403</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_HeikosDeck" shuffle="false">
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>401</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>403</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>401</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>403</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_fieldPoints" shuffle="false">
+      <TileSpecId>500</TileSpecId>
+      <TileSpecId>501</TileSpecId>
+      <TileSpecId>502</TileSpecId>
+      <TileSpecId>503</TileSpecId>
+      <TileSpecId>504</TileSpecId>
+      <TileSpecId>505</TileSpecId>
+      <TileSpecId>506</TileSpecId>
+      <TileSpecId>507</TileSpecId>
+      <TileSpecId>508</TileSpecId>
+      <TileSpecId>509</TileSpecId>
+    </Stack>
+    <Stack name="Festival_Only" shuffle="false">
+      <TileSpecId>500</TileSpecId>
+      <TileSpecId>501</TileSpecId>
+      <TileSpecId>502</TileSpecId>
+      <TileSpecId>503</TileSpecId>
+      <TileSpecId>504</TileSpecId>
+      <TileSpecId>505</TileSpecId>
+      <TileSpecId>506</TileSpecId>
+      <TileSpecId>507</TileSpecId>
+      <TileSpecId>508</TileSpecId>
+      <TileSpecId>509</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_brokenBorder" shuffle="false">
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_shortForEndscore" shuffle="false">
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>12</TileSpecId>      
+    </Stack>
+    <Stack name="testDeck_closeStreet" shuffle="false">
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>22</TileSpecId>      
+    </Stack>
+    <Stack name="testDeck_cityBugId8" shuffle="false">
+      <TileSpecId>11</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>14</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>08</TileSpecId> 
+    </Stack>                                
+    <Stack name="testDeck_fieldBugId8" shuffle="false">
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>08</TileSpecId>       
+    </Stack>                        
+    <Stack name="testDeck_cityTest" shuffle="false">
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId> 
+    </Stack>
+    <Stack name="testDeck_lastCountingTwice" shuffle="false">
+      <TileSpecId>04</TileSpecId> 
+    </Stack>
+    <Stack name="testDeck_crashArrayException" shuffle="false">
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>21</TileSpecId> 
+    </Stack>
+    <Stack name="testDeck_crashNullPointerException" shuffle="false">
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>02</TileSpecId>  
+    </Stack>
+    <Stack name="testDeck_castleDoublePiece" shuffle="false">
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>08</TileSpecId>        
+    </Stack>     
+    <Stack name="testDeck_shortNonMatching" shuffle="false">
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>02</TileSpecId>        
+    </Stack>
+    <Stack name="testDeck_2FollowersOnField" shuffle="false">
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>19</TileSpecId>              
+    </Stack>
+    <Stack name="testDeck_endscoringTest" shuffle="false">
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>06</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>19</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>00</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>07</TileSpecId>                    
+    </Stack>    
+    <TileSpec id="00">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.18"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="01">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>1</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="02">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>1</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.5" y="0.5"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="03">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.1" y="0.25" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.4" y="0.52" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.75" y="0.8" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="04">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.7" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="05">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.6" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.34" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="06">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.6" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.34" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="07">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.82"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.82" y="0.45" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.18" y="0.45" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="08">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.18"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.67" y="0.7" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.5"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="09">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.55" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.67" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.82" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="10">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.55" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.47" y="0.6" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="11">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.42" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.6"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.75" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.25" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.20" y="0.52"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="12">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.25" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.67" y="0.7" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="13">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.25" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.67" y="0.7" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="14">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.23" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.67" y="0.63" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="15">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.23" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.67" y="0.63" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="16">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.5" y="0.35"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.6" y="0.9" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="17">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.35"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.6" y="0.9" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="18">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.5" y="0.35"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.77" y="0.9" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.23" y="0.9" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="19">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.35"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.77" y="0.9" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.23" y="0.9" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="20">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.22"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.52" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="21">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.75" y="0.22"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.52" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="22">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.88" y="0.5" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.88" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.25" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="23">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>1</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.25" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.88" y="0.5" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.88" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.25" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+    <Deck name="River">
+      <Stack name="River_start" shuffle="false">
+        <TileSpecId>100</TileSpecId>
+        <TileSpecId>101</TileSpecId>
+      </Stack>
+      <Stack name="River_cards" shuffle="true">
+        <TileSpecId>102</TileSpecId>
+        <TileSpecId>103</TileSpecId>
+        <TileSpecId>104</TileSpecId>
+        <TileSpecId>105</TileSpecId>
+        <TileSpecId>106</TileSpecId>
+        <TileSpecId>108</TileSpecId>
+        <TileSpecId>107</TileSpecId>
+        <TileSpecId>109</TileSpecId>
+        <TileSpecId>110</TileSpecId>  
+      </Stack>
+      <Stack name="River_end" shuffle="false">
+        <TileSpecId>111</TileSpecId>
+      </Stack>
+      <Stack name="River_tutorial" shuffle="false">
+        <TileSpecId>110</TileSpecId>
+        <TileSpecId>106</TileSpecId>
+        <TileSpecId>102</TileSpecId>
+        <TileSpecId>103</TileSpecId>
+        <TileSpecId>107</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>12</TileSpecId>
+        <TileSpecId>05</TileSpecId>
+        <TileSpecId>00</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+      </Stack>          
+      <Stack name="testDeck_riverWrongPlaces" shuffle="false">
+        <TileSpecId>108</TileSpecId>
+        <TileSpecId>109</TileSpecId>
+        <TileSpecId>106</TileSpecId>
+        <TileSpecId>110</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>02</TileSpecId>                 
+      </Stack>
+      <Stack name="testDeck_riverCheck" shuffle="false">
+        <TileSpecId>106</TileSpecId>
+        <TileSpecId>102</TileSpecId>
+        <TileSpecId>104</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>00</TileSpecId>
+        <TileSpecId>04</TileSpecId>        
+      </Stack>
+      <Stack name="testDeck_PicHerd" shuffle="false">
+        <TileSpecId>104</TileSpecId>
+        <TileSpecId>107</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>04</TileSpecId>
+        <TileSpecId>04</TileSpecId>
+      </Stack>
+      <Stack name="TradersAndBuilders_PigAndPicHerd" shuffle="false">
+        <TileSpecId>104</TileSpecId>
+        <TileSpecId>107</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>04</TileSpecId>
+        <TileSpecId>04</TileSpecId>
+        <TileSpecId>301</TileSpecId>
+      </Stack>
+      <Stack name="testDeck_followerSaveError" shuffle="false">
+        <TileSpecId>109</TileSpecId>
+        <TileSpecId>104</TileSpecId>
+        <TileSpecId>103</TileSpecId>
+        <TileSpecId>105</TileSpecId>
+        <TileSpecId>102</TileSpecId>
+        <TileSpecId>107</TileSpecId>
+        <TileSpecId>106</TileSpecId>
+        <TileSpecId>110</TileSpecId>
+        <TileSpecId>108</TileSpecId>
+        <TileSpecId>111</TileSpecId>
+        <TileSpecId>312</TileSpecId>
+        <TileSpecId>15</TileSpecId>
+        <TileSpecId>21</TileSpecId>
+        <TileSpecId>14</TileSpecId>
+        <TileSpecId>22</TileSpecId>
+        <TileSpecId>401</TileSpecId>
+        <TileSpecId>4</TileSpecId>
+        <TileSpecId>6</TileSpecId>
+        <TileSpecId>319</TileSpecId>
+        <TileSpecId>9</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>210</TileSpecId>
+        <TileSpecId>305</TileSpecId>
+        <TileSpecId>201</TileSpecId>
+        <TileSpecId>205</TileSpecId>
+        <TileSpecId>208</TileSpecId>
+        <TileSpecId>18</TileSpecId>
+        <TileSpecId>404</TileSpecId>
+        <TileSpecId>212</TileSpecId>
+        <TileSpecId>304</TileSpecId>
+        <TileSpecId>16</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>17</TileSpecId>
+        <TileSpecId>215</TileSpecId>
+        <TileSpecId>301</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>508</TileSpecId>
+        <TileSpecId>200</TileSpecId>
+        <TileSpecId>21</TileSpecId>
+        <TileSpecId>12</TileSpecId>
+        <TileSpecId>0</TileSpecId>
+        <TileSpecId>504</TileSpecId>
+        <TileSpecId>507</TileSpecId>
+        <TileSpecId>23</TileSpecId>
+        <TileSpecId>2</TileSpecId>
+        <TileSpecId>302</TileSpecId>
+        <TileSpecId>209</TileSpecId>
+        <TileSpecId>1</TileSpecId>
+        <TileSpecId>5</TileSpecId>
+        <TileSpecId>21</TileSpecId>
+        <TileSpecId>314</TileSpecId>
+        <TileSpecId>15</TileSpecId>
+        <TileSpecId>22</TileSpecId>
+        <TileSpecId>405</TileSpecId>
+        <TileSpecId>313</TileSpecId>
+        <TileSpecId>14</TileSpecId>
+        <TileSpecId>202</TileSpecId>
+        <TileSpecId>7</TileSpecId>
+        <TileSpecId>203</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>3</TileSpecId>
+        <TileSpecId>509</TileSpecId>
+        <TileSpecId>20</TileSpecId>
+        <TileSpecId>206</TileSpecId>
+      </Stack>
+    <TileSpec id="100">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="101">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="RIVER"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="RIVER"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.18" y="0.20"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.2" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.88" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="102">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="RIVER"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.33" y="0.33"/>
+      </AreaDefinition>
+      <AreaDefinition>
+      	<ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+      <AreaDefinition>
+      	<ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="103">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="RIVER"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="RIVER"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.22"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.0" y="0.0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="104">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="RIVER"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <Special>PIG</Special>
+        <FollowerPosition x="0.8" y="0.35" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="105">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+       
+        <FollowerPosition x="0.4" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+       
+        <FollowerPosition x="0.85" y="0.2" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.6" y="0.5" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.3" y="0.9" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.45" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="106">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="RIVER"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.12" y="0.3"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.2" y="0.7" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.88" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="107">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.15" y="0.15"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+       
+        <FollowerPosition x="0.8" y="0.25" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0.5" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="108">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+       
+        <FollowerPosition x="0.30" y="0.15"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.75" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+       
+        <FollowerPosition x="0.55" y="0.44" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="109">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+       
+        <FollowerPosition x="0.15" y="0.20"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+       
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+       
+        <FollowerPosition x="0.65" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.75" y="0.45" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+       
+        <FollowerPosition x="0.88" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+       
+        <FollowerPosition x="0.15" y="0.75" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="110">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="RIVER"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="RIVER"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.25" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0" y="0" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.84" y="0.9" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="111">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="RIVER"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+      	<ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>VOLCANO</Special>
+        <FollowerPosition x="0.8" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0" y="0"/>
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+  <Deck name="TavernsAndCathedrals">
+    <Stack name="TavernsAndCathedrals_basic" shuffle="true">
+      <TileSpecId>200</TileSpecId>
+      <TileSpecId>201</TileSpecId>
+      <TileSpecId>202</TileSpecId>
+      <TileSpecId>203</TileSpecId>
+      <TileSpecId>204</TileSpecId>
+      <TileSpecId>205</TileSpecId>
+      <TileSpecId>206</TileSpecId>
+      <TileSpecId>207</TileSpecId>
+      <TileSpecId>208</TileSpecId>
+      <TileSpecId>209</TileSpecId>
+      <TileSpecId>209</TileSpecId>
+      <TileSpecId>210</TileSpecId>
+      <TileSpecId>211</TileSpecId>
+      <TileSpecId>212</TileSpecId>
+      <TileSpecId>213</TileSpecId>
+      <TileSpecId>214</TileSpecId>
+      <TileSpecId>215</TileSpecId>
+      <TileSpecId>216</TileSpecId>
+    </Stack>
+    <Stack name="TavernsAndCathedrals_tutorial" shuffle="false">
+      <TileSpecId>05</TileSpecId>
+      <TileSpecId>201</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>210</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>209</TileSpecId>
+      <TileSpecId>206</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>200</TileSpecId>
+      <TileSpecId>201</TileSpecId>      
+    </Stack>
+    <Stack  name="centerConnector_field" shuffle="false">
+      <TileSpecId>200</TileSpecId>
+      <TileSpecId>208</TileSpecId>
+      <TileSpecId>209</TileSpecId>
+      <TileSpecId>210</TileSpecId>
+    </Stack>
+    <Stack  name="threeCitiesAdjacent_field" shuffle="false">
+      <TileSpecId>213</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>01</TileSpecId>
+    </Stack>
+    <Stack  name="cathedral_test" shuffle="false">
+      <TileSpecId>200</TileSpecId>
+      <TileSpecId>209</TileSpecId>
+      <TileSpecId>208</TileSpecId>
+      <TileSpecId>210</TileSpecId>
+      <TileSpecId>201</TileSpecId>
+      <TileSpecId>205</TileSpecId>
+    </Stack>
+    <TileSpec id="200">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.45" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.13" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="201">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.45" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.48" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.6" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="202">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.78" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.46" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.68" y="0.75" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.52" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="203">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.15" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.55"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.85"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.9"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.35" y="0.75"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.45"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="204">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.15"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.27" y="0.27" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.6" y="0.3" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.75"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="205">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.22"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.8" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.2" y="0.65" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="206">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.55" y="0.1"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.65" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.32" y="0.46" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="207">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.4" y="0.22"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.44" y="0.47" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.78" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="208">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>1</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.14"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.87" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.1" y="0.58" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.5"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="209">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>1</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CATHEDRAL</Special>
+        <FollowerPosition x="0.7" y="0.76" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="210">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.15" y="0.48" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.18" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="211">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.82" y="0.52" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.77" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.87" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.26" y="0.82" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.5" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="212">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.2" y="0.20"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.32" />
+      </AreaDefinition>
+      <AreaDefinition>        
+        <ConnectorIndex>7</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.48" y="0.85" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.21" y="0.88" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="213">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.1"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.83" y="0.42"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.58" y="0.77" />
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.11" y="0.6" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="214">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <FollowerPosition x="0.32" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.52" y="0.1" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <FollowerPosition x="0.78" y="0.1" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.25" y="0.48"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.73" y="0.83" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.51" y="0.89" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.87" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="215">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.15"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.13" y="0.48" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.23" y="0.75" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="216">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>PENNANT</Special>
+        <FollowerPosition x="0.2" y="0.27"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.36" y="0.73" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <Special>TAVERN</Special>
+        <FollowerPosition x="0.85" y="0.53" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.87" />
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+  <Deck name="TradersAndBuilders">
+    <Stack name="TradersAndBuilders_basic" shuffle="true">
+      <TileSpecId>300</TileSpecId>
+      <TileSpecId>301</TileSpecId>
+      <TileSpecId>302</TileSpecId>
+      <TileSpecId>303</TileSpecId>
+      <TileSpecId>304</TileSpecId>
+      <TileSpecId>305</TileSpecId>
+      <TileSpecId>306</TileSpecId>
+      <TileSpecId>307</TileSpecId>
+      <TileSpecId>308</TileSpecId>
+      <TileSpecId>309</TileSpecId>
+      <TileSpecId>310</TileSpecId>
+      <TileSpecId>311</TileSpecId>
+      <TileSpecId>312</TileSpecId>
+      <TileSpecId>313</TileSpecId>
+      <TileSpecId>314</TileSpecId>
+      <TileSpecId>315</TileSpecId>
+      <TileSpecId>316</TileSpecId>
+      <TileSpecId>317</TileSpecId>
+      <TileSpecId>318</TileSpecId>
+      <TileSpecId>319</TileSpecId>
+      <TileSpecId>320</TileSpecId>
+      <TileSpecId>321</TileSpecId>
+      <TileSpecId>322</TileSpecId>
+      <TileSpecId>323</TileSpecId>
+    </Stack>
+    <Stack name="TradersAndBuilders_tutorial" shuffle="false">
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>23</TileSpecId>
+      <TileSpecId>17</TileSpecId>
+      <TileSpecId>05</TileSpecId>
+      <TileSpecId>22</TileSpecId>
+      <TileSpecId>10</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>304</TileSpecId>
+      <TileSpecId>315</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>21</TileSpecId>
+      <TileSpecId>317</TileSpecId>
+      <TileSpecId>305</TileSpecId>      
+      <TileSpecId>21</TileSpecId>
+    </Stack>
+    <Stack name="TradersAndBuilders_ResourceCheck" shuffle="false">
+      <TileSpecId>300</TileSpecId>
+      <TileSpecId>302</TileSpecId>
+      <TileSpecId>311</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+    </Stack>
+    <TileSpec id="300">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.52" y="0.54"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="301">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.82"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.45" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="302">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.45" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="303">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.54" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.83"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.13" y="0.53"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="304">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.81" y="0.64"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.87"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.2" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.11" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.15" y="0.3"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="305">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.42" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.6" y="0.77"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="306">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.17" y="0.18" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <FollowerPosition x="0.81" y="0.24"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.48"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.8"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.15" y="0.75"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="307">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.87" y="0.45"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.67" y="0.86"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.87"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="308">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CLOTH</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <FollowerPosition x="0.87" y="0.2"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.86" y="0.44"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <FollowerPosition x="0.88" y="0.7"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.67" y="0.86"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.87"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="309">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.77" y="0.17" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.48"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.81" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.51" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.21" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.11" y="0.54"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.5"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="310">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.81" y="0.54"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.49" y="0.82"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.23" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="311">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.51" y="0.1" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CLOTH</Special>
+        <FollowerPosition x="0.4" y="0.6"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.88" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.26" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="312">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CLOTH</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.89" y="0.45"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.53" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.6" y="0.57"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="313">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROP</Special>
+        <FollowerPosition x="0.47" y="0.2" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.51" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="314">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>CLOTH</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.2" y="0.63"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="315">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <FollowerPosition x="0.31" y="0.1"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.13"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.4" y="0.47" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.83"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="316">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.55" y="0.1" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.41" y="0.45"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.48" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="317">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>CLOTH</Special>
+        <FollowerPosition x="0.54" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.83"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.13" y="0.53"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="318">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.51" y="0.1" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.4" y="0.6"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.88" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.26" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="319">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <FollowerPosition x="0.88" y="0.24"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.48"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.78" y="0.8"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.49" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.27" y="0.8"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="320">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.45" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="321">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.42" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.6" y="0.77"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="322">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.47" y="0.18" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.88"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="323">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>WINE</Special>
+        <FollowerPosition x="0.56" y="0.18" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.73" y="0.87"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.48" y="0.88"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.24" y="0.88"/>
+        <AdditionalConnectorOfInterest>1</AdditionalConnectorOfInterest>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.11" y="0.4"/>
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+  <Deck name="CropCircles">
+    <Stack name="CropCircles_basic" shuffle="true">
+      <TileSpecId>400</TileSpecId>
+      <TileSpecId>401</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>403</TileSpecId>
+      <TileSpecId>404</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+    </Stack>
+    <Stack name="CropCircles_tutorial" shuffle="false">
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>15</TileSpecId>
+      <TileSpecId>23</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+      <TileSpecId>400</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>13</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_crop_Big" shuffle="false">
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>204</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>306</TileSpecId>
+      <TileSpecId>405</TileSpecId>
+      <TileSpecId>03</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>205</TileSpecId>
+    </Stack>
+    <Stack name="testDeck_crop_LastCardIsCrop" shuffle="false">
+      <TileSpecId>02</TileSpecId>
+      <TileSpecId>07</TileSpecId>
+      <TileSpecId>04</TileSpecId>
+      <TileSpecId>402</TileSpecId>
+    </Stack>
+    <TileSpec id="400" cropCicleOption="FIELD">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.18" y="0.45"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.48"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="401" cropCicleOption="FIELD">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.8" y="0.35"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.17" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.31" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="402" cropCicleOption="CITY">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.47" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.17" y="0.24"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="403" cropCicleOption="CITY">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.24" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.37" y="0.86"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="404" cropCicleOption="ROAD">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.22" y="0.29"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.15" y="0.74"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="405" cropCicleOption="ROAD">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <FollowerPosition x="0.25" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <Special>CROPCIRCLE</Special>
+        <FollowerPosition x="0.48" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.15" y="0.74"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.14" y="0.48"/>
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+  <Deck name="Festival">
+    <Stack name="Festival_basic" shuffle="false">
+      <TileSpecId>500</TileSpecId>
+      <TileSpecId>501</TileSpecId>
+      <TileSpecId>502</TileSpecId>
+      <TileSpecId>503</TileSpecId>
+      <TileSpecId>504</TileSpecId>
+      <TileSpecId>505</TileSpecId>
+      <TileSpecId>506</TileSpecId>
+      <TileSpecId>507</TileSpecId>
+      <TileSpecId>508</TileSpecId>
+      <TileSpecId>509</TileSpecId>
+    </Stack>
+    <Stack name="Festival_tutorial" shuffle="false">
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>23</TileSpecId>
+      <TileSpecId>502</TileSpecId>
+      <TileSpecId>501</TileSpecId>
+      <TileSpecId>12</TileSpecId>      
+    </Stack>
+    <Stack name="testDeck_festival_lastCardIsFestival" shuffle="false">
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>20</TileSpecId>
+      <TileSpecId>23</TileSpecId>      
+      <TileSpecId>12</TileSpecId>
+      <TileSpecId>502</TileSpecId>
+    </Stack>
+    <TileSpec id="500">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.18" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.58" y="0.75"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.84" y="0.45"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="501">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>3</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.18" y="0.39"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.82" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.67" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="502">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.5" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.58"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.46" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.17" y="0.44"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="503">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.25" y="0.12"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.15" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.55"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.75" y="0.85"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.9"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <FollowerPosition x="0.35" y="0.75"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.12" y="0.45"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="504">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="FIELD"/>
+      <Connector index="4" type="ROAD"/>
+      <Connector index="5" type="FIELD"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>5</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.12" y="0.15"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.83" y="0.45" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <ConnectorIndex>3</ConnectorIndex>
+        <FollowerPosition x="0.86" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.75"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.22" y="0.82" />
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="505">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.47" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.8" y="0.5"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>6</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.82"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.45" y="0.84"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="506">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.4" y="0.09" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.87" y="0.54"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.1" y="0.24"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.71" y="0.24"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="507">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="CITY"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="CITY"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="CITY"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="FIELD"/>
+      <RotationCount>2</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.74" y="0.12" />
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.86"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.37" y="0.36"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="508">
+      <Connector index="0" type="FIELD"/>
+      <Connector index="1" type="ROAD"/>
+      <Connector index="2" type="FIELD"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="CITY"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="NONE"/>
+      <Connector index="7" type="FIELD"/>
+      <Connector index="8" type="NONE"/>
+      <Connector index="9" type="NONE"/>
+      <Connector index="10" type="FIELD"/>
+      <Connector index="11" type="NONE"/>
+      <Connector index="12" type="NONE"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>0</ConnectorIndex>
+        <ConnectorIndex>7</ConnectorIndex>
+        <ConnectorIndex>10</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.14" y="0.49"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.1"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>2</ConnectorIndex>
+        <FollowerPosition x="0.7" y="0.14"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>4</ConnectorIndex>
+        <FollowerPosition x="0.85" y="0.54"/>
+      </AreaDefinition>
+    </TileSpec>
+    <TileSpec id="509">
+      <Connector index="0" type="NONE"/>
+      <Connector index="1" type="FIELD"/>
+      <Connector index="2" type="NONE"/>
+      <Connector index="3" type="NONE"/>
+      <Connector index="4" type="FIELD"/>
+      <Connector index="5" type="NONE"/>
+      <Connector index="6" type="FIELD"/>
+      <Connector index="7" type="ROAD"/>
+      <Connector index="8" type="FIELD"/>
+      <Connector index="9" type="FIELD"/>
+      <Connector index="10" type="ROAD"/>
+      <Connector index="11" type="FIELD"/>
+      <Connector index="12" type="CLOISTER"/>
+      <RotationCount>4</RotationCount>
+      <AreaDefinition>
+        <ConnectorIndex>1</ConnectorIndex>
+        <ConnectorIndex>4</ConnectorIndex>
+        <ConnectorIndex>6</ConnectorIndex>
+        <ConnectorIndex>11</ConnectorIndex>
+        <Special>FESTIVAL</Special>
+        <FollowerPosition x="0.75" y="0.25"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>7</ConnectorIndex>
+        <FollowerPosition x="0.47" y="0.84"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>8</ConnectorIndex>
+        <ConnectorIndex>9</ConnectorIndex>
+        <FollowerPosition x="0.15" y="0.74"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>10</ConnectorIndex>
+        <FollowerPosition x="0.1" y="0.48"/>
+      </AreaDefinition>
+      <AreaDefinition>
+        <ConnectorIndex>12</ConnectorIndex>
+        <FollowerPosition x="0.5" y="0.47"/>
+      </AreaDefinition>
+    </TileSpec>
+  </Deck>
+</Decks>

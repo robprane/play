@@ -1,0 +1,5 @@
+/* Isolated styles scoped specifically to the Carcassonne game module */
+.game-theme-carcassonne {
+  --carc-accent: #f59e0b;
+  --carc-surface: rgba(24, 16, 10, 0.94);
+}

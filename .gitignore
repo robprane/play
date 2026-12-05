@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Uncompressed duplicate music WAV tracks (~222 MB; app uses music4_ingame-music1.mp3)
+public/assets/audio/music*.wav
+
+# Environment & local scratch files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,127 @@
+export type GameModeId = 'solo-ai' | 'local' | 'online-room' | 'ranked';
+
+export type GameStatus = 'playable' | 'coming-soon';
+
+export type AIDifficulty = 'low' | 'medium' | 'high';
+
+export interface GameModeDefinition {
+  id: GameModeId;
+  labelRu: string;
+  descriptionRu: string;
+  enabled: boolean;
+  transport: 'local' | 'webrtc' | 'server';
+  ranked?: boolean;
+}
+
+export interface PeerSeedEntry {
+  peerId: string;
+  playerName: string;
+  seed: string;
+}
+
+export interface ConnectedPeerInfo {
+  peerId: string;
+  playerName: string;
+  seed: string;
+  connectionState: 'connecting' | 'connected' | 'disconnected';
+  via: 'webrtc' | 'sse-room';
+  joinedAt?: number;
+}
+
+export interface UniversalPlayerSlot {
+  name: string;
+  isAI: boolean;
+  aiPersonalityId: number;
+  aiDifficulty: AIDifficulty;
+  aggro: number;
+  color: number;
+  portraitId: number;
+  ownerPeerId?: string;
+}
+
+export interface UniversalRecordedMove<TAction = unknown> {
+  seq: number;
+  turnNumber: number;
+  playerId: number;
+  action: TAction;
+  stateHash: string;
+}
+
+export type SaveSlotType = 'autosave' | 'manual';
+
+export interface UniversalSaveRecord<TAction = unknown, TConfig = unknown> {
+  id: string;
+  gameId: string;
+  slotType: SaveSlotType;
+  /** 'local' for local saves, or 'room:CODE' to isolate autosaves per online room */
+  scopeKey: string;
+  name: string;
+  mode: 'local' | 'webrtc' | 'server';
+  roomCode: string | null;
+  localPlayerIds: number[];
+  playersConfig: UniversalPlayerSlot[];
+  gameConfig: TConfig;
+  startingPlayerIndex?: number;
+  peerSeeds: PeerSeedEntry[];
+  combinedSeed: string;
+  moveHistory: UniversalRecordedMove<TAction>[];
+  isFinished: boolean;
+  summaryText: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface RoomHistoryEntry {
+  roomCode: string;
+  lastGameId: string | null;
+  peerNames: string[];
+  updatedAt: number;
+}
+
+export type ReactionAnchor =
+  | { scope: 'lobby-card'; targetId: string; x: number; y: number }
+  | { scope: 'board-normalized'; x: number; y: number }
+  | { scope: 'board-world'; x: number; y: number };
+
+export interface BoardReaction {
+  id: string;
+  senderPeerId: string;
+  senderName: string;
+  colorHex: string;
+  kind: 'emoji' | 'phrase' | 'text';
+  content: string;
+  anchor: ReactionAnchor;
+  createdAt: number;
+}
+
+export interface UserProfile {
+  id: string;
+  displayName: string;
+  isAuthenticated: boolean;
+  provider: 'guest' | 'oreki';
+  avatarId?: number;
+}
+
+export interface AuthProvider {
+  getProfile(): UserProfile;
+  updateGuestName(name: string): UserProfile;
+  getAuthHeaders(): Record<string, string>;
+}
+
+export interface GameManifest<TConfig = unknown> {
+  id: string;
+  titleRu: string;
+  subtitleEn: string;
+  shortDescriptionRu: string;
+  status: GameStatus;
+  releaseStage: 1 | 2 | 3;
+  minPlayers: number;
+  maxPlayers: number;
+  modes: GameModeDefinition[];
+  ratingSupported: boolean;
+  boardCoordSpace: 'world' | 'normalized';
+  coverImage?: string;
+  accentHex: string;
+  themeClass: string;
+  defaultConfig: TConfig;
+}

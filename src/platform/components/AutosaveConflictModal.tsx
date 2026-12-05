@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Archive, Play, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Archive, Play, Trash2, Users, X } from 'lucide-react';
+import { GameIcon } from '../../games/GameIcon';
 import { UniversalSaveRecord } from '../types';
 
 interface AutosaveConflictModalProps {
@@ -20,57 +21,70 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
   onCancel,
 }) => {
   const [manualName, setManualName] = useState(
-    `${gameTitle} • ${new Date().toLocaleDateString('ru-RU')} ${new Date().toLocaleTimeString(
-      'ru-RU',
-      { hour: '2-digit', minute: '2-digit' }
-    )}`
+    `${gameTitle} • ${new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    })} ${new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`
   );
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onCancel}
     >
       <div
-        className="max-w-md w-full bg-stone-900 border-2 border-amber-500/60 rounded-2xl p-5 shadow-2xl space-y-4"
+        className="play-glass max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 text-amber-200">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-            <h3 className="text-lg font-medium">Найдено активное автосохранение</h3>
+            <h3 className="text-lg font-medium text-white">Active Match In Progress</h3>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300"
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="bg-stone-950/90 border border-stone-800 rounded-xl p-3 text-sm space-y-1">
-          <div className="text-amber-100 font-medium truncate">
-            {existingAutosave.playersConfig.map((p) => p.name).join(', ')}
-          </div>
-          <div className="text-stone-400">
-            {existingAutosave.mode === 'webrtc'
-              ? `Онлайн (${existingAutosave.roomCode || 'P2P'})`
-              : 'Локальная игра'}{' '}
-            • Ходов: {existingAutosave.moveHistory.length} •{' '}
-            {new Date(existingAutosave.updatedAt).toLocaleString('ru-RU')}
+        <div className="bg-slate-950/75 border border-white/12 rounded-2xl p-3 flex items-center gap-3">
+          <GameIcon gameId={existingAutosave.gameId} className="w-10 h-10 rounded-xl shrink-0" />
+          <div className="min-w-0 text-sm space-y-0.5">
+            <div className="text-white font-medium truncate">
+              {existingAutosave.playersConfig.map((p) => p.name).join(', ')}
+            </div>
+            <div className="text-slate-400 flex items-center gap-2 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-cyan-300" />
+                {existingAutosave.playersConfig.length}
+              </span>
+              <span>•</span>
+              <span>{existingAutosave.moveHistory.length} moves</span>
+              {existingAutosave.roomCode && (
+                <>
+                  <span>•</span>
+                  <span className="font-mono text-cyan-300">{existingAutosave.roomCode}</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-sm text-stone-300 font-medium">
-            Название для переноса в ручные сохранения:
+          <label className="block text-sm text-indigo-100/80 font-medium">
+            Save slot name if archiving
           </label>
           <input
             type="text"
             value={manualName}
             onChange={(e) => setManualName(e.target.value)}
-            className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-sm sm:text-base text-white focus:outline-none focus:border-amber-400"
+            className="w-full bg-slate-950/75 border border-white/15 rounded-xl px-3 h-10 text-sm sm:text-base text-white focus:outline-none focus:border-cyan-400"
           />
         </div>
 
@@ -78,28 +92,28 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
           <button
             type="button"
             onClick={() => onSaveToManualAndProceed(manualName)}
-            className="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm sm:text-base flex items-center justify-center gap-2 shadow transition"
+            className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
-            <Archive className="w-4 h-4" />
-            <span>Перенести в ручные и начать новую</span>
+            <Archive className="w-4 h-4 shrink-0" />
+            <span>Archive & Start New Match</span>
           </button>
 
           <button
             type="button"
             onClick={onResumeExisting}
-            className="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-medium text-sm sm:text-base flex items-center justify-center gap-2 shadow transition"
+            className="w-full h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
-            <Play className="w-4 h-4 fill-current" />
-            <span>Продолжить существующую партию</span>
+            <Play className="w-4 h-4 fill-current shrink-0" />
+            <span>Resume Existing Match</span>
           </button>
 
           <button
             type="button"
             onClick={onOverwriteAndProceed}
-            className="cursor-pointer w-full py-2 px-4 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 font-medium text-sm flex items-center justify-center gap-2 transition"
+            className="w-full h-10 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-medium text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
           >
-            <Trash2 className="w-4 h-4" />
-            <span>Перезаписать без сохранения</span>
+            <Trash2 className="w-4 h-4 shrink-0" />
+            <span>Overwrite Autosave</span>
           </button>
         </div>
       </div>

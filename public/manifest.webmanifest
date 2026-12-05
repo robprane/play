@@ -1,14 +1,14 @@
 {
-  "name": "Play — Настольные игры",
-  "short_name": "Play",
-  "description": "Игровая платформа с Каркассоном и классическими настольными играми: с ИИ, локально и в онлайн-комнатах.",
+  "name": "PLAY — Tabletop Arcade",
+  "short_name": "PLAY",
+  "description": "Board games solo against AI, pass-and-play, or online with friends.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#18100a",
-  "theme_color": "#18100a",
-  "lang": "ru",
+  "background_color": "#0e0c24",
+  "theme_color": "#0e0c24",
+  "lang": "en",
   "icons": [
     {
       "src": "/icons/icon-192.png",

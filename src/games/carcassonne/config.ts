@@ -32,10 +32,10 @@ export const DEFAULT_CARCASSONNE_CONFIG: CarcassonneGameConfig = {
 
 export const CARCASSONNE_MANIFEST: GameManifest<CarcassonneGameConfig> = {
   id: 'carcassonne',
-  titleRu: 'Каркассон',
-  subtitleEn: 'Carcassonne + 5 Expansions',
-  shortDescriptionRu:
-    'Классическая настольная стратегия с городами, дорогами, полями, Рекой II, Тавернами и соборами, Купцами, Праздником и Кругами на полях.',
+  title: 'Carcassonne',
+  subtitle: 'Base + 5 Expansions',
+  shortDescription: 'Tile-laying territory strategy with cities, roads, fields, and expansions.',
+  enabled: true,
   status: 'playable',
   releaseStage: 1,
   minPlayers: 2,
@@ -49,29 +49,29 @@ export const CARCASSONNE_MANIFEST: GameManifest<CarcassonneGameConfig> = {
   modes: [
     {
       id: 'solo-ai',
-      labelRu: 'С ИИ',
-      descriptionRu: 'Одиночная партия против 1–5 ботов с разными характерами и уровнем сложности',
+      label: 'Solo vs AI',
+      description: '1–5 AI opponents',
       enabled: true,
       transport: 'local',
     },
     {
       id: 'local',
-      labelRu: 'Локально',
-      descriptionRu: 'На одном экране (Pass & Play) до 6 участников',
+      label: 'Pass & Play',
+      description: '2–6 players on one screen',
       enabled: true,
       transport: 'local',
     },
     {
       id: 'online-room',
-      labelRu: 'Онлайн',
-      descriptionRu: 'По приглашению в комнату через WebRTC P2P до 6 игроков',
+      label: 'Online Room',
+      description: '2–6 players via invite link',
       enabled: true,
       transport: 'webrtc',
     },
     {
       id: 'ranked',
-      labelRu: 'Рейтинг',
-      descriptionRu: 'Серверная рейтинговая лига (будет доступна после подключения бэкенда)',
+      label: 'Ranked',
+      description: 'Server rating league',
       enabled: false,
       transport: 'server',
       ranked: true,

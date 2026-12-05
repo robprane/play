@@ -121,7 +121,7 @@ export function verifyAndReconstructCarcassonneSession(
   if (expectedCombinedSeed !== save.combinedSeed) {
     return {
       valid: false,
-      error: 'Хэш генератора случайных чисел (combinedSeed) не совпадает с подписями участников!',
+      error: 'Random seed checksum mismatch.',
     };
   }
 
@@ -133,7 +133,7 @@ export function verifyAndReconstructCarcassonneSession(
     if (save.startingPlayerIndex !== expectedFirstIdx) {
       return {
         valid: false,
-        error: 'Индекс первого игрока не совпадает с общим зерном ГПСЧ (combinedSeed)!',
+        error: 'Starting player index mismatch.',
       };
     }
   }
@@ -142,7 +142,7 @@ export function verifyAndReconstructCarcassonneSession(
     if (localReferenceSave.combinedSeed !== save.combinedSeed) {
       return {
         valid: false,
-        error: 'Конфликт начального зерна ГПСЧ между локальной и удалённой сессией!',
+        error: 'Seed conflict between local and remote session.',
       };
     }
     const commonLen = Math.min(
@@ -158,7 +158,7 @@ export function verifyAndReconstructCarcassonneSession(
       ) {
         return {
           valid: false,
-          error: `Расхождение истории ходов на шаге #${i + 1} (ход ${locMove.turnNumber})!`,
+          error: `Move history divergence at step #${i + 1} (Turn ${locMove.turnNumber}).`,
         };
       }
     }
@@ -186,14 +186,14 @@ export function verifyAndReconstructCarcassonneSession(
     if (!ok) {
       return {
         valid: false,
-        error: `Недопустимый ход в истории на шаге #${i + 1} (${move.action.type})!`,
+        error: `Illegal move in history at step #${i + 1} (${move.action.type}).`,
       };
     }
     const currentHash = computeCarcassonneStateHash(engine);
     if (currentHash !== move.stateHash) {
       return {
         valid: false,
-        error: `Несовпадение контрольной суммы состояния (stateHash) на шаге #${i + 1}!`,
+        error: `State checksum mismatch at step #${i + 1}.`,
       };
     }
   }

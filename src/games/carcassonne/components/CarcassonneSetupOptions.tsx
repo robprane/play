@@ -20,6 +20,7 @@ import {
   DeckFollowerSettings,
   DeckName,
 } from '../config';
+import '../style.css';
 import { RulesModal } from './RulesModal';
 
 interface DeckFollowerMeta {
@@ -31,7 +32,7 @@ interface DeckFollowerMeta {
 
 interface DeckCardMeta {
   deck: SelectableDeckName;
-  titleRu: string;
+  title: string;
   tileCount: number;
   minCount: number;
   sampleTileImg: string;
@@ -42,94 +43,92 @@ interface DeckCardMeta {
 const DECKS_META: DeckCardMeta[] = [
   {
     deck: DeckName.Basic,
-    titleRu: 'Базовый набор',
+    title: 'Base Game',
     tileCount: DECK_TILE_COUNTS[DeckName.Basic],
     minCount: 1,
     sampleTileImg: '/assets/Content/Images/cards_xl/cards_xpak/03.png',
-    description:
-      'Классические 72 плитки Каркассона (минимум 1 набор, до ×10).',
+    description: 'Classic 72 Carcassonne tiles (1–10 sets).',
     followerMeta: {
       deck: DeckName.Basic,
-      label: 'Миплы',
-      autoHint: 'Авто: 7 миплов за каждые 2 набора (1–2 → 7, 3–4 → 14, …)',
+      label: 'Meeples',
+      autoHint: 'Auto: 7 meeples per 2 deck sets (1–2 → 7, 3–4 → 14, …)',
       sprites: [
         {
           src: '/assets/Content/Images/cards_xl/followers_animated_xpak/FollowerBlue01.png',
-          alt: 'Обычный мипл',
+          alt: 'Meeple',
         },
       ],
     },
   },
   {
     deck: DeckName.TavernsAndCathedrals,
-    titleRu: 'Таверны и соборы',
+    title: 'Inns & Cathedrals',
     tileCount: DECK_TILE_COUNTS[DeckName.TavernsAndCathedrals],
     minCount: 0,
     sampleTileImg: '/assets/Content/Images/cards_xl/cardsext1_xpak/09.png',
     description:
-      'Двойной мипл (сила ×2), Соборы (3 очка за плитку или 0) и Таверны у дороги (2 очка или 0).',
+      'Large Follower (2× strength), Cathedrals (3 pts/tile or 0), and Inns (2 pts/road tile or 0).',
     followerMeta: {
       deck: DeckName.TavernsAndCathedrals,
-      label: 'Двойной мипл',
-      autoHint: 'Авто: 1 двойной мипл за каждые 2 набора (1–2 → 1, 3–4 → 2, …)',
+      label: 'Large Meeple',
+      autoHint: 'Auto: 1 large meeple per 2 deck sets',
       sprites: [
         {
           src: '/assets/Content/Images/cards_xl/followers_animated_xpak/followerBigBlue01.png',
-          alt: 'Двойной мипл',
+          alt: 'Large Meeple',
         },
       ],
     },
   },
   {
     deck: DeckName.River,
-    titleRu: 'Река II',
+    title: 'The River II',
     tileCount: DECK_TILE_COUNTS[DeckName.River],
     minCount: 0,
     sampleTileImg: '/assets/Content/Images/cards_xl/cardsriver_xpak/01.png',
     description:
-      'Партия начинается с выкладывания русла реки с развилкой, монастырём и свинарником.',
+      'Start the game by building a branching river with an inn, cloister, and pig farm.',
   },
   {
     deck: DeckName.TradersAndBuilders,
-    titleRu: 'Купцы и строители',
+    title: 'Traders & Builders',
     tileCount: DECK_TILE_COUNTS[DeckName.TradersAndBuilders],
     minCount: 0,
     sampleTileImg: '/assets/Content/Images/cards_xl/cardsext2_xpak/00.png',
     description:
-      'Жетоны товаров (+10 лидеру), Строитель (доп. ход) и Свинья (+1 очко за город на поле).',
+      'Trade Goods (+10 bonus), Builder (double turn), and Pig (+1 pt per completed city).',
     followerMeta: {
       deck: DeckName.TradersAndBuilders,
-      label: 'Строитель и Свинья',
-      autoHint: 'Авто: по 1 Строителю и 1 Свинье за каждые 2 набора',
+      label: 'Builder & Pig',
+      autoHint: 'Auto: 1 Builder and 1 Pig per 2 deck sets',
       sprites: [
         {
           src: '/assets/Content/Images/cards_xl/followers_animated_xpak/BuilderBlue.png',
-          alt: 'Строитель',
+          alt: 'Builder',
         },
         {
           src: '/assets/Content/Images/cards_xl/followers_animated_xpak/TraderRed.png',
-          alt: 'Свинья',
+          alt: 'Pig',
         },
       ],
     },
   },
   {
     deck: DeckName.Festival,
-    titleRu: 'Праздник',
+    title: 'The Festival',
     tileCount: DECK_TILE_COUNTS[DeckName.Festival],
     minCount: 0,
     sampleTileImg: '/assets/Content/Images/cards_xl/cardsext4_xpak/02.png',
-    description:
-      'Позволяет забрать любую свою фишку с поля вместо выставления новой.',
+    description: 'Return any of your placed followers instead of placing a new one.',
   },
   {
     deck: DeckName.CropCircles,
-    titleRu: 'Круги на полях',
+    title: 'Crop Circles',
     tileCount: DECK_TILE_COUNTS[DeckName.CropCircles],
     minCount: 0,
     sampleTileImg: '/assets/Content/Images/cards_xl/cardsext3_xpak/00.png',
     description:
-      'Мистические плитки, заставляющие всех добавить или убрать мипла на объектах.',
+      'Special tiles that allow players to add or remove a follower from matching features.',
   },
 ];
 
@@ -162,10 +161,10 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
     return (
       <div
         onClick={(e) => e.stopPropagation()}
-        className="mt-2 pt-2 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-2 text-sm text-stone-400"
+        className="mt-2 pt-2 border-t border-stone-800/80 flex items-center justify-between gap-2 text-sm text-stone-400"
       >
         <span className="truncate">
-          Сохранено вручную: <span className="text-stone-200 font-medium">{manualValue}</span>
+          Custom count: <span className="text-stone-200 font-medium">{manualValue}</span>
         </span>
         {!readOnly && (
           <button
@@ -174,9 +173,9 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
               e.stopPropagation();
               onSetManual(null);
             }}
-            className="cursor-pointer px-2.5 py-0.5 rounded-md bg-stone-800 hover:bg-emerald-950 text-stone-300 hover:text-emerald-200 border border-stone-700 text-sm font-medium"
+            className="w-24 h-7 rounded-lg bg-stone-800 hover:bg-emerald-950 text-stone-300 hover:text-emerald-200 border border-stone-700 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap shrink-0"
           >
-            Сбросить в Авто
+            Reset Auto
           </button>
         )}
       </div>
@@ -226,7 +225,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
                 setDraft(null);
                 onAdjust(-1);
               }}
-              className="cursor-pointer w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-stone-700 text-stone-200 disabled:opacity-35"
+              className="w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-stone-700 text-stone-200 disabled:opacity-35"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -259,7 +258,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
                 setDraft(null);
                 onAdjust(1);
               }}
-              className="cursor-pointer w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-300 disabled:opacity-35"
+              className="w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-300 disabled:opacity-35"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -272,18 +271,18 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
               setDraft(null);
               if (!isAuto) onSetManual(null);
             }}
-            className={`px-2.5 py-1 rounded-lg text-sm font-medium border transition ${
+            className={`w-24 h-8 rounded-lg text-sm font-medium border inline-flex items-center justify-center whitespace-nowrap tabular-nums shrink-0 ${
               isAuto
                 ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300 cursor-default'
-                : 'cursor-pointer bg-stone-800 hover:bg-emerald-950/80 border-stone-600 text-stone-200 hover:text-emerald-200'
+                : 'bg-stone-800 hover:bg-emerald-950/80 border-stone-600 text-stone-200 hover:text-emerald-200'
             }`}
           >
-            {isAuto ? 'Авто' : `Авто (${autoValue})`}
+            {isAuto ? 'Auto' : `Auto (${autoValue})`}
           </button>
         </div>
       ) : (
-        <span className="px-2.5 py-0.5 rounded-lg bg-stone-950/80 border border-stone-700 text-sm font-medium text-amber-200">
-          {effectiveValue} {isAuto ? '(авто)' : '(вручную)'}
+        <span className="px-2.5 h-8 rounded-lg bg-stone-950/80 border border-stone-700 text-sm font-medium text-amber-200 inline-flex items-center tabular-nums">
+          {effectiveValue} {isAuto ? '(auto)' : '(custom)'}
         </span>
       )}
     </div>
@@ -361,31 +360,31 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-800">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-amber-400" />
-          <h3 className="text-lg font-medium text-amber-100">Дополнения</h3>
+          <h3 className="text-lg font-medium text-amber-100">Expansions</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowRulesModal(true)}
-            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 hover:border-amber-500/60 text-amber-200 text-sm font-medium transition"
+            className="h-9 px-3 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 hover:border-amber-500/60 text-amber-200 text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4 text-amber-400" />
-            <span>Справочник</span>
+            <span>Rules</span>
           </button>
-          <span className="text-sm font-medium text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-700/50">
-            {totalTilesCount} пл.
+          <span className="h-9 px-3 rounded-lg bg-amber-950/70 border border-amber-700/50 text-sm font-medium text-amber-300 inline-flex items-center tabular-nums whitespace-nowrap">
+            {totalTilesCount} tiles
           </span>
         </div>
       </div>
 
       {/* Per-player starting figures summary */}
       <div className="px-3 py-2 rounded-xl bg-stone-950/80 border border-stone-800 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="text-stone-400 font-medium">Фишки на игрока:</span>
+        <span className="text-stone-400 font-medium">Figures per player:</span>
         <div className="flex flex-wrap items-center gap-2.5 text-stone-200 font-medium tabular-nums">
           <span className="inline-flex items-center gap-1">
             <img
               src="/assets/Content/Images/cards_xl/followers_animated_xpak/FollowerBlue01.png"
-              alt="Миплы"
+              alt="Meeples"
               width={18}
               height={18}
               className="w-4.5 h-4.5 shrink-0 object-contain"
@@ -396,7 +395,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
             <span className="inline-flex items-center gap-1 text-amber-300">
               <img
                 src="/assets/Content/Images/cards_xl/followers_animated_xpak/followerBigBlue01.png"
-                alt="Двойные"
+                alt="Large Meeple"
                 width={18}
                 height={18}
                 className="w-4.5 h-4.5 shrink-0 object-contain"
@@ -408,7 +407,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
             <span className="inline-flex items-center gap-1 text-sky-300">
               <img
                 src="/assets/Content/Images/cards_xl/followers_animated_xpak/BuilderBlue.png"
-                alt="Строители"
+                alt="Builder"
                 width={18}
                 height={18}
                 className="w-4.5 h-4.5 shrink-0 object-contain"
@@ -420,7 +419,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
             <span className="inline-flex items-center gap-1 text-pink-300">
               <img
                 src="/assets/Content/Images/cards_xl/followers_animated_xpak/TraderRed.png"
-                alt="Свиньи"
+                alt="Pig"
                 width={18}
                 height={18}
                 className="w-4.5 h-4.5 shrink-0 object-contain"
@@ -431,7 +430,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
         </div>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {DECKS_META.map((exp) => {
           const count = deckCounts[exp.deck] ?? exp.minCount;
           const isSelected = count > 0;
@@ -446,7 +445,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
               }}
               className={`${
                 canToggle ? 'cursor-pointer' : 'cursor-default'
-              } p-3 rounded-xl border transition flex flex-col ${
+              } p-3.5 rounded-xl border transition flex flex-col justify-between ${
                 isSelected
                   ? 'bg-amber-950/45 hover:bg-amber-950/60 border-amber-500 shadow'
                   : 'bg-stone-950/60 hover:bg-stone-900/80 border-stone-800 opacity-80 hover:opacity-100'
@@ -455,7 +454,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
               <div className="flex items-start gap-3">
                 <img
                   src={exp.sampleTileImg}
-                  alt={exp.titleRu}
+                  alt={exp.title}
                   className={`w-11 h-11 rounded-lg object-cover border border-stone-600 shrink-0 ${
                     !isSelected ? 'grayscale-[45%]' : ''
                   }`}
@@ -464,12 +463,12 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <span className="font-medium text-base text-amber-100 block truncate">
-                        {exp.titleRu}
+                        {exp.title}
                       </span>
-                      <span className="text-sm font-medium text-amber-300/85">
+                      <span className="text-sm font-medium text-amber-300/85 tabular-nums">
                         {count > 0
-                          ? `${exp.tileCount * count} пл.${count > 1 ? ` (${exp.tileCount} × ${count})` : ''}`
-                          : `+${exp.tileCount} пл.`}
+                          ? `${exp.tileCount * count} tiles${count > 1 ? ` (${exp.tileCount} × ${count})` : ''}`
+                          : `+${exp.tileCount} tiles`}
                       </span>
                     </div>
 
@@ -485,7 +484,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
                             e.stopPropagation();
                             setDeckCount(exp.deck, count - 1);
                           }}
-                          className="cursor-pointer w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-stone-700 text-stone-200 disabled:opacity-35"
+                          className="w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-stone-700 text-stone-200 disabled:opacity-35"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
@@ -503,13 +502,13 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
                             e.stopPropagation();
                             setDeckCount(exp.deck, count + 1);
                           }}
-                          className="cursor-pointer w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-300 disabled:opacity-35"
+                          className="w-7 h-7 rounded-md flex items-center justify-center bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-300 disabled:opacity-35"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
-                      <span className="px-2.5 py-0.5 rounded-lg text-sm font-medium border border-stone-700 bg-stone-900 text-amber-300 shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-lg text-sm font-medium border border-stone-700 bg-stone-900 text-amber-300 shrink-0 tabular-nums">
                         ×{count}
                       </span>
                     )}

@@ -7,6 +7,7 @@ import {
   BoardReaction,
   ConnectedPeerInfo,
   PeerSeedEntry,
+  RoomLobbyStep,
   UniversalPlayerSlot,
   UniversalRecordedMove,
   UniversalSaveRecord,
@@ -17,6 +18,7 @@ export type { ConnectedPeerInfo };
 export interface RoomStatePayload {
   hostPeerId: string;
   selectedGameId: string | null;
+  lobbyStep?: RoomLobbyStep;
   playersConfig: UniversalPlayerSlot[];
   spectatorPeerIds: string[];
   gameConfig: unknown;
@@ -167,7 +169,7 @@ async function encodeCompactToken(payload: CompactTokenData): Promise<string> {
 async function decodeCompactToken(tokenStr: string): Promise<CompactTokenData> {
   const trimmed = tokenStr.trim();
   if (!trimmed.startsWith('CC1-') && !trimmed.startsWith('CC0-')) {
-    throw new Error('Неверный формат кода подключения (ожидается префикс CC1- или CC0-)');
+    throw new Error('Invalid invite token format (expected CC1- or CC0-)');
   }
   const isCompressed = trimmed.startsWith('CC1-');
   const body = trimmed.slice(4);
@@ -270,7 +272,7 @@ export class PlatformMultiplayerManager {
   constructor(playerName: string, callbacks: PlatformMultiplayerCallbacks) {
     this.localPeer = {
       peerId: getOrCreateLocalPeerId(),
-      playerName: playerName || 'Игрок 1',
+      playerName: playerName || 'Player',
       seed: getOrCreateLocalPeerSeed(),
     };
     this.callbacks = callbacks;
@@ -372,7 +374,7 @@ export class PlatformMultiplayerManager {
   }
 
   public setLocalPlayerName(name: string): void {
-    this.localPeer.playerName = name.trim() || 'Игрок';
+    this.localPeer.playerName = name.trim() || 'Player';
     this.broadcastMessage({
       type: 'HELLO_PEER',
       peer: this.localPeer,
@@ -471,7 +473,7 @@ export class PlatformMultiplayerManager {
   public async acceptManualOfferAndCreateAnswer(offerTokenStr: string): Promise<string> {
     const decoded = await decodeCompactToken(offerTokenStr);
     if (decoded.t !== 'O') {
-      throw new Error('Этот код является ответом (Answer), а ожидался код приглашения (Offer).');
+      throw new Error('This code is an Answer, expected an Offer.');
     }
 
     this.manualRole = 'guest';
@@ -521,7 +523,7 @@ export class PlatformMultiplayerManager {
   public async acceptManualAnswerToken(answerTokenStr: string): Promise<void> {
     const decoded = await decodeCompactToken(answerTokenStr);
     if (decoded.t !== 'A') {
-      throw new Error('Ожидался код ответа (Answer), но вставлен код приглашения (Offer).');
+      throw new Error('Expected an Answer token, received an Offer.');
     }
 
     let entry = this.connections.get(decoded.c);
@@ -534,7 +536,7 @@ export class PlatformMultiplayerManager {
       }
     }
     if (!entry) {
-      throw new Error('Не найдено ожидающее соединение для этого кода ответа. Создайте новое приглашение.');
+      throw new Error('Pending connection not found for this Answer token.');
     }
 
     entry.remotePeerId = decoded.p;
@@ -815,7 +817,7 @@ export class PlatformMultiplayerManager {
       const p = signal.peer as PeerSeedEntry;
       this.registerKnownPeer({
         peerId: p.peerId || fromPeerId,
-        playerName: p.playerName || 'Игрок',
+        playerName: p.playerName || 'Player',
         seed: p.seed || '',
         connectionState: 'connected',
         via: 'sse-room',

@@ -994,7 +994,7 @@ export class CarcassonneEngine {
             goodsEarned:
               goodsEarned.wine + goodsEarned.crop + goodsEarned.cloth > 0 ? goodsEarned : undefined,
             description:
-              seg.type === SegmentType.CITY ? 'Завершён город' : 'Завершена дорога',
+              seg.type === SegmentType.CITY ? 'City Completed' : 'Road Completed',
           });
         }
 
@@ -1036,7 +1036,7 @@ export class CarcassonneEngine {
               points,
               segmentType: SegmentType.CLOISTER,
               places: seg.tiles.map((t) => t.place),
-              description: 'Завершён монастырь',
+              description: 'Cloister Completed',
             });
             for (const f of seg.followers) {
               const idx = this.followers.findIndex((fl) => fl.id === f.id);
@@ -1162,7 +1162,7 @@ export class CarcassonneEngine {
             places: seg.tiles.map((t) => t.place),
             hasTavern,
             isEndOfGame: true,
-            description: 'Незавершённая дорога',
+            description: 'Incomplete Road',
           });
         }
       } else if (seg.type === SegmentType.CITY) {
@@ -1186,7 +1186,7 @@ export class CarcassonneEngine {
             places: seg.tiles.map((t) => t.place),
             hasCathedral,
             isEndOfGame: true,
-            description: 'Незавершённый город',
+            description: 'Incomplete City',
           });
         }
       } else if (seg.type === SegmentType.CLOISTER) {
@@ -1206,7 +1206,7 @@ export class CarcassonneEngine {
           segmentType: SegmentType.CLOISTER,
           places: seg.tiles.map((t) => t.place),
           isEndOfGame: true,
-          description: 'Незавершённый монастырь',
+          description: 'Incomplete Cloister',
         });
       } else if (seg.type === SegmentType.FIELD) {
         const completedCitiesCount = this.countCompletedAdjacentCitiesForField(seg);
@@ -1231,7 +1231,7 @@ export class CarcassonneEngine {
               places: seg.tiles.map((t) => t.place),
               hasPig: playerHasPig || hasPigherd,
               isEndOfGame: true,
-              description: `Поле (${completedCitiesCount} гор.)`,
+              description: `Field (${completedCitiesCount} ${completedCitiesCount === 1 ? 'city' : 'cities'})`,
             });
           }
         }
@@ -1258,8 +1258,8 @@ export class CarcassonneEngine {
             w.score += 10;
             w.summary.goodsBonus += 10;
           }
-          const catNameRu =
-            cat === 'wine' ? 'Вино' : cat === 'crop' ? 'Зерно' : 'Ткань';
+          const catNameEn =
+            cat === 'wine' ? 'Wine' : cat === 'crop' ? 'Grain' : 'Cloth';
           this.scoreEvents.push({
             id: `end_goods_${cat}`,
             turnNumber: this.turnNumber,
@@ -1268,7 +1268,7 @@ export class CarcassonneEngine {
             segmentType: SegmentType.CITY,
             places: [],
             isEndOfGame: true,
-            description: `Бонус за товары (${catNameRu})`,
+            description: `Trade Goods Bonus (${catNameEn})`,
           });
         }
       }

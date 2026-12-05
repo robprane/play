@@ -4,10 +4,12 @@ export type GameStatus = 'playable' | 'coming-soon';
 
 export type AIDifficulty = 'low' | 'medium' | 'high';
 
+export type RoomLobbyStep = 'game' | 'options' | 'players';
+
 export interface GameModeDefinition {
   id: GameModeId;
-  labelRu: string;
-  descriptionRu: string;
+  label: string;
+  description: string;
   enabled: boolean;
   transport: 'local' | 'webrtc' | 'server';
   ranked?: boolean;
@@ -104,15 +106,17 @@ export interface UserProfile {
 
 export interface AuthProvider {
   getProfile(): UserProfile;
+  hasConfirmedName(): boolean;
   updateGuestName(name: string): UserProfile;
   getAuthHeaders(): Record<string, string>;
 }
 
 export interface GameManifest<TConfig = unknown> {
   id: string;
-  titleRu: string;
-  subtitleEn: string;
-  shortDescriptionRu: string;
+  title: string;
+  subtitle: string;
+  shortDescription: string;
+  enabled: boolean;
   status: GameStatus;
   releaseStage: 1 | 2 | 3;
   minPlayers: number;

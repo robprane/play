@@ -34,12 +34,12 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
 
   const getDeckCategoryName = (id: string) => {
     const num = parseInt(id, 10);
-    if (num < 100) return 'Базовый набор';
-    if (num < 200) return 'Река (The River II)';
-    if (num < 300) return 'Таверны и соборы (Inns & Cathedrals)';
-    if (num < 400) return 'Купцы и строители (Traders & Builders)';
-    if (num < 500) return 'Круги на полях (Crop Circles)';
-    return 'Праздник (The Festival)';
+    if (num < 100) return 'Base Game';
+    if (num < 200) return 'The River II';
+    if (num < 300) return 'Inns & Cathedrals';
+    if (num < 400) return 'Traders & Builders';
+    if (num < 500) return 'Crop Circles';
+    return 'The Festival';
   };
 
   const grouped = new Map<string, string[]>();
@@ -56,10 +56,10 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
           <div className="flex items-center gap-3">
             <Layers className="w-6 h-6 text-amber-400" />
             <div>
-              <h2 className="text-xl font-medium text-amber-100">Обзор оставшихся плиток</h2>
+              <h2 className="text-xl font-medium text-amber-100">Remaining Tiles</h2>
               <p className="text-sm text-amber-300/80">
-                Осталось в стопке: {engine.deck.length + (engine.currentTile ? 1 : 0)} шт. • На поле:{' '}
-                {engine.placedTiles.size} шт.
+                In deck: {engine.deck.length + (engine.currentTile ? 1 : 0)} • On board:{' '}
+                {engine.placedTiles.size}
               </p>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { AuthProvider, UserProfile } from './types';
 import { getOrCreateLocalPeerId } from './SeededRNG';
 
 const STORAGE_NAME_KEY = 'play_oreki_player_name_v1';
+const STORAGE_CONFIRMED_KEY = 'play_oreki_name_confirmed_v1';
 
 /**
  * Default client-side Guest auth provider.
@@ -11,10 +12,10 @@ const STORAGE_NAME_KEY = 'play_oreki_player_name_v1';
 class GuestAuthProvider implements AuthProvider {
   public getProfile(): UserProfile {
     const id = getOrCreateLocalPeerId();
-    let displayName = 'Игрок 1';
+    let displayName = 'Player';
     try {
       const saved = localStorage.getItem(STORAGE_NAME_KEY);
-      if (saved && saved.trim()) {
+      if (saved && saved.trim() && saved.trim() !== '\u0418\u0433\u0440\u043e\u043a 1') {
         displayName = saved.trim();
       }
     } catch {
@@ -28,10 +29,21 @@ class GuestAuthProvider implements AuthProvider {
     };
   }
 
+  public hasConfirmedName(): boolean {
+    try {
+      if (localStorage.getItem(STORAGE_CONFIRMED_KEY) === '1') return true;
+      const saved = localStorage.getItem(STORAGE_NAME_KEY);
+      return Boolean(saved && saved.trim() && saved.trim() !== '\u0418\u0433\u0440\u043e\u043a 1');
+    } catch {
+      return false;
+    }
+  }
+
   public updateGuestName(name: string): UserProfile {
-    const clean = name.trim() || 'Игрок 1';
+    const clean = name.trim() || 'Player';
     try {
       localStorage.setItem(STORAGE_NAME_KEY, clean);
+      localStorage.setItem(STORAGE_CONFIRMED_KEY, '1');
     } catch {
       // ignore
     }

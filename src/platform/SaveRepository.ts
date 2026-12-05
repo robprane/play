@@ -405,19 +405,19 @@ export function convertSaveBetweenModes(
   const localPeerId = options?.localPeerId;
   const connectedPeers = options?.connectedPeers || [];
   if (!localPeerId) {
-    return { ok: false, error: 'Не определён локальный peerId для онлайн-режима.' };
+    return { ok: false, error: 'Missing local peer ID for online mode.' };
   }
 
   const humanSlotCount = source.playersConfig.filter((p) => !p.isAI).length;
   const allRoomPeerIds = [localPeerId, ...connectedPeers.map((p) => p.peerId)];
 
   if (humanSlotCount < 1) {
-    return { ok: false, error: 'В сохранении нет ни одного слота для человека.' };
+    return { ok: false, error: 'This save has no human player slots.' };
   }
   if (allRoomPeerIds.length > humanSlotCount) {
     return {
       ok: false,
-      error: `В комнате ${allRoomPeerIds.length} уч., а в сохранении только ${humanSlotCount} человеческих мест.`,
+      error: `Room has ${allRoomPeerIds.length} players, but this save only has ${humanSlotCount} human slots.`,
     };
   }
 

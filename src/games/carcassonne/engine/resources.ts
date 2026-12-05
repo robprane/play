@@ -40,7 +40,7 @@ export const COLOR_NAMES_EN: Record<UIGameColor, string> = {
 
 export interface PlayerColorMeta {
   id: UIGameColor;
-  nameRu: string;
+  name: string;
   hex: string;
   lightHex: string;
   darkHex: string;
@@ -54,7 +54,7 @@ export function getPlayerColorMeta(color: number): PlayerColorMeta {
 export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   [UIGameColor.Red]: {
     id: UIGameColor.Red,
-    nameRu: 'Красный',
+    name: 'Red',
     hex: '#dc2626',
     lightHex: '#fca5a5',
     darkHex: '#7f1d1d',
@@ -62,7 +62,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Green]: {
     id: UIGameColor.Green,
-    nameRu: 'Зелёный',
+    name: 'Green',
     hex: '#16a34a',
     lightHex: '#86efac',
     darkHex: '#14532d',
@@ -70,7 +70,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Blue]: {
     id: UIGameColor.Blue,
-    nameRu: 'Синий',
+    name: 'Blue',
     hex: '#2563eb',
     lightHex: '#93c5fd',
     darkHex: '#1e3a8a',
@@ -78,7 +78,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Purple]: {
     id: UIGameColor.Purple,
-    nameRu: 'Фиолетовый',
+    name: 'Purple',
     hex: '#9333ea',
     lightHex: '#d8b4fe',
     darkHex: '#581c87',
@@ -86,7 +86,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Cyan]: {
     id: UIGameColor.Cyan,
-    nameRu: 'Бирюзовый',
+    name: 'Cyan',
     hex: '#06b6d4',
     lightHex: '#67e8f9',
     darkHex: '#164e63',
@@ -94,7 +94,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Yellow]: {
     id: UIGameColor.Yellow,
-    nameRu: 'Жёлтый',
+    name: 'Yellow',
     hex: '#eab308',
     lightHex: '#fde047',
     darkHex: '#713f12',
@@ -102,7 +102,7 @@ export const PLAYER_COLORS: Record<UIGameColor, PlayerColorMeta> = {
   },
   [UIGameColor.Black]: {
     id: UIGameColor.Black,
-    nameRu: 'Чёрный',
+    name: 'Black',
     hex: '#334155',
     lightHex: '#cbd5e1',
     darkHex: '#0f172a',
@@ -150,9 +150,9 @@ export function getFollowerOutlineUrl(kind: FollowerKind, segmentType: SegmentTy
 export interface AIPersonality {
   id: number;
   key: string;
-  nameRu: string;
-  titleRu: string;
-  descriptionRu: string;
+  name: string;
+  title: string;
+  description: string;
   difficulty: UIPlayerDifficulty;
   aggro: number;
   portraitLarge: string;
@@ -172,9 +172,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 0,
     key: 'Gregor',
-    nameRu: 'Грегор',
-    titleRu: 'Грегор Добрый',
-    descriptionRu: 'Богобоязненный, хотя и несколько простодушный монах. Предпочитает монастыри и мирную застройку.',
+    name: 'Gregor',
+    title: 'Gregor the Mild (Easy)',
+    description: 'Devout monk favoring quiet cloisters and peaceful tiles.',
     difficulty: UIPlayerDifficulty.LOW,
     aggro: 1,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/gregor.png',
@@ -185,9 +185,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 1,
     key: 'Nathalie',
-    nameRu: 'Натали',
-    titleRu: 'Монахиня Натали',
-    descriptionRu: 'Сестра Натали мечтает стать настоятельницей монастыря. Обожает монастыри и дороги.',
+    name: 'Nathalie',
+    title: 'Sister Nathalie (Medium)',
+    description: 'Ambitious abbess focusing on cloisters and long roads.',
     difficulty: UIPlayerDifficulty.MEDIUM,
     aggro: 1,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/nathalie.png',
@@ -198,9 +198,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 2,
     key: 'Tiburtius',
-    nameRu: 'Тибуртиус',
-    titleRu: 'Преподобный Тибуртиус',
-    descriptionRu: 'Расчётливый и умный священник, крепко держащий свою паству в руках. Мастер монастырей и городов.',
+    name: 'Tiburtius',
+    title: 'Abbot Tiburtius (Master)',
+    description: 'Calculating strategist mastering cloisters and high-value cities.',
     difficulty: UIPlayerDifficulty.HIGH,
     aggro: 1,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/tiburtius.png',
@@ -211,9 +211,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 3,
     key: 'Markwart',
-    nameRu: 'Марквардт',
-    titleRu: 'Герцог Марквардт',
-    descriptionRu: 'Третий сын обедневшего аристократа. Любит строить замки и города.',
+    name: 'Markwart',
+    title: 'Duke Markwart (Easy)',
+    description: 'Noble builder eager to fortify sprawling castles.',
     difficulty: UIPlayerDifficulty.LOW,
     aggro: 2,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/markwart.png',
@@ -224,9 +224,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 4,
     key: 'Habakuk',
-    nameRu: 'Харальд',
-    titleRu: 'Рыцарь Харальд',
-    descriptionRu: 'Коварный и опасный соперник — как на дороге, так и в борьбе за города.',
+    name: 'Harald',
+    title: 'Sir Harald (Medium)',
+    description: 'Shrewd knight contesting key cities and trade routes.',
     difficulty: UIPlayerDifficulty.MEDIUM,
     aggro: 2,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/habakuk.png',
@@ -237,9 +237,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 5,
     key: 'Ilona',
-    nameRu: 'Илона',
-    titleRu: 'Баронесса Илона',
-    descriptionRu: 'Опытная воительница, выбивающая рыцарей из седла. Беспощадно борется за крупные города.',
+    name: 'Ilona',
+    title: 'Baroness Ilona (Master)',
+    description: 'Ruthless tactician fighting relentlessly for mega-cities.',
     difficulty: UIPlayerDifficulty.HIGH,
     aggro: 2,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/ilona.png',
@@ -250,9 +250,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 6,
     key: 'Caro',
-    nameRu: 'Каролина',
-    titleRu: 'Разбойница Каролина',
-    descriptionRu: 'Юная искательница приключений, выдающая себя за барона-разбойника. Контролирует дороги.',
+    name: 'Caroline',
+    title: 'Highwaywoman Caroline (Easy)',
+    description: 'Bold outlaw staking claims on winding roads.',
     difficulty: UIPlayerDifficulty.LOW,
     aggro: 3,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/caro.png',
@@ -263,9 +263,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 7,
     key: 'DerGraf',
-    nameRu: 'Граф Марк',
-    titleRu: 'Граф Марк Лесной',
-    descriptionRu: 'Закалённый вояка, промышляющий на трактах и захватывающий чужие владения.',
+    name: 'Count Mark',
+    title: 'Count Mark (Medium)',
+    description: 'Battle-hardened raider hijacking rival roads and cities.',
     difficulty: UIPlayerDifficulty.MEDIUM,
     aggro: 3,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/dergraf.png',
@@ -276,9 +276,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 8,
     key: 'Hildegard',
-    nameRu: 'Хильдегарда',
-    titleRu: 'Графиня Хильдегарда',
-    descriptionRu: 'Знаменитая предводительница разбойников. Агрессивно перехватывает дороги и города соперников.',
+    name: 'Hildegard',
+    title: 'Countess Hildegard (Master)',
+    description: 'Fierce brigand leader poaching territories across the map.',
     difficulty: UIPlayerDifficulty.HIGH,
     aggro: 3,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/hildegard.png',
@@ -289,9 +289,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 9,
     key: 'Margot',
-    nameRu: 'Марго',
-    titleRu: 'Пастушка Марго',
-    descriptionRu: 'Милая и миролюбивая пастушка. Обожает бескрайние зелёные поля вокруг городов.',
+    name: 'Margot',
+    title: 'Shepherdess Margot (Easy)',
+    description: 'Peaceful farmer claiming fertile pastures around cities.',
     difficulty: UIPlayerDifficulty.LOW,
     aggro: 0,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/margot.png',
@@ -302,9 +302,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 10,
     key: 'Lisel',
-    nameRu: 'Лизель',
-    titleRu: 'Красавица Лизель',
-    descriptionRu: 'Пася овец на лугах, Лизель незаметно занимает лучшие поля на карте.',
+    name: 'Lisel',
+    title: 'Lisel (Medium)',
+    description: 'Patient landowner locking down high-value farm networks.',
     difficulty: UIPlayerDifficulty.MEDIUM,
     aggro: 0,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/liesel.png',
@@ -315,9 +315,9 @@ export const AI_PERSONALITIES: AIPersonality[] = [
   {
     id: 11,
     key: 'Gottfried',
-    nameRu: 'Готфрид',
-    titleRu: 'Готфрид Молчаливый',
-    descriptionRu: 'Кажущийся простаком на первый взгляд, Готфрид — самый расчётливый фермер под солнцем.',
+    name: 'Gottfried',
+    title: 'Gottfried the Silent (Master)',
+    description: 'Deceptively quiet mastermind dominating late-game fields.',
     difficulty: UIPlayerDifficulty.HIGH,
     aggro: 0,
     portraitLarge: '/assets/Content/Images/Outgame/Players_Images/gottfried.png',

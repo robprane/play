@@ -4,29 +4,29 @@ import { CARCASSONNE_MANIFEST } from './carcassonne/config';
 const STANDARD_2P_MODES = [
   {
     id: 'solo-ai' as const,
-    labelRu: 'Против ИИ',
-    descriptionRu: 'Лёгкий, Средний и Мастер ИИ',
+    label: 'Solo vs AI',
+    description: 'Easy, Medium & Master AI',
     enabled: true,
     transport: 'local' as const,
   },
   {
     id: 'local' as const,
-    labelRu: 'На одном экране',
-    descriptionRu: 'Дуэль на одном устройстве',
+    label: 'Pass & Play',
+    description: 'Duel on one device',
     enabled: true,
     transport: 'local' as const,
   },
   {
     id: 'online-room' as const,
-    labelRu: 'В комнате (P2P)',
-    descriptionRu: 'Партия на двоих + режим зрителей для остальных участников комнаты',
+    label: 'Online Room',
+    description: '2 players + spectators',
     enabled: true,
     transport: 'webrtc' as const,
   },
   {
     id: 'ranked' as const,
-    labelRu: 'Рейтинг',
-    descriptionRu: 'Серверный рейтинг (в разработке)',
+    label: 'Ranked',
+    description: 'Server rating league',
     enabled: false,
     transport: 'server' as const,
     ranked: true,
@@ -35,17 +35,17 @@ const STANDARD_2P_MODES = [
 
 export const MANCALA_MANIFEST: GameManifest<{ stonesPerPit: 3 | 4 | 5 }> = {
   id: 'mancala',
-  titleRu: 'Манкала',
-  subtitleEn: 'Mancala (Clubhouse Classics)',
-  shortDescriptionRu:
-    'Древняя тактическая игра с пересыпанием камней по лункам, дополнительными ходами в калах и захватом.',
+  title: 'Mancala',
+  subtitle: 'Pit & Capture Strategy',
+  shortDescription: 'Sow stones across pits for extra turns and captures.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 2,
   minPlayers: 2,
   maxPlayers: 2,
   ratingSupported: true,
   boardCoordSpace: 'normalized',
-  accentHex: '#d97706',
+  accentHex: '#f59e0b',
   themeClass: 'game-theme-mancala',
   defaultConfig: { stonesPerPit: 4 },
   modes: STANDARD_2P_MODES,
@@ -53,10 +53,10 @@ export const MANCALA_MANIFEST: GameManifest<{ stonesPerPit: 3 | 4 | 5 }> = {
 
 export const FOUR_IN_A_ROW_MANIFEST: GameManifest<{ width: 7; height: 6 }> = {
   id: 'four-in-a-row',
-  titleRu: 'Четыре в ряд',
-  subtitleEn: 'Four-in-a-Row (Connect 4)',
-  shortDescriptionRu:
-    'Вертикальная дуэль 7×6: бросайте красные и жёлтые диски и соберите линию из четырёх быстрее соперника.',
+  title: 'Four-in-a-Row',
+  subtitle: '7×6 Vertical Duel',
+  shortDescription: 'Drop discs into columns and align four before your opponent.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 2,
   minPlayers: 2,
@@ -71,10 +71,10 @@ export const FOUR_IN_A_ROW_MANIFEST: GameManifest<{ width: 7; height: 6 }> = {
 
 export const RENEGADE_MANIFEST: GameManifest<{ boardSize: 8 }> = {
   id: 'renegade',
-  titleRu: 'Ренегат (Реверси)',
-  subtitleEn: 'Renegade / Reversi',
-  shortDescriptionRu:
-    'Захватывайте фишки соперника на зелёном сукне 8×8, окружая их с двух сторон и переворачивая целые линии.',
+  title: 'Renegade',
+  subtitle: '8×8 Flip & Capture',
+  shortDescription: 'Flank opponent discs on an 8×8 board to flip entire lines.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 2,
   minPlayers: 2,
@@ -89,10 +89,10 @@ export const RENEGADE_MANIFEST: GameManifest<{ boardSize: 8 }> = {
 
 export const NINE_MENS_MORRIS_MANIFEST: GameManifest<{ allowFlying: boolean }> = {
   id: 'nine-mens-morris',
-  titleRu: 'Девять пляшущих человечков',
-  subtitleEn: "Nine Men's Morris",
-  shortDescriptionRu:
-    'Классическая «Мельница» в 3 фазах: выставление, передвижение по узлам и свободный полёт последних фишек.',
+  title: "Nine Men's Morris",
+  subtitle: 'Three-Phase Mill Strategy',
+  shortDescription: 'Form mills to remove rival pieces across three tactical phases.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 3,
   minPlayers: 2,
@@ -107,10 +107,10 @@ export const NINE_MENS_MORRIS_MANIFEST: GameManifest<{ allowFlying: boolean }> =
 
 export const GOMOKU_MANIFEST: GameManifest<{ boardSize: 15 | 19; exactFive: boolean }> = {
   id: 'gomoku',
-  titleRu: 'Гомоку',
-  subtitleEn: 'Gomoku (Пять в ряд)',
-  shortDescriptionRu:
-    'Соберите ровно пять чёрных или белых камней подряд по горизонтали, вертикали или диагонали на перекрёстках.',
+  title: 'Gomoku',
+  subtitle: 'Five in a Row',
+  shortDescription: 'Connect five stones in an unbroken line on a 15×15 grid.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 3,
   minPlayers: 2,
@@ -125,10 +125,10 @@ export const GOMOKU_MANIFEST: GameManifest<{ boardSize: 15 | 19; exactFive: bool
 
 export const HEX_MANIFEST: GameManifest<{ boardSize: 7 | 9 | 11; swapRule: boolean }> = {
   id: 'hex',
-  titleRu: 'Гекс',
-  subtitleEn: 'Hex',
-  shortDescriptionRu:
-    'Соедините две противоположные стороны ромбовидной гексагональной доски раньше соперника — ничьих не бывает.',
+  title: 'Hex',
+  subtitle: 'Connection Strategy',
+  shortDescription: 'Link opposite board edges first across a hex diamond.',
+  enabled: false,
   status: 'coming-soon',
   releaseStage: 3,
   minPlayers: 2,
@@ -150,6 +150,10 @@ export const ALL_GAME_MANIFESTS: GameManifest<unknown>[] = [
   GOMOKU_MANIFEST as GameManifest<unknown>,
   HEX_MANIFEST as GameManifest<unknown>,
 ];
+
+export const ACTIVE_GAME_MANIFESTS: GameManifest<unknown>[] = ALL_GAME_MANIFESTS.filter(
+  (g) => g.enabled && g.status === 'playable'
+);
 
 export function getGameManifest(gameId: string): GameManifest<unknown> | undefined {
   return ALL_GAME_MANIFESTS.find((g) => g.id === gameId);

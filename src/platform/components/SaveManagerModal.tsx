@@ -1,26 +1,26 @@
 import React, { useState } from 'react';
 import {
+  Check,
   Edit3,
   FolderOpen,
+  Globe,
+  Monitor,
   Play,
   Trash2,
-  Wifi,
-  Monitor,
-  Check,
+  Users,
   X,
-  HardDrive,
 } from 'lucide-react';
-import { getGameManifest, ALL_GAME_MANIFESTS } from '../../games/manifests';
+import { GameIcon } from '../../games/GameIcon';
+import { ACTIVE_GAME_MANIFESTS, getGameManifest } from '../../games/manifests';
+import { getPlatformColorMeta } from '../colors';
 import { UniversalSaveRecord } from '../types';
 
 interface SaveManagerModalProps {
   saves: UniversalSaveRecord[];
-  storagePersisted: boolean;
-  /** Non-null when opened by the Host inside an active online room */
   activeRoomContext?: {
     roomCode: string;
     isHost: boolean;
-    connectedCount: number; // total peers including host
+    connectedCount: number;
   } | null;
   initialGameFilter?: string;
   onResumeLocal: (save: UniversalSaveRecord) => void;
@@ -32,7 +32,6 @@ interface SaveManagerModalProps {
 
 export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   saves,
-  storagePersisted,
   activeRoomContext = null,
   initialGameFilter = 'all',
   onResumeLocal,
@@ -51,6 +50,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
   const autosaves = filtered.filter((s) => s.slotType === 'autosave');
   const manuals = filtered.filter((s) => s.slotType === 'manual');
+  const showGameFilterTabs = ACTIVE_GAME_MANIFESTS.length > 1;
 
   const renderCard = (s: UniversalSaveRecord) => {
     const manifest = getGameManifest(s.gameId);
@@ -66,10 +66,12 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     return (
       <div
         key={s.id}
-        className="bg-stone-950/90 border border-stone-800 hover:border-amber-500/40 rounded-xl p-3 flex flex-col gap-2 transition"
+        className="bg-slate-950/75 border border-white/12 hover:border-cyan-400/40 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3 transition"
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 min-w-0">
+          <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
+
+          <div className="min-w-0 space-y-1">
             {isEditing ? (
               <div className="flex items-center gap-1.5">
                 <input
@@ -85,7 +87,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                       setEditingId(null);
                     }
                   }}
-                  className="flex-1 min-w-0 bg-stone-900 border border-amber-500 rounded-lg px-2.5 py-1 text-sm text-white focus:outline-none"
+                  className="flex-1 min-w-0 bg-slate-900 border border-cyan-400 rounded-lg px-2.5 h-8 text-sm text-white focus:outline-none"
                 />
                 <button
                   type="button"
@@ -95,103 +97,115 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                     }
                     setEditingId(null);
                   }}
-                  className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white"
+                  className="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0"
                 >
                   <Check className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-medium text-amber-100 truncate">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="text-base font-medium text-white truncate">
                   {s.name}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-stone-800 border border-stone-700 text-sm text-stone-300">
-                  {manifest?.titleRu || s.gameId}
+                <span className="px-2 py-0.5 rounded-md bg-white/8 border border-white/12 text-sm text-indigo-100 inline-flex items-center gap-1 shrink-0">
+                  {s.mode === 'webrtc' ? (
+                    <>
+                      <Globe className="w-3.5 h-3.5 text-cyan-300" />
+                      <span className="font-mono text-cyan-200">{s.roomCode || 'Online'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Monitor className="w-3.5 h-3.5 text-amber-300" />
+                      <span>Local</span>
+                    </>
+                  )}
                 </span>
-                {s.mode === 'webrtc' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-950/80 border border-sky-600/50 text-sky-200 text-sm">
-                    <Wifi className="w-3.5 h-3.5" />
-                    {s.roomCode || 'Онлайн'}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-900 border border-stone-700 text-stone-300 text-sm">
-                    <Monitor className="w-3.5 h-3.5" />
-                    Локально
-                  </span>
-                )}
               </div>
             )}
 
-            <div className="text-sm text-stone-400 mt-1 truncate">
-              {s.playersConfig.map((p) => p.name).join(', ')} • Ходов: {s.moveHistory.length}{' '}
-              {s.summaryText ? `• ${s.summaryText}` : ''}
-            </div>
-            <div className="text-sm text-stone-500">
-              Обновлено: {new Date(s.updatedAt).toLocaleString('ru-RU')}
-            </div>
-          </div>
+            {/* Visual markers: Player color dots + count + moves + short date */}
+            <div className="flex flex-wrap items-center gap-2.5 text-sm text-slate-300 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                <span>{s.playersConfig.length}</span>
+              </span>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(s.id);
-                setDraftName(s.name);
-              }}
-              title="Переименовать"
-              className="p-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-amber-300 border border-stone-800"
-            >
-              <Edit3 className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void onDelete(s.id)}
-              title="Удалить сохранение"
-              className="p-2 rounded-lg bg-stone-900 hover:bg-rose-950 text-stone-400 hover:text-rose-300 border border-stone-800"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+              <span className="inline-flex items-center gap-1" title={s.playersConfig.map((p) => p.name).join(', ')}>
+                {s.playersConfig.slice(0, 6).map((p, idx) => (
+                  <span
+                    key={idx}
+                    className="w-2.5 h-2.5 rounded-full inline-block ring-1 ring-black/40"
+                    style={{ backgroundColor: getPlatformColorMeta(p.color).hex }}
+                  />
+                ))}
+              </span>
+
+              <span className="text-slate-500">•</span>
+              <span>{s.moveHistory.length} moves</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-slate-400">
+                {new Date(s.updatedAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        {/* Anchored Fixed-Width Action Group */}
+        <div className="flex items-center justify-end gap-2 shrink-0">
           {!activeRoomContext && (
             <button
               type="button"
               onClick={() => onResumeLocal(s)}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow transition"
+              className="w-28 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>
-                {s.mode === 'webrtc' ? 'Продолжить локально (конвертация)' : 'Продолжить'}
-              </span>
+              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+              <span>Resume</span>
             </button>
           )}
 
-          {activeRoomContext && (
-            <>
-              {canPushToRoom ? (
-                <button
-                  type="button"
-                  onClick={() => onResumeInRoom?.(s)}
-                  className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium shadow transition"
-                >
-                  <Wifi className="w-3.5 h-3.5" />
-                  <span>
-                    {s.mode === 'local'
-                      ? `Запустить в комнате (${activeRoomContext.roomCode})`
-                      : 'Продолжить в этой комнате'}
-                  </span>
-                </button>
-              ) : (
-                <span className="text-sm text-stone-400">
-                  {activeRoomContext.isHost
-                    ? `Нужно слотов для людей ≥ ${activeRoomContext.connectedCount} (в сохранении: ${humanCount})`
-                    : 'Запустить в комнате может только хост'}
-                </span>
-              )}
-            </>
-          )}
+          {activeRoomContext &&
+            (canPushToRoom ? (
+              <button
+                type="button"
+                onClick={() => onResumeInRoom?.(s)}
+                className="w-32 h-9 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+              >
+                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <span>Load Here</span>
+              </button>
+            ) : (
+              <span className="text-sm text-slate-400 px-2 whitespace-nowrap">
+                {activeRoomContext.isHost
+                  ? `Needs ${activeRoomContext.connectedCount}+ seats`
+                  : 'Host only'}
+              </span>
+            ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingId(s.id);
+              setDraftName(s.name);
+            }}
+            title="Rename"
+            className="w-9 h-9 rounded-xl bg-white/8 hover:bg-white/15 text-slate-300 hover:text-white border border-white/12 flex items-center justify-center shrink-0"
+          >
+            <Edit3 className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void onDelete(s.id)}
+            title="Delete"
+            className="w-9 h-9 rounded-xl bg-white/8 hover:bg-rose-500/25 text-slate-300 hover:text-rose-200 border border-white/12 flex items-center justify-center shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
       </div>
     );
@@ -199,88 +213,78 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="max-w-3xl w-full max-h-[88dvh] bg-stone-900 border-2 border-amber-600/50 rounded-3xl p-5 shadow-2xl flex flex-col gap-4"
+        className="play-glass max-w-3xl w-full max-h-[86dvh] rounded-3xl p-5 sm:p-6 flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+        <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3">
           <div className="flex items-center gap-2.5">
-            <FolderOpen className="w-5 h-5 text-amber-400" />
-            <div>
-              <h2 className="text-xl font-medium text-amber-100">Менеджер сохранений</h2>
-              <div className="text-sm text-stone-400 flex items-center gap-1.5">
-                <HardDrive className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  IndexedDB ({saves.length} сохр. без лимита) •{' '}
-                  {storagePersisted
-                    ? 'Защищено от очистки браузером'
-                    : 'Локальное хранилище браузера'}
-                </span>
-              </div>
-            </div>
+            <FolderOpen className="w-5 h-5 text-amber-300" />
+            <h2 className="text-xl font-medium text-white">Saved Games</h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700"
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/18 text-slate-200 border border-white/15 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Game Filter Tabs */}
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setGameFilter('all')}
-            className={`px-3 py-1 rounded-lg text-sm font-medium border transition ${
-              gameFilter === 'all'
-                ? 'bg-amber-500 text-stone-950 border-amber-400'
-                : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-stone-600'
-            }`}
-          >
-            Все игры
-          </button>
-          {ALL_GAME_MANIFESTS.map((m) => (
+        {showGameFilterTabs && (
+          <div className="flex flex-wrap gap-1.5">
             <button
-              key={m.id}
               type="button"
-              onClick={() => setGameFilter(m.id)}
-              className={`px-3 py-1 rounded-lg text-sm font-medium border transition ${
-                gameFilter === m.id
-                  ? 'bg-amber-500 text-stone-950 border-amber-400'
-                  : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-stone-600'
+              onClick={() => setGameFilter('all')}
+              className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
+                gameFilter === 'all'
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-300'
+                  : 'bg-slate-950/70 text-slate-200 border-white/15 hover:border-white/30'
               }`}
             >
-              {m.titleRu}
+              All
             </button>
-          ))}
-        </div>
+            {ACTIVE_GAME_MANIFESTS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setGameFilter(m.id)}
+                className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
+                  gameFilter === m.id
+                    ? 'bg-cyan-400 text-slate-950 border-cyan-300'
+                    : 'bg-slate-950/70 text-slate-200 border-white/15 hover:border-white/30'
+                }`}
+              >
+                {m.title}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="overflow-y-auto space-y-5 pr-1 flex-1">
           {filtered.length === 0 ? (
-            <div className="text-center py-10 text-stone-400 text-base">
-              Пока нет сохранённых партий. Они появляются автоматически после первого хода.
+            <div className="text-center py-12 text-indigo-200/70 text-base">
+              No saved games yet.
             </div>
           ) : (
             <>
               {autosaves.length > 0 && (
-                <section className="space-y-2.5">
-                  <h3 className="text-base font-medium text-emerald-300">
-                    Автосохранения ({autosaves.length})
+                <section className="space-y-2">
+                  <h3 className="text-sm font-medium text-emerald-300 uppercase tracking-wider">
+                    Autosaves ({autosaves.length})
                   </h3>
                   <div className="space-y-2">{autosaves.map(renderCard)}</div>
                 </section>
               )}
 
               {manuals.length > 0 && (
-                <section className="space-y-2.5">
-                  <h3 className="text-base font-medium text-amber-300">
-                    Ручные сохранения ({manuals.length})
+                <section className="space-y-2">
+                  <h3 className="text-sm font-medium text-amber-300 uppercase tracking-wider">
+                    Manual Saves ({manuals.length})
                   </h3>
                   <div className="space-y-2">{manuals.map(renderCard)}</div>
                 </section>

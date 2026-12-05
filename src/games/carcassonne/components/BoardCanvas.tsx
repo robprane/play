@@ -1463,7 +1463,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
           .filter(Boolean)
           .join(', ');
 
-        const badgeText = `+${anim.event.points} очк.`;
+        const badgeText = `+${anim.event.points} pts`;
         const subText = `${anim.event.description} • ${winnerNames}`;
 
         ctx.font = 'bold 22px Clarendon, Georgia, serif';
@@ -1867,15 +1867,15 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   const segmentTypeLabel = (t: SegmentType) => {
     switch (t) {
       case SegmentType.CITY:
-        return 'Город';
+        return 'City';
       case SegmentType.ROAD:
-        return 'Дорога';
+        return 'Road';
       case SegmentType.CLOISTER:
-        return 'Монастырь';
+        return 'Cloister';
       case SegmentType.FIELD:
-        return 'Поле (Крестьянин)';
+        return 'Field (Farmer)';
       default:
-        return 'Объект';
+        return 'Feature';
     }
   };
 
@@ -1983,7 +1983,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 hover:border-amber-400/70 border border-stone-700 text-amber-200 hover:text-amber-100 text-sm font-medium transition"
             >
               <RotateCw className="w-4 h-4 shrink-0" />
-              <span>Повернуть</span>
+              <span>Rotate</span>
             </button>
           )}
           <button
@@ -1995,7 +1995,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 hover:ring-2 hover:ring-emerald-300/60 text-stone-950 text-sm font-medium shadow transition"
           >
             <Check className="w-4 h-4 shrink-0 stroke-[3]" />
-            <span>Поставить</span>
+            <span>Place</span>
           </button>
         </div>
       )}
@@ -2015,11 +2015,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               e.stopPropagation();
               onUndoTilePlacement();
             }}
-            title="Вернуться назад и переставить/повернуть плитку"
+            title="Go back and move/rotate tile"
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 hover:border-amber-400/70 border border-stone-700 text-amber-300 hover:text-amber-100 text-sm font-medium transition"
           >
             <Undo2 className="w-4 h-4 shrink-0" />
-            <span>Назад</span>
+            <span>Back</span>
           </button>
 
           {/* Compact follower type selector right inside the floating pill */}
@@ -2032,7 +2032,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('normal');
                   }}
-                  title="Обычный мипл"
+                  title="Follower (Meeple)"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'normal'
                       ? 'bg-amber-500/25 border-amber-400 text-amber-100 shadow-inner hover:bg-amber-500/35'
@@ -2045,7 +2045,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                       'normal',
                       SegmentType.CITY
                     )}
-                    alt="Мипл"
+                    alt="Meeple"
                     width={22}
                     height={22}
                     draggable={false}
@@ -2061,7 +2061,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('big');
                   }}
-                  title="Двойной мипл (x2)"
+                  title="Large Follower (x2)"
                   className={`cursor-pointer shrink-0 min-h-8 flex items-center gap-1 px-1.5 py-1 rounded border text-sm font-medium transition ${
                     !festivalReturnMode && selectedFollowerKind === 'big'
                       ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-inner hover:bg-amber-500/35'
@@ -2074,7 +2074,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                       'big',
                       SegmentType.CITY
                     )}
-                    alt="Двойной мипл"
+                    alt="Large Follower"
                     width={22}
                     height={22}
                     draggable={false}
@@ -2091,7 +2091,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('builder');
                   }}
-                  title="Строитель"
+                  title="Builder"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'builder'
                       ? 'bg-sky-500/25 border-sky-400 text-sky-100 shadow-inner hover:bg-sky-500/35'
@@ -2104,7 +2104,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                       'builder',
                       SegmentType.CITY
                     )}
-                    alt="Строитель"
+                    alt="Builder"
                     width={22}
                     height={22}
                     draggable={false}
@@ -2120,7 +2120,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('pig');
                   }}
-                  title="Свинья"
+                  title="Pig"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'pig'
                       ? 'bg-pink-500/25 border-pink-400 text-pink-100 shadow-inner hover:bg-pink-500/35'
@@ -2133,7 +2133,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                       'pig',
                       SegmentType.FIELD
                     )}
-                    alt="Свинья"
+                    alt="Pig"
                     width={22}
                     height={22}
                     draggable={false}
@@ -2149,7 +2149,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onToggleFestivalReturn();
                   }}
-                  title="Праздник: забрать свою фишку с поля"
+                  title="Festival: return one of your followers"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center px-1.5 py-0.5 rounded border text-sm font-medium transition ${
                     festivalReturnMode
                       ? 'bg-purple-500/30 border-purple-400 text-purple-100 hover:bg-purple-500/40'
@@ -2168,11 +2168,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               e.stopPropagation();
               onSkipFollower();
             }}
-            title="Завершить ход без выставления фишки"
+            title="End turn without placing a follower"
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 hover:ring-2 hover:ring-emerald-300/60 text-white text-sm font-medium shadow transition"
           >
             <SkipForward className="w-4 h-4 shrink-0" />
-            <span>Без фишки</span>
+            <span>Skip</span>
           </button>
         </div>
       )}

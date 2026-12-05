@@ -40,16 +40,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               <Trophy className="w-7 h-7 text-amber-400" />
             </div>
             <div>
-              <h2 className="text-2xl font-medium text-amber-100">Игра окончена!</h2>
+              <h2 className="text-2xl font-medium text-amber-100">Game Over</h2>
               <p className="text-base text-amber-300/90">
-                Победитель:{' '}
+                Winner:{' '}
                 <strong className="text-amber-200">
                   {sortedPlayers
                     .filter((p) => p.score === topScore)
                     .map((p) => p.name)
                     .join(', ')}
                 </strong>{' '}
-                ({topScore} очк.)
+                ({topScore} pts)
               </p>
             </div>
           </div>
@@ -59,7 +59,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm sm:text-base font-medium border border-stone-600 transition"
           >
             <Eye className="w-4 h-4" />
-            <span>Осмотреть поле</span>
+            <span>Inspect Board</span>
           </button>
         </div>
 
@@ -68,15 +68,15 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-stone-700 text-sm uppercase tracking-wider text-stone-400">
-                <th className="py-3 px-3">Место</th>
-                <th className="py-3 px-3">Игрок</th>
-                <th className="py-3 px-2 text-center">Города</th>
-                <th className="py-3 px-2 text-center">Дороги</th>
-                <th className="py-3 px-2 text-center">Монастыри</th>
-                <th className="py-3 px-2 text-center">Поля</th>
-                <th className="py-3 px-2 text-center">Незаверш.</th>
-                {hasTraders && <th className="py-3 px-2 text-center">Товары</th>}
-                <th className="py-3 px-3 text-right text-amber-300">Итого</th>
+                <th className="py-3 px-3">Rank</th>
+                <th className="py-3 px-3">Player</th>
+                <th className="py-3 px-2 text-center">Cities</th>
+                <th className="py-3 px-2 text-center">Roads</th>
+                <th className="py-3 px-2 text-center">Cloisters</th>
+                <th className="py-3 px-2 text-center">Fields</th>
+                <th className="py-3 px-2 text-center">Incomplete</th>
+                {hasTraders && <th className="py-3 px-2 text-center">Goods</th>}
+                <th className="py-3 px-3 text-right text-amber-300">Total</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-800 text-base">
@@ -122,7 +122,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                             <span className="font-medium">{pl.name}</span>
                           </div>
                           <span className="text-sm text-stone-400">
-                            {pl.isAI ? 'ИИ-соперник' : 'Игрок'}
+                            {pl.isAI ? 'AI Bot' : 'Human'}
                           </span>
                         </div>
                       </div>
@@ -157,7 +157,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             className="cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium transition"
           >
             <Home className="w-4 h-4" />
-            <span>{isRoomGame ? 'К выбору игр в комнате' : 'На главную'}</span>
+            <span>{isRoomGame ? 'Back to Room' : 'Back to Menu'}</span>
           </button>
           {canStartRematch && (
             <button
@@ -165,7 +165,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               className="cursor-pointer flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium shadow-lg transition"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Сыграть ещё раз</span>
+              <span>Play Again</span>
             </button>
           )}
         </div>

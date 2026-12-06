@@ -427,7 +427,7 @@ export const App: React.FC = () => {
         }
       },
       onRoomStateReceived: (state: RoomStatePayload) => {
-        setHostPeerId(state.hostPeerId);
+        setHostPeerId(mpManagerRef.current?.getHostPeerId() ?? state.hostPeerId);
         if (state.selectedGameId) {
           setSelectedGameId(state.selectedGameId);
         }
@@ -559,7 +559,7 @@ export const App: React.FC = () => {
 
   const inRoomSetup = screen.kind === 'setup' && screen.playMode === 'room';
   const activeRoomCode = inRoomSetup ? screen.roomCode || null : null;
-  const isHost = !inRoomSetup || mpManager.isLocalPeerHost();
+  const isHost = !inRoomSetup || hostPeerId === mpManager.localPeer.peerId;
 
   // Host auto-assigns joined room peers into open player slots
   useEffect(() => {
@@ -717,7 +717,8 @@ export const App: React.FC = () => {
     gameId: string,
     mode: 'local' | 'webrtc',
     roomCode: string | null,
-    slots: UniversalPlayerSlot[]
+    slots: UniversalPlayerSlot[],
+    overrideConfig?: unknown
   ): UniversalSaveRecord => {
     mpManager.regenerateLocalSeed();
     const peerSeeds =
@@ -726,7 +727,7 @@ export const App: React.FC = () => {
     const startingPlayerIndex = computeStartingPlayerIndex(seed, slots.length);
     const scopeKey = makeScopeKey(mode, roomCode);
     const manifest = getGameManifest(gameId);
-    const cfg = gameConfigs[gameId] ?? manifest?.defaultConfig ?? {};
+    const cfg = overrideConfig ?? gameConfigs[gameId] ?? manifest?.defaultConfig ?? {};
 
     const finalizedPlayers =
       mode === 'local'
@@ -791,27 +792,31 @@ export const App: React.FC = () => {
     gameId: string,
     mode: 'local' | 'webrtc',
     roomCode: string | null,
-    slots: UniversalPlayerSlot[]
+    slots: UniversalPlayerSlot[],
+    options?: { overrideConfig?: unknown; skipConflictCheck?: boolean }
   ) => {
     const manifest = getGameManifest(gameId);
     const scopeKey = makeScopeKey(mode, roomCode);
+    const cfg = options?.overrideConfig ?? gameConfigs[gameId] ?? manifest?.defaultConfig;
 
     await saveRepository.saveGamePreferences(gameId, {
       players: slots,
-      config: gameConfigs[gameId] ?? manifest?.defaultConfig,
+      config: cfg,
     });
 
-    const existing = await saveRepository.getAutosave(gameId, scopeKey);
-    if (existing && !existing.isFinished && existing.moveHistory.length > 0) {
-      setAutosaveConflict({
-        existingAutosave: existing,
-        gameTitle: manifest ? resolveLocalizedText(manifest.title, i18nState.locale) : gameId,
-        createNewSave: () => buildFreshSave(gameId, mode, roomCode, slots),
-      });
-      return;
+    if (!options?.skipConflictCheck) {
+      const existing = await saveRepository.getAutosave(gameId, scopeKey);
+      if (existing && !existing.isFinished && existing.moveHistory.length > 0) {
+        setAutosaveConflict({
+          existingAutosave: existing,
+          gameTitle: manifest ? resolveLocalizedText(manifest.title, i18nState.locale) : gameId,
+          createNewSave: () => buildFreshSave(gameId, mode, roomCode, slots, cfg),
+        });
+        return;
+      }
     }
 
-    const fresh = buildFreshSave(gameId, mode, roomCode, slots);
+    const fresh = buildFreshSave(gameId, mode, roomCode, slots, cfg);
     await launchSaveRecord(fresh);
   };
 
@@ -915,6 +920,7 @@ export const App: React.FC = () => {
         }
       >
         <GameView
+          key={`${activeSave.id}:${activeSave.combinedSeed}:${activeSave.createdAt}`}
           save={activeSave}
           mpManager={mpManager}
           connectedPeersCount={connectedPeers.length}
@@ -935,7 +941,11 @@ export const App: React.FC = () => {
               activeSave.gameId,
               activeSave.mode === 'webrtc' ? 'webrtc' : 'local',
               activeSave.roomCode,
-              activeSave.playersConfig
+              activeSave.playersConfig,
+              {
+                overrideConfig: activeSave.gameConfig,
+                skipConflictCheck: true,
+              }
             );
           }}
           onReturnToRoom={() => {

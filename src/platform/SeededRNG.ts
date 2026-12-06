@@ -24,10 +24,10 @@ export function generatePeerSeed(): string {
 export function getOrCreateLocalPeerId(): string {
   const key = 'play_oreki_local_peer_id';
   try {
-    const existing = localStorage.getItem(key);
+    const existing = sessionStorage.getItem(key);
     if (existing && existing.length >= 8) return existing;
     const created = 'peer_' + generatePeerSeed().slice(0, 12);
-    localStorage.setItem(key, created);
+    sessionStorage.setItem(key, created);
     return created;
   } catch {
     return 'peer_' + generatePeerSeed().slice(0, 12);

@@ -115,19 +115,23 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
     }
   });
 
-  // Sync when switching to another save record
+  // Reconstruct engine whenever save.id, combinedSeed, or createdAt changes (new game / rematch / loaded save)
+  const sessionKey = `${save.id}:${save.combinedSeed}:${save.createdAt}`;
   useEffect(() => {
     const verification = verifyAndReconstructFourInARowSession(save);
     const nextEngine =
       verification.engine ??
       verifyAndReconstructFourInARowSession({ ...save, moveHistory: [] }).engine!;
     engineRef.current = nextEngine;
+    activeSaveRef.current = save;
     setEngine(nextEngine);
     setHideGameOverModal(false);
     setSyncNotice(null);
+    setReactionPickMode(false);
     mpManager.setActiveSessionMeta(save.id, save.moveHistory.length);
     bumpVersion();
-  }, [save.id, mpManager, bumpVersion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionKey]);
 
   const canLocalUserControlPlayer = useCallback(
     (player: { id: number; isAI: boolean; ownerPeerId?: string } | null | undefined) => {

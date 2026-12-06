@@ -17,6 +17,7 @@ export type { ConnectedPeerInfo };
 
 export interface RoomStatePayload {
   hostPeerId: string;
+  hostExplicit?: boolean;
   selectedGameId: string | null;
   lobbyStep?: RoomLobbyStep;
   playersConfig: UniversalPlayerSlot[];
@@ -260,6 +261,7 @@ export class PlatformMultiplayerManager {
   private localJoinedAt: number = Date.now();
   private manualRole: 'host' | 'guest' | null = null;
   private explicitHostPeerId: string | null = null;
+  private roomPeersSynced = false;
   private lastRoomState: RoomStatePayload | null = null;
   private activeSessionInfo: { sessionId: string | null; moveCount: number } = {
     sessionId: null,
@@ -340,11 +342,17 @@ export class PlatformMultiplayerManager {
   }
 
   public broadcastRoomState(state: RoomStatePayload): void {
-    this.lastRoomState = state;
+    const normalized: RoomStatePayload = {
+      ...state,
+      hostPeerId: this.getHostPeerId(),
+      hostExplicit: Boolean(this.explicitHostPeerId),
+    };
+    this.lastRoomState = normalized;
     if (!this.isLocalPeerHost()) return;
+    if (this.roomCode && !this.roomPeersSynced) return;
     this.broadcastMessage({
       type: 'ROOM_STATE',
-      state,
+      state: normalized,
     });
   }
 
@@ -566,6 +574,7 @@ export class PlatformMultiplayerManager {
     this.localJoinedAt = Date.now();
     this.manualRole = null;
     this.explicitHostPeerId = null;
+    this.roomPeersSynced = false;
 
     if (typeof BroadcastChannel !== 'undefined') {
       try {
@@ -631,7 +640,6 @@ export class PlatformMultiplayerManager {
             peers: Array<{ peerId: string; name: string; seed: string; joinedAt?: number }>;
           };
           const activeIds = new Set(payload.peers.map((p) => p.peerId));
-          const prevHost = this.getHostPeerId();
 
           // Prune peers who left the SSE room
           for (const [peerId, peer] of Array.from(this.knownPeers.entries())) {
@@ -670,11 +678,16 @@ export class PlatformMultiplayerManager {
             }
           }
 
+          this.roomPeersSynced = true;
           const nextHost = this.getHostPeerId();
-          if (nextHost !== prevHost) {
-            this.callbacks.onHostChanged?.(nextHost);
-          }
+          this.callbacks.onHostChanged?.(nextHost);
           this.notifyPeersUpdated();
+          if (this.isLocalPeerHost() && this.lastRoomState) {
+            this.broadcastRoomState({
+              ...this.lastRoomState,
+              hostPeerId: this.localPeer.peerId,
+            });
+          }
         } catch {
           // ignore
         }
@@ -735,6 +748,7 @@ export class PlatformMultiplayerManager {
     }
     this.manualRole = null;
     this.explicitHostPeerId = null;
+    this.roomPeersSynced = false;
     this.lastRoomState = null;
     this.roomConnected = false;
     this.roomCode = null;
@@ -1018,6 +1032,7 @@ export class PlatformMultiplayerManager {
           entry.remotePeerId = p.peerId;
         }
         const existingPeer = this.knownPeers.get(p.peerId);
+        const prevHost = this.getHostPeerId();
         this.registerKnownPeer({
           peerId: p.peerId,
           playerName: p.playerName,
@@ -1027,7 +1042,12 @@ export class PlatformMultiplayerManager {
           joinedAt: existingPeer?.joinedAt ?? msg.joinedAt,
         });
 
-        if (this.isLocalPeerHost() && this.lastRoomState) {
+        const nextHost = this.getHostPeerId();
+        if (nextHost !== prevHost) {
+          this.callbacks.onHostChanged?.(nextHost);
+        }
+
+        if (this.isLocalPeerHost() && (!this.roomCode || this.roomPeersSynced) && this.lastRoomState) {
           this.broadcastRoomState(this.lastRoomState);
         }
 
@@ -1052,17 +1072,31 @@ export class PlatformMultiplayerManager {
       }
 
       case 'ROOM_STATE': {
-        if (msg.state?.hostPeerId) {
+        if (
+          msg.state?.hostExplicit === true &&
+          msg.state.hostPeerId === fromPeerId &&
+          msg.state.hostPeerId !== this.localPeer.peerId
+        ) {
           this.explicitHostPeerId = msg.state.hostPeerId;
+          this.callbacks.onHostChanged?.(msg.state.hostPeerId);
         }
-        if (!this.isLocalPeerHost() && msg.state) {
+        const currentHost = this.getHostPeerId();
+        if (
+          !this.isLocalPeerHost() &&
+          msg.state &&
+          (fromPeerId === currentHost || msg.state.hostPeerId === currentHost)
+        ) {
           this.callbacks.onRoomStateReceived?.(msg.state);
         }
         break;
       }
 
       case 'HOST_TRANSFER': {
-        if (msg.newHostPeerId) {
+        const currentHost = this.getHostPeerId();
+        if (
+          msg.newHostPeerId &&
+          (fromPeerId === currentHost || msg.fromPeerId === currentHost)
+        ) {
           this.explicitHostPeerId = msg.newHostPeerId;
           this.manualRole = null;
           this.callbacks.onHostChanged?.(msg.newHostPeerId);

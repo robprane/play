@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Download,
   FolderOpen,
+  Globe,
   Monitor,
   Moon,
   Music,
@@ -10,6 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { PlatformMessageKey, SUPPORTED_LOCALES, useI18n } from '../i18n';
 import { ThemePreference } from '../theme';
 
 export interface QuickSettingsModalProps {
@@ -32,16 +34,16 @@ export interface QuickSettingsModalProps {
 
 const THEME_OPTIONS: {
   id: ThemePreference;
-  label: string;
+  labelKey: PlatformMessageKey;
   Icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'system', label: 'System', Icon: Monitor },
-  { id: 'light', label: 'Light', Icon: Sun },
-  { id: 'dark', label: 'Dark', Icon: Moon },
+  { id: 'system', labelKey: 'settings.themeSystem', Icon: Monitor },
+  { id: 'light', labelKey: 'settings.themeLight', Icon: Sun },
+  { id: 'dark', labelKey: 'settings.themeDark', Icon: Moon },
 ];
 
 export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
-  title = 'Quick Settings',
+  title,
   variant = 'platform',
   themePreference,
   onChangeTheme,
@@ -57,7 +59,9 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
   children,
   onClose,
 }) => {
+  const { locale, setLocale, t } = useI18n();
   const isGame = variant !== 'platform';
+  const resolvedTitle = title ?? t('settings.title');
 
   return (
     <div
@@ -69,7 +73,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={resolvedTitle}
         className={`rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 play-modal-enter ${
           isGame ? 'game-modal' : 'play-glass'
         }`}
@@ -90,16 +94,16 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
                 isGame ? 'game-accent-text' : 'text-orange-500'
               }`}
             />
-            <span className="truncate">{title}</span>
+            <span className="truncate">{resolvedTitle}</span>
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className={`w-24 h-9 rounded-xl text-sm font-medium inline-flex items-center justify-center shrink-0 ${
+            className={`min-w-[6rem] px-3 h-9 rounded-xl text-sm font-medium inline-flex items-center justify-center whitespace-nowrap shrink-0 ${
               isGame ? 'game-control' : 'play-chip'
             }`}
           >
-            Close
+            {t('nav.close')}
           </button>
         </div>
 
@@ -116,10 +120,10 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
               isGame ? 'game-accent-text' : 'play-text'
             }`}
           >
-            Appearance
+            {t('settings.appearance')}
           </div>
-          <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-2">
-            {THEME_OPTIONS.map(({ id, label, Icon }) => {
+          <div role="group" aria-label={t('settings.appearance')} className="grid grid-cols-3 gap-2">
+            {THEME_OPTIONS.map(({ id, labelKey, Icon }) => {
               const active = themePreference === id;
               return (
                 <button
@@ -138,7 +142,47 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span>{label}</span>
+                  <span>{t(labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Shared Language Switcher */}
+        <div
+          className={`rounded-xl p-3.5 space-y-2.5 border ${
+            isGame ? 'game-surface' : 'play-surface'
+          }`}
+        >
+          <div
+            className={`text-base font-medium flex items-center gap-2 ${
+              isGame ? 'game-accent-text' : 'play-text'
+            }`}
+          >
+            <Globe className="w-4 h-4 shrink-0" />
+            <span>{t('settings.language')}</span>
+          </div>
+          <div role="group" aria-label={t('settings.language')} className="grid grid-cols-2 gap-2">
+            {SUPPORTED_LOCALES.map((loc) => {
+              const active = locale === loc.id;
+              return (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => setLocale(loc.id)}
+                  aria-pressed={active}
+                  className={`h-10 px-3 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                    isGame
+                      ? active
+                        ? 'game-accent-card'
+                        : 'game-control'
+                      : active
+                        ? 'play-gradient-btn border-transparent'
+                        : 'play-chip'
+                  }`}
+                >
+                  <span>{loc.nativeLabel}</span>
                 </button>
               );
             })}
@@ -156,7 +200,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
               isGame ? 'game-accent-text' : 'play-text'
             }`}
           >
-            Audio
+            {t('settings.audio')}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -178,7 +222,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
               ) : (
                 <VolumeX className="w-4 h-4 shrink-0" />
               )}
-              <span>SFX: {sfxOn ? 'On' : 'Off'}</span>
+              <span>{t(sfxOn ? 'settings.sfxOn' : 'settings.sfxOff')}</span>
             </button>
 
             <button
@@ -196,7 +240,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
               }`}
             >
               <Music className="w-4 h-4 shrink-0" />
-              <span>Music: {musicOn ? 'On' : 'Off'}</span>
+              <span>{t(musicOn ? 'settings.musicOn' : 'settings.musicOff')}</span>
             </button>
           </div>
         </div>
@@ -215,7 +259,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
             className="w-full h-11 px-4 rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-500/45 text-emerald-600 dark:text-emerald-400 text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" />
-            <span>Install App</span>
+            <span>{t('settings.installApp')}</span>
           </button>
         )}
 
@@ -231,7 +275,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
             }`}
           >
             <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Saved Games ({savesCount})</span>
+            <span>{t('settings.savedGamesCount', { count: savesCount })}</span>
           </button>
         )}
       </div>

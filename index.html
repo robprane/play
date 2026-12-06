@@ -8,6 +8,8 @@
     <script data-cfasync="false">
       (function () {
         try {
+          var lang = localStorage.getItem('play_oreki_locale_v1');
+          document.documentElement.lang = lang === 'ru' ? 'ru' : 'en';
           var pref = localStorage.getItem('play_oreki_theme_v1') || 'system';
           var isDark = pref === 'dark' || (pref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var theme = isDark ? 'dark' : 'light';
@@ -29,7 +31,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet" />
     <script data-cfasync="false">
       (function () {
         function sendDiag(type, msg, extra) {

@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
 import { ACTIVE_GAME_MANIFESTS } from '../../games/manifests';
+import { useI18n } from '../i18n';
 import { GameManifest } from '../types';
 
 interface GamePickerStepProps {
@@ -17,6 +18,8 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
   onSelectGame,
   onBack,
 }) => {
+  const { t, localize } = useI18n();
+
   return (
     <div className="w-full flex flex-col gap-6">
       <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
@@ -27,14 +30,14 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
             className="play-chip h-10 px-3.5 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
-            <span>Back</span>
+            <span>{t('nav.back')}</span>
           </button>
         ) : (
           <div className="w-[5.25rem]" />
         )}
 
         <h1 className="play-text text-2xl sm:text-3xl font-medium text-center truncate">
-          Select a Game
+          {t('gamePicker.title')}
         </h1>
 
         <div className="w-[5.25rem]" />
@@ -42,7 +45,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
 
       {!canSelect && (
         <div className="play-accent-pill text-center text-sm py-2 px-4 rounded-xl mx-auto">
-          Waiting for the room host to pick a game…
+          {t('gamePicker.waitingHost')}
         </div>
       )}
 
@@ -70,10 +73,10 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
                   <GameIcon gameId={game.id} className="w-14 h-14 rounded-2xl shrink-0 shadow-lg" />
                   <div className="min-w-0">
                     <h2 className="play-text text-xl font-medium truncate">
-                      {game.title}
+                      {localize(game.title)}
                     </h2>
                     <div className="play-text-muted text-sm truncate">
-                      {game.subtitle}
+                      {localize(game.subtitle)}
                     </div>
                   </div>
                 </div>
@@ -84,7 +87,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
               </div>
 
               <p className="play-text-secondary text-sm leading-relaxed">
-                {game.shortDescription}
+                {localize(game.shortDescription)}
               </p>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t play-divider">
@@ -92,13 +95,16 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
                   <Users className="w-4 h-4 text-orange-500 shrink-0" />
                   <span>
                     {game.minPlayers === game.maxPlayers
-                      ? `${game.minPlayers} Players`
-                      : `${game.minPlayers}–${game.maxPlayers} Players`}
+                      ? t('gamePicker.playersExact', { count: game.minPlayers })
+                      : t('gamePicker.playersRange', {
+                          min: game.minPlayers,
+                          max: game.maxPlayers,
+                        })}
                   </span>
                 </span>
 
                 <span className="play-accent-pill px-3.5 py-1 rounded-full text-sm font-medium">
-                  Play
+                  {t('gamePicker.play')}
                 </span>
               </div>
             </button>

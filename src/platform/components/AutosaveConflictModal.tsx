@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Archive, Play, Trash2, Users, X } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
+import { useI18n } from '../i18n';
 import { UniversalSaveRecord } from '../types';
 
 interface AutosaveConflictModalProps {
@@ -20,15 +21,16 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
   onResumeExisting,
   onCancel,
 }) => {
-  const [manualName, setManualName] = useState(
-    `${gameTitle} • ${new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    })} ${new Date().toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })}`
-  );
+  const { locale, t } = useI18n();
+  const dateTag = new Date().toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+  const timeTag = new Date().toLocaleTimeString(locale === 'ru' ? 'ru-RU' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const [manualName, setManualName] = useState(`${gameTitle} • ${dateTag} ${timeTag}`);
 
   return (
     <div
@@ -42,7 +44,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
-            <h3 className="play-text text-lg font-medium">Active Match In Progress</h3>
+            <h3 className="play-text text-lg font-medium">{t('conflict.title')}</h3>
           </div>
           <button
             type="button"
@@ -65,7 +67,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
                 {existingAutosave.playersConfig.length}
               </span>
               <span>•</span>
-              <span>{existingAutosave.moveHistory.length} moves</span>
+              <span>{t('conflict.moves', { count: existingAutosave.moveHistory.length })}</span>
               {existingAutosave.roomCode && (
                 <>
                   <span>•</span>
@@ -78,7 +80,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
 
         <div className="space-y-1.5">
           <label className="play-text-secondary block text-sm font-medium">
-            Save slot name if archiving
+            {t('conflict.label')}
           </label>
           <input
             type="text"
@@ -95,7 +97,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
             className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
             <Archive className="w-4 h-4 shrink-0" />
-            <span>Archive & Start New Match</span>
+            <span>{t('conflict.archiveStart')}</span>
           </button>
 
           <button
@@ -104,7 +106,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
             className="w-full h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
             <Play className="w-4 h-4 fill-current shrink-0" />
-            <span>Resume Existing Match</span>
+            <span>{t('conflict.resumeExisting')}</span>
           </button>
 
           <button
@@ -113,7 +115,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
             className="w-full h-10 px-4 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-500 font-medium text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Trash2 className="w-4 h-4 shrink-0" />
-            <span>Overwrite Autosave</span>
+            <span>{t('conflict.overwrite')}</span>
           </button>
         </div>
       </div>

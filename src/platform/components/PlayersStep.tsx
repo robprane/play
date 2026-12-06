@@ -1,7 +1,8 @@
 import React from 'react';
 import { ArrowLeft, Bot, Eye, Play, Plus, Trash2, User, Users } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
-import { PLATFORM_ALL_COLORS, getPlatformColorMeta } from '../colors';
+import { PLATFORM_ALL_COLORS, getPlatformColorLabel, getPlatformColorMeta } from '../colors';
+import { useI18n } from '../i18n';
 import { ConnectedPeerInfo } from '../MultiplayerSync';
 import {
   AIDifficulty,
@@ -50,6 +51,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
   onBack,
   onStartGame,
 }) => {
+  const { locale, t, localize } = useI18n();
   const bots = aiPresets && aiPresets.length > 0 ? aiPresets : DEFAULT_AI_PRESETS;
 
   const allPeers = [
@@ -93,7 +95,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
       onChangePlayers([
         ...players,
         {
-          name: `Player ${humanCount}`,
+          name: t('players.playerFallback', { num: humanCount }),
           isAI: false,
           aiPersonalityId: bot.id,
           aiDifficulty: 'medium',
@@ -111,7 +113,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
     const next: UniversalPlayerSlot[] = [];
     for (let i = 0; i < humanCount && next.length < total; i++) {
       next.push({
-        name: i === 0 ? localPlayerName : players[i]?.name || `Player ${i + 1}`,
+        name: i === 0 ? localPlayerName : players[i]?.name || t('players.playerFallback', { num: i + 1 }),
         isAI: false,
         aiPersonalityId: bots[0].id,
         aiDifficulty: 'medium',
@@ -142,7 +144,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
   };
 
   const difficultyLabel = (d: AIDifficulty) =>
-    d === 'low' ? 'Easy' : d === 'high' ? 'Master' : 'Medium';
+    d === 'low' ? t('players.diffLow') : d === 'high' ? t('players.diffHigh') : t('players.diffMedium');
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -153,14 +155,18 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           className="h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-4 h-4 game-accent-text shrink-0" />
-          <span>Back</span>
+          <span>{t('nav.back')}</span>
         </button>
 
         <div className="flex items-center justify-center gap-2.5 min-w-0">
           <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0 shadow-md" />
           <div className="min-w-0 text-left">
             <h1 className="text-xl sm:text-2xl font-medium game-text truncate">
-              {manifest.title} — Players ({players.length}/{manifest.maxPlayers})
+              {t('players.title', {
+                title: localize(manifest.title),
+                count: players.length,
+                max: manifest.maxPlayers,
+              })}
             </h1>
           </div>
         </div>
@@ -170,10 +176,10 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
             <button
               type="button"
               onClick={() => onResumeAutosave(autosave)}
-              className="h-10 min-w-[8rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
+              className="h-10 min-w-[8.5rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
-              <span>Resume ({autosave.moveHistory.length})</span>
+              <span>{t('players.resume', { count: autosave.moveHistory.length })}</span>
             </button>
           )}
 
@@ -184,11 +190,11 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
-              <span>Start Match</span>
+              <span>{t('players.startMatch')}</span>
             </button>
           ) : (
             <div className="min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
-              Waiting for Host…
+              {t('players.waitingHost')}
             </div>
           )}
         </div>
@@ -201,31 +207,31 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b game-divider">
             <span className="text-sm font-medium game-text-muted inline-flex items-center gap-1.5">
               <Users className="w-4 h-4 game-accent-text" />
-              Quick Presets
+              {t('players.quickPresets')}
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => applyPreset(1, 1)}
-                className="w-24 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                className="min-w-[6.25rem] px-2.5 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
               >
-                1 vs AI
+                {t('players.preset1v1')}
               </button>
               {manifest.maxPlayers >= 4 && (
                 <button
                   type="button"
                   onClick={() => applyPreset(1, 3)}
-                  className="w-24 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                  className="min-w-[6.25rem] px-2.5 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
                 >
-                  1 + 3 AI
+                  {t('players.preset1v3')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => applyPreset(2, 0)}
-                className="w-24 h-8 rounded-lg game-accent-card text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                className="min-w-[6.25rem] px-2.5 h-8 rounded-lg game-accent-card text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
               >
-                2 Players
+                {t('players.preset2p')}
               </button>
             </div>
           </div>
@@ -272,7 +278,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                             updatePlayer(idx, {
                               isAI: false,
                               ownerPeerId: undefined,
-                              name: `Player ${idx + 1}`,
+                              name: t('players.playerFallback', { num: idx + 1 }),
                             });
                           } else {
                             updatePlayer(idx, {
@@ -289,7 +295,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                         }`}
                       >
                         {p.isAI ? <Bot className="w-3.5 h-3.5 shrink-0" /> : <User className="w-3.5 h-3.5 shrink-0" />}
-                        <span>{p.isAI ? 'AI Bot' : 'Human'}</span>
+                        <span>{p.isAI ? t('players.aiBot') : t('players.human')}</span>
                       </button>
 
                       {p.isAI && (
@@ -300,7 +306,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
 
                       {isOnlineRoom && isMyOnlineSeat && (
                         <span className="px-2 h-7 rounded-lg bg-emerald-500/15 dark:bg-emerald-950/70 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-sm inline-flex items-center">
-                          You
+                          {t('players.you')}
                         </span>
                       )}
                     </div>
@@ -337,16 +343,16 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                           const matched = allPeers.find((pr) => pr.peerId === pid);
                           updatePlayer(idx, {
                             ownerPeerId: pid,
-                            name: matched ? matched.playerName : `Seat ${idx + 1}`,
+                            name: matched ? matched.playerName : t('players.seatFallback', { num: idx + 1 }),
                           });
                         }}
                         className="game-input rounded-lg px-2.5 h-9 text-sm font-medium w-full sm:w-64 disabled:opacity-75"
                       >
-                        <option value="">Open Seat</option>
+                        <option value="">{t('players.openSeat')}</option>
                         {allPeers.map((pr) => (
                           <option key={pr.peerId} value={pr.peerId}>
                             {pr.playerName}
-                            {pr.peerId === localPeerId ? ' (You)' : ''}
+                            {pr.peerId === localPeerId ? t('players.youSuffix') : ''}
                           </option>
                         ))}
                       </select>
@@ -373,7 +379,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                           key={col}
                           type="button"
                           disabled={!isHost}
-                          title={cMeta.name}
+                          title={getPlatformColorLabel(col, locale)}
                           onClick={() => {
                             const otherIdx = players.findIndex(
                               (other, oIdx) => oIdx !== idx && other.color === col
@@ -409,7 +415,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                     onClick={() =>
                       onChangePlayers(players.filter((_, i) => i !== idx))
                     }
-                    title="Remove player"
+                    title={t('players.removePlayer')}
                     className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
                       isHost && players.length > manifest.minPlayers
                         ? 'game-control hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-500/50'
@@ -433,7 +439,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               className="h-10 rounded-xl game-control text-sky-700 dark:text-sky-200 border-sky-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Human</span>
+              <span>{t('players.addHuman')}</span>
             </button>
             <button
               type="button"
@@ -441,7 +447,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               className="h-10 rounded-xl game-control text-purple-700 dark:text-purple-200 border-purple-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              <span>Add AI Bot</span>
+              <span>{t('players.addBot')}</span>
             </button>
           </div>
         )}
@@ -451,7 +457,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           <div className="pt-3 border-t game-divider flex flex-wrap items-center gap-2 text-sm game-text-secondary">
             <span className="inline-flex items-center gap-1.5 game-text-muted">
               <Eye className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-              Spectators:
+              {t('players.spectators')}
             </span>
             {spectators.map((sp) => (
               <span
@@ -459,7 +465,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                 className="px-2.5 py-0.5 rounded-lg game-surface game-text-primary"
               >
                 {sp.playerName}
-                {sp.peerId === localPeerId ? ' (You)' : ''}
+                {sp.peerId === localPeerId ? t('players.youSuffix') : ''}
               </span>
             ))}
           </div>

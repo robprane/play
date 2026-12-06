@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
+import { useI18n } from '../i18n';
 import { GameManifest } from '../types';
 
 interface GameOptionsStepProps {
@@ -27,6 +28,8 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
   onNext,
   renderGameSetupOptions,
 }) => {
+  const { t, localize } = useI18n();
+
   return (
     <div className="w-full flex flex-col gap-6">
       <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
@@ -36,14 +39,14 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
           className="h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-4 h-4 game-accent-text shrink-0" />
-          <span>Back</span>
+          <span>{t('nav.back')}</span>
         </button>
 
         <div className="flex items-center justify-center gap-2.5 min-w-0">
           <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0 shadow-md" />
           <div className="min-w-0 text-left">
             <h1 className="text-xl sm:text-2xl font-medium game-text truncate">
-              {manifest.title} — Rules & Expansions
+              {t('options.title', { title: localize(manifest.title) })}
             </h1>
           </div>
         </div>
@@ -54,12 +57,12 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
             onClick={onNext}
             className="h-10 min-w-[8.5rem] px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
           >
-            <span>Players</span>
+            <span>{t('options.playersBtn')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : (
           <div className="min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
-            Host configuring…
+            {t('options.hostConfiguring')}
           </div>
         )}
       </div>
@@ -73,7 +76,7 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
             readOnly: !isHost,
           })
         ) : (
-          <div className="text-sm game-text-secondary">Standard game rules apply.</div>
+          <div className="text-sm game-text-secondary">{t('options.standardRules')}</div>
         )}
       </div>
     </div>

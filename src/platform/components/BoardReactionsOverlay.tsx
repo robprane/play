@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
+import { PlatformMessageKey, useI18n } from '../i18n';
 import { BoardReaction, ReactionAnchor } from '../types';
 
 export interface ReactionScreenPoint {
@@ -38,7 +39,14 @@ interface BoardReactionsOverlayProps {
 }
 
 const PRESET_EMOJIS = ['👏', '🔥', '😱', '🤔', '😂', '👍', '💀', '🏰'];
-const PRESET_PHRASES = ['Nice move!', 'Wait…', 'Whoa!', 'Right here!', 'Good luck!', 'GG!'];
+const PRESET_PHRASE_KEYS: PlatformMessageKey[] = [
+  'reactions.phrase.0',
+  'reactions.phrase.1',
+  'reactions.phrase.2',
+  'reactions.phrase.3',
+  'reactions.phrase.4',
+  'reactions.phrase.5',
+];
 
 export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   reactions,
@@ -51,6 +59,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   hideTriggerButton = false,
   triggerBottomOffset = 'calc(0.85rem + env(safe-area-inset-bottom, 0px))',
 }) => {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [internalPickMode, setInternalPickMode] = useState(false);
   const pickMode = externalPickMode !== undefined ? externalPickMode : internalPickMode;
@@ -179,7 +188,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     >
       {pickMode && (
         <div className="pointer-events-auto absolute top-3 left-1/2 -translate-x-1/2 play-glass border-cyan-500/60 play-text px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium whitespace-nowrap">
-          <span>Click anywhere to place a reaction</span>
+          <span>{t('reactions.pickHint')}</span>
           <button
             type="button"
             onClick={(e) => {
@@ -263,7 +272,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-orange-600 dark:text-orange-200 flex items-center gap-1.5">
                 <MessageCircle className="w-4 h-4 text-orange-500 dark:text-orange-300" />
-                Quick Reaction
+                {t('reactions.title')}
               </span>
               <button
                 type="button"
@@ -288,16 +297,19 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {PRESET_PHRASES.map((ph) => (
-                <button
-                  key={ph}
-                  type="button"
-                  onClick={() => handleSend('phrase', ph)}
-                  className="px-2.5 h-8 rounded-lg play-chip hover:bg-orange-400 hover:text-zinc-950 text-sm font-medium"
-                >
-                  {ph}
-                </button>
-              ))}
+              {PRESET_PHRASE_KEYS.map((key) => {
+                const ph = t(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleSend('phrase', ph)}
+                    className="px-2.5 h-8 rounded-lg play-chip hover:bg-orange-400 hover:text-zinc-950 text-sm font-medium"
+                  >
+                    {ph}
+                  </button>
+                );
+              })}
             </div>
 
             <form
@@ -312,7 +324,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 maxLength={60}
                 value={customText}
                 onChange={(e) => setCustomText(e.target.value)}
-                placeholder="Custom message (60 chars)"
+                placeholder={t('reactions.placeholder')}
                 className="flex-1 min-w-0 play-input rounded-lg px-2.5 h-9 text-sm"
               />
               <button
@@ -338,8 +350,8 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
               setPickerState(null);
               setPickMode(!pickMode);
             }}
-            title="Place a reaction bubble (or right-click / long-press)"
-            className={`w-28 h-10 rounded-2xl border-2 shadow-2xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            title={t('reactions.triggerTitle')}
+            className={`min-w-[7rem] px-3 h-10 rounded-2xl border-2 shadow-2xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
               pickMode
                 ? 'bg-amber-400 border-amber-300 text-zinc-950'
                 : 'game-panel border-orange-500/60 hover:border-orange-400 text-orange-600 dark:text-orange-200'
@@ -348,12 +360,12 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             {pickMode ? (
               <>
                 <X className="w-4 h-4 shrink-0" />
-                <span>Cancel</span>
+                <span>{t('reactions.cancel')}</span>
               </>
             ) : (
               <>
                 <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>React</span>
+                <span>{t('reactions.trigger')}</span>
               </>
             )}
           </button>

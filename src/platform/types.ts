@@ -1,3 +1,5 @@
+import { LocalizedText } from './i18n';
+
 export type GameModeId = 'solo-ai' | 'local' | 'online-room' | 'ranked';
 
 export type GameStatus = 'playable' | 'coming-soon';
@@ -8,8 +10,8 @@ export type RoomLobbyStep = 'game' | 'options' | 'players';
 
 export interface GameModeDefinition {
   id: GameModeId;
-  label: string;
-  description: string;
+  label: LocalizedText;
+  description: LocalizedText;
   enabled: boolean;
   transport: 'local' | 'webrtc' | 'server';
   ranked?: boolean;
@@ -113,9 +115,9 @@ export interface AuthProvider {
 
 export interface GameManifest<TConfig = unknown> {
   id: string;
-  title: string;
-  subtitle: string;
-  shortDescription: string;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  shortDescription: LocalizedText;
   enabled: boolean;
   status: GameStatus;
   releaseStage: 1 | 2 | 3;

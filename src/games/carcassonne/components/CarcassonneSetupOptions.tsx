@@ -21,37 +21,38 @@ import {
   DeckName,
 } from '../config';
 import '../style.css';
+import { CarcassonneMessageKey, useCarcassonneT } from '../i18n';
 import { RulesModal } from './RulesModal';
 
 interface DeckFollowerMeta {
   deck: FollowerDeckName;
-  label: string;
-  autoHint: string;
+  labelKey: CarcassonneMessageKey;
+  autoHintKey: CarcassonneMessageKey;
   sprites: { src: string; alt: string }[];
 }
 
 interface DeckCardMeta {
   deck: SelectableDeckName;
-  title: string;
+  titleKey: CarcassonneMessageKey;
   tileCount: number;
   minCount: number;
   sampleTileImg: string;
-  description: string;
+  descKey: CarcassonneMessageKey;
   followerMeta?: DeckFollowerMeta;
 }
 
 const DECKS_META: DeckCardMeta[] = [
   {
     deck: DeckName.Basic,
-    title: 'Base Game',
+    titleKey: 'deck.Basic.title',
     tileCount: DECK_TILE_COUNTS[DeckName.Basic],
     minCount: 1,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cards_xpak/03.png',
-    description: 'Classic 72 Carcassonne tiles (1–10 sets).',
+    descKey: 'deck.Basic.desc',
     followerMeta: {
       deck: DeckName.Basic,
-      label: 'Meeples',
-      autoHint: 'Auto: 7 meeples per 2 deck sets (1–2 → 7, 3–4 → 14, …)',
+      labelKey: 'deck.Basic.followerLabel',
+      autoHintKey: 'deck.Basic.followerHint',
       sprites: [
         {
           src: '/game-assets/carcassonne/Content/Images/cards_xl/followers_animated_xpak/FollowerBlue01.png',
@@ -62,16 +63,15 @@ const DECKS_META: DeckCardMeta[] = [
   },
   {
     deck: DeckName.TavernsAndCathedrals,
-    title: 'Inns & Cathedrals',
+    titleKey: 'deck.TavernsAndCathedrals.title',
     tileCount: DECK_TILE_COUNTS[DeckName.TavernsAndCathedrals],
     minCount: 0,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cardsext1_xpak/09.png',
-    description:
-      'Large Follower (2× strength), Cathedrals (3 pts/tile or 0), and Inns (2 pts/road tile or 0).',
+    descKey: 'deck.TavernsAndCathedrals.desc',
     followerMeta: {
       deck: DeckName.TavernsAndCathedrals,
-      label: 'Large Meeple',
-      autoHint: 'Auto: 1 large meeple per 2 deck sets',
+      labelKey: 'deck.TavernsAndCathedrals.followerLabel',
+      autoHintKey: 'deck.TavernsAndCathedrals.followerHint',
       sprites: [
         {
           src: '/game-assets/carcassonne/Content/Images/cards_xl/followers_animated_xpak/followerBigBlue01.png',
@@ -82,25 +82,23 @@ const DECKS_META: DeckCardMeta[] = [
   },
   {
     deck: DeckName.River,
-    title: 'The River II',
+    titleKey: 'deck.River.title',
     tileCount: DECK_TILE_COUNTS[DeckName.River],
     minCount: 0,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cardsriver_xpak/01.png',
-    description:
-      'Start the game by building a branching river with an inn, cloister, and pig farm.',
+    descKey: 'deck.River.desc',
   },
   {
     deck: DeckName.TradersAndBuilders,
-    title: 'Traders & Builders',
+    titleKey: 'deck.TradersAndBuilders.title',
     tileCount: DECK_TILE_COUNTS[DeckName.TradersAndBuilders],
     minCount: 0,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cardsext2_xpak/00.png',
-    description:
-      'Trade Goods (+10 bonus), Builder (double turn), and Pig (+1 pt per completed city).',
+    descKey: 'deck.TradersAndBuilders.desc',
     followerMeta: {
       deck: DeckName.TradersAndBuilders,
-      label: 'Builder & Pig',
-      autoHint: 'Auto: 1 Builder and 1 Pig per 2 deck sets',
+      labelKey: 'deck.TradersAndBuilders.followerLabel',
+      autoHintKey: 'deck.TradersAndBuilders.followerHint',
       sprites: [
         {
           src: '/game-assets/carcassonne/Content/Images/cards_xl/followers_animated_xpak/BuilderBlue.png',
@@ -115,20 +113,19 @@ const DECKS_META: DeckCardMeta[] = [
   },
   {
     deck: DeckName.Festival,
-    title: 'The Festival',
+    titleKey: 'deck.Festival.title',
     tileCount: DECK_TILE_COUNTS[DeckName.Festival],
     minCount: 0,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cardsext4_xpak/02.png',
-    description: 'Return any of your placed followers instead of placing a new one.',
+    descKey: 'deck.Festival.desc',
   },
   {
     deck: DeckName.CropCircles,
-    title: 'Crop Circles',
+    titleKey: 'deck.CropCircles.title',
     tileCount: DECK_TILE_COUNTS[DeckName.CropCircles],
     minCount: 0,
     sampleTileImg: '/game-assets/carcassonne/Content/Images/cards_xl/cardsext3_xpak/00.png',
-    description:
-      'Special tiles that allow players to add or remove a follower from matching features.',
+    descKey: 'deck.CropCircles.desc',
   },
 ];
 
@@ -149,6 +146,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
   onSetManual,
   onAdjust,
 }) => {
+  const { t } = useCarcassonneT();
   const limits = DECK_FOLLOWER_LIMITS[meta.deck];
   const isEnabled = deckCount > 0;
   const autoValue = computeAutoDeckFollowers(meta.deck, deckCount);
@@ -164,7 +162,8 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
           className="mt-2 pt-2 border-t game-divider flex items-center justify-between gap-2 text-sm game-text-muted"
         >
           <span className="truncate">
-            Custom count: <span className="game-text-primary font-medium">{manualValue}</span>
+            {t('setup.customCount')}{' '}
+            <span className="game-text-primary font-medium">{manualValue}</span>
           </span>
           {!readOnly && (
             <button
@@ -175,7 +174,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
               }}
               className="w-24 h-7 rounded-lg game-control hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-200 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap shrink-0"
             >
-              Reset Auto
+              {t('setup.resetAuto')}
             </button>
           )}
         </div>
@@ -198,7 +197,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
       onClick={(e) => e.stopPropagation()}
       className="mt-2 pt-2 border-t game-divider flex flex-wrap items-center justify-between gap-2"
     >
-      <div className="flex items-center gap-1.5 min-w-0" title={meta.autoHint}>
+      <div className="flex items-center gap-1.5 min-w-0" title={t(meta.autoHintKey)}>
         <div className="flex items-center -space-x-1 shrink-0">
           {meta.sprites.map((sp) => (
             <img
@@ -211,7 +210,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
             />
           ))}
         </div>
-        <span className="text-sm font-medium game-text-primary truncate">{meta.label}</span>
+        <span className="text-sm font-medium game-text-primary truncate">{t(meta.labelKey)}</span>
       </div>
 
       {!readOnly ? (
@@ -279,12 +278,14 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
                 : 'game-control hover:border-emerald-500/60'
             }`}
           >
-            {isAuto ? 'Auto' : `Auto (${autoValue})`}
+            {isAuto ? t('setup.auto') : t('setup.autoValue', { count: autoValue })}
           </button>
         </div>
       ) : (
         <span className="px-2.5 h-8 rounded-lg game-surface text-sm font-medium game-accent-text inline-flex items-center tabular-nums">
-          {effectiveValue} {isAuto ? '(auto)' : '(custom)'}
+          {isAuto
+            ? t('setup.autoTag', { count: effectiveValue })
+            : t('setup.customTag', { count: effectiveValue })}
         </span>
       )}
     </div>
@@ -302,6 +303,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
   onChangeConfig,
   readOnly,
 }) => {
+  const { t } = useCarcassonneT();
   const [showRulesModal, setShowRulesModal] = useState(false);
 
   const safeCfg = config || DEFAULT_CARCASSONNE_CONFIG;
@@ -362,7 +364,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b game-divider">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 game-accent-text" />
-          <h3 className="text-lg font-medium game-text">Expansions</h3>
+          <h3 className="text-lg font-medium game-text">{t('setup.expansions')}</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -371,17 +373,17 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
             className="h-9 px-3 rounded-lg game-control game-accent-text text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4 game-accent-text" />
-            <span>Rules</span>
+            <span>{t('setup.rules')}</span>
           </button>
           <span className="h-9 px-3 rounded-lg game-accent-badge text-sm font-medium inline-flex items-center tabular-nums whitespace-nowrap">
-            {totalTilesCount} tiles
+            {t('setup.tilesTotal', { count: totalTilesCount })}
           </span>
         </div>
       </div>
 
       {/* Per-player starting figures summary */}
       <div className="px-3 py-2 rounded-xl game-surface flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="game-text-muted font-medium">Figures per player:</span>
+        <span className="game-text-muted font-medium">{t('setup.figuresPerPlayer')}</span>
         <div className="flex flex-wrap items-center gap-2.5 game-text-primary font-medium tabular-nums">
           <span className="inline-flex items-center gap-1">
             <img
@@ -456,7 +458,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
               <div className="flex items-start gap-3">
                 <img
                   src={exp.sampleTileImg}
-                  alt={exp.title}
+                  alt={t(exp.titleKey)}
                   className={`w-11 h-11 rounded-lg object-cover border border-stone-400/50 dark:border-stone-600 shrink-0 ${
                     !isSelected ? 'grayscale-[45%]' : ''
                   }`}
@@ -465,12 +467,18 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <span className="font-medium text-base game-text block truncate">
-                        {exp.title}
+                        {t(exp.titleKey)}
                       </span>
                       <span className="text-sm font-medium game-accent-text tabular-nums">
                         {count > 0
-                          ? `${exp.tileCount * count} tiles${count > 1 ? ` (${exp.tileCount} × ${count})` : ''}`
-                          : `+${exp.tileCount} tiles`}
+                          ? count > 1
+                            ? t('setup.tilesCountMulti', {
+                                total: exp.tileCount * count,
+                                perSet: exp.tileCount,
+                                sets: count,
+                              })
+                            : t('setup.tilesCount', { count: exp.tileCount * count })
+                          : t('setup.moreTiles', { count: exp.tileCount })}
                       </span>
                     </div>
 
@@ -516,7 +524,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
                     )}
                   </div>
                   <p className="text-sm game-text-secondary mt-1 leading-relaxed">
-                    {exp.description}
+                    {t(exp.descKey)}
                   </p>
                 </div>
               </div>

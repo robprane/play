@@ -31,13 +31,13 @@
 
 .game-theme-carcassonne-shell h1,
 .game-theme-carcassonne-shell .carc-display {
-  font-family: 'Clarendon', Georgia, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Clarendon', Georgia, 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 .game-theme-carcassonne {
   --carc-accent: var(--game-accent, #f59e0b);
   --carc-surface: var(--game-panel-bg, rgba(24, 16, 10, 0.94));
-  font-family: 'Clarendon', Georgia, system-ui, -apple-system, sans-serif;
+  font-family: 'Clarendon', Georgia, 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--game-bg-solid, #18100a);
   background-image:
     linear-gradient(rgba(18, 12, 7, 0.85), rgba(10, 7, 4, 0.95)),

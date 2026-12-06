@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
+import { useI18n } from '../i18n';
 import { RoomHistoryEntry } from '../types';
 
 interface RoomEntryStepProps {
@@ -18,6 +19,7 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
   onDeleteRoomHistory,
   onBack,
 }) => {
+  const { t } = useI18n();
   const [code, setCode] = useState('');
 
   const handleJoin = (e: React.FormEvent) => {
@@ -37,10 +39,10 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
             className="play-chip h-9 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
+            <span>{t('nav.back')}</span>
           </button>
-          <h1 className="play-text text-xl sm:text-2xl font-medium">Online Room</h1>
-          <div className="w-16" />
+          <h1 className="play-text text-xl sm:text-2xl font-medium truncate">{t('roomEntry.title')}</h1>
+          <div className="w-16 shrink-0" />
         </div>
 
         <button
@@ -49,12 +51,12 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
           className="play-gradient-btn w-full h-13 rounded-2xl font-medium text-base inline-flex items-center justify-center gap-2 whitespace-nowrap"
         >
           <Plus className="w-5 h-5" />
-          <span>Create New Room</span>
+          <span>{t('roomEntry.create')}</span>
         </button>
 
         <div className="flex items-center gap-3 text-sm play-text-muted">
           <div className="h-px flex-1 play-divider-bg" />
-          <span>or join by code</span>
+          <span>{t('roomEntry.orJoin')}</span>
           <div className="h-px flex-1 play-divider-bg" />
         </div>
 
@@ -71,14 +73,14 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
             disabled={!code.trim()}
             className="w-28 h-11 rounded-xl bg-orange-400 hover:bg-orange-300 disabled:opacity-40 text-zinc-950 font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <span>Join</span>
+            <span>{t('roomEntry.join')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         {recentRooms.length > 0 && (
           <div className="pt-2 border-t play-divider space-y-2.5">
-            <div className="play-text-muted text-sm font-medium">Recent Rooms</div>
+            <div className="play-text-muted text-sm font-medium">{t('roomEntry.recent')}</div>
             <div className="flex flex-wrap gap-2">
               {recentRooms.map((room) => (
                 <div
@@ -98,7 +100,7 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteRoomHistory(room.roomCode)}
-                    title="Remove"
+                    title={t('roomEntry.remove')}
                     className="play-text-muted w-6 h-6 rounded-lg hover:text-rose-400 hover:bg-rose-500/20 flex items-center justify-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

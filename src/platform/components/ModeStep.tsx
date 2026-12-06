@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, FolderOpen, Globe, Monitor, Play, Trash2, Users } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
 import { getGameManifest } from '../../games/manifests';
+import { useI18n } from '../i18n';
 import { UniversalSaveRecord } from '../types';
 
 interface ModeStepProps {
@@ -23,6 +24,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
   onDeleteSave,
   onOpenSaveManager,
 }) => {
+  const { t, localize } = useI18n();
   const recentUnfinished = unfinishedSaves.slice(0, 3);
 
   return (
@@ -30,7 +32,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
       <div className="w-full max-w-4xl flex flex-col gap-8">
         <div className="text-center space-y-1">
           <h1 className="play-text text-3xl sm:text-4xl font-medium tracking-tight">
-            Choose Mode
+            {t('mode.title')}
           </h1>
         </div>
 
@@ -49,9 +51,9 @@ export const ModeStep: React.FC<ModeStepProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="play-text text-2xl font-medium">Local Play</h2>
+              <h2 className="play-text text-2xl font-medium">{t('mode.localTitle')}</h2>
               <p className="play-text-muted text-sm sm:text-base">
-                Solo vs AI or pass-and-play on one device
+                {t('mode.localDesc')}
               </p>
             </div>
           </button>
@@ -70,9 +72,9 @@ export const ModeStep: React.FC<ModeStepProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="play-text text-2xl font-medium">Online Room</h2>
+              <h2 className="play-text text-2xl font-medium">{t('mode.onlineTitle')}</h2>
               <p className="play-text-muted text-sm sm:text-base">
-                Create or join a live lobby with friends
+                {t('mode.onlineDesc')}
               </p>
             </div>
           </button>
@@ -84,7 +86,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
               <>
                 <div className="flex items-center justify-between gap-3 px-1">
                   <h2 className="play-text-secondary text-base font-medium">
-                    Resume Recent
+                    {t('mode.resumeRecent')}
                   </h2>
                   <button
                     type="button"
@@ -92,7 +94,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                     className="play-chip h-9 px-3.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shrink-0"
                   >
                     <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>All Saves ({totalSavesCount})</span>
+                    <span>{t('mode.allSaves', { count: totalSavesCount })}</span>
                   </button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -106,7 +108,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                         <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
                         <div className="min-w-0">
                           <div className="play-text text-base font-medium truncate">
-                            {manifest?.title || s.gameId}
+                            {manifest ? localize(manifest.title) : s.gameId}
                           </div>
                           <div className="play-text-muted text-sm flex items-center gap-2 truncate tabular-nums">
                             <span className="inline-flex items-center gap-1">
@@ -114,7 +116,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                               {s.playersConfig.length}
                             </span>
                             <span>•</span>
-                            <span>{s.moveHistory.length}m</span>
+                            <span>{t('mode.movesShort', { count: s.moveHistory.length })}</span>
                             {s.roomCode && (
                               <>
                                 <span>•</span>
@@ -127,7 +129,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                           <button
                             type="button"
                             onClick={() => onResumeSave(s)}
-                            title="Resume"
+                            title={t('mode.resume')}
                             className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
                           >
                             <Play className="w-4 h-4 fill-current" />
@@ -135,7 +137,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteSave(s.id)}
-                            title="Delete"
+                            title={t('mode.delete')}
                             className="play-chip w-9 h-9 rounded-xl hover:text-rose-400 flex items-center justify-center shrink-0"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -154,7 +156,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                   className="play-chip h-10 px-4 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap tabular-nums"
                 >
                   <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>Saved Games ({totalSavesCount})</span>
+                  <span>{t('mode.savedGames', { count: totalSavesCount })}</span>
                 </button>
               </div>
             )}

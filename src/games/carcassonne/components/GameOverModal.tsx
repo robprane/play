@@ -3,6 +3,7 @@ import { Trophy, RotateCcw, Home, Eye } from 'lucide-react';
 import { CarcassonneEngine } from '../engine/GameEngine';
 import { AI_PERSONALITIES, PLAYER_COLORS } from '../engine/resources';
 import { DeckName } from '../engine/types';
+import { useCarcassonneT } from '../i18n';
 
 interface GameOverModalProps {
   engine: CarcassonneEngine;
@@ -21,6 +22,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToMenu,
   onInspectBoard,
 }) => {
+  const { t } = useCarcassonneT();
   const sortedPlayers = [...engine.players].sort((a, b) => b.score - a.score);
   const topScore = sortedPlayers[0]?.score ?? 0;
   const hasTraders = engine.enabledDecks.includes(DeckName.TradersAndBuilders);
@@ -40,16 +42,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               <Trophy className="w-7 h-7 game-accent-text" />
             </div>
             <div>
-              <h2 className="text-2xl font-medium game-text">Game Over</h2>
+              <h2 className="text-2xl font-medium game-text">{t('gameOver.title')}</h2>
               <p className="text-base game-accent-text">
-                Winner:{' '}
+                {t('gameOver.winner')}{' '}
                 <strong className="game-text">
                   {sortedPlayers
                     .filter((p) => p.score === topScore)
                     .map((p) => p.name)
                     .join(', ')}
                 </strong>{' '}
-                ({topScore} pts)
+                ({topScore} {t('game.pts')})
               </p>
             </div>
           </div>
@@ -59,7 +61,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             className="flex items-center gap-2 px-4 py-2 rounded-xl game-control text-sm sm:text-base font-medium transition"
           >
             <Eye className="w-4 h-4" />
-            <span>Inspect Board</span>
+            <span>{t('gameOver.inspectBoard')}</span>
           </button>
         </div>
 
@@ -68,15 +70,15 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b game-divider text-sm uppercase tracking-wider game-text-muted">
-                <th className="py-3 px-3">Rank</th>
-                <th className="py-3 px-3">Player</th>
-                <th className="py-3 px-2 text-center">Cities</th>
-                <th className="py-3 px-2 text-center">Roads</th>
-                <th className="py-3 px-2 text-center">Cloisters</th>
-                <th className="py-3 px-2 text-center">Fields</th>
-                <th className="py-3 px-2 text-center">Incomplete</th>
-                {hasTraders && <th className="py-3 px-2 text-center">Goods</th>}
-                <th className="py-3 px-3 text-right game-accent-text">Total</th>
+                <th className="py-3 px-3">{t('gameOver.rank')}</th>
+                <th className="py-3 px-3">{t('gameOver.player')}</th>
+                <th className="py-3 px-2 text-center">{t('gameOver.cities')}</th>
+                <th className="py-3 px-2 text-center">{t('gameOver.roads')}</th>
+                <th className="py-3 px-2 text-center">{t('gameOver.cloisters')}</th>
+                <th className="py-3 px-2 text-center">{t('gameOver.fields')}</th>
+                <th className="py-3 px-2 text-center">{t('gameOver.incomplete')}</th>
+                {hasTraders && <th className="py-3 px-2 text-center">{t('gameOver.goods')}</th>}
+                <th className="py-3 px-3 text-right game-accent-text">{t('gameOver.total')}</th>
               </tr>
             </thead>
             <tbody className="divide-y game-divider text-base">
@@ -122,7 +124,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                             <span className="font-medium">{pl.name}</span>
                           </div>
                           <span className="text-sm game-text-muted">
-                            {pl.isAI ? 'AI Bot' : 'Human'}
+                            {pl.isAI ? t('gameOver.aiBot') : t('gameOver.human')}
                           </span>
                         </div>
                       </div>
@@ -157,7 +159,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             className="cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-xl game-control font-medium transition"
           >
             <Home className="w-4 h-4" />
-            <span>{isRoomGame ? 'Back to Room' : 'Back to Menu'}</span>
+            <span>{isRoomGame ? t('gameOver.backToRoom') : t('gameOver.backToMenu')}</span>
           </button>
           {canStartRematch && (
             <button
@@ -165,7 +167,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               className="cursor-pointer flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium shadow-lg transition"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Play Again</span>
+              <span>{t('gameOver.playAgain')}</span>
             </button>
           )}
         </div>

@@ -33,9 +33,12 @@ export const DEFAULT_CARCASSONNE_CONFIG: CarcassonneGameConfig = {
 
 export const CARCASSONNE_MANIFEST: GameManifest<CarcassonneGameConfig> = {
   id: 'carcassonne',
-  title: 'Carcassonne',
-  subtitle: 'Base + 5 Expansions',
-  shortDescription: 'Tile-laying territory strategy with cities, roads, fields, and expansions.',
+  title: { en: 'Carcassonne', ru: 'Каркассон' },
+  subtitle: { en: 'Base + 5 Expansions', ru: 'База + 5 дополнений' },
+  shortDescription: {
+    en: 'Tile-laying territory strategy with cities, roads, fields, and expansions.',
+    ru: 'Тактическая игра с тайлами: города, дороги, поля, монастыри и дополнения.',
+  },
   enabled: true,
   status: 'playable',
   releaseStage: 1,
@@ -53,29 +56,29 @@ export const CARCASSONNE_MANIFEST: GameManifest<CarcassonneGameConfig> = {
   modes: [
     {
       id: 'solo-ai',
-      label: 'Solo vs AI',
-      description: '1–5 AI opponents',
+      label: { en: 'Solo vs AI', ru: 'Против ИИ' },
+      description: { en: '1–5 AI opponents', ru: '1–5 соперников ИИ' },
       enabled: true,
       transport: 'local',
     },
     {
       id: 'local',
-      label: 'Pass & Play',
-      description: '2–6 players on one screen',
+      label: { en: 'Pass & Play', ru: 'На одном экране' },
+      description: { en: '2–6 players on one screen', ru: '2–6 игроков на одном экране' },
       enabled: true,
       transport: 'local',
     },
     {
       id: 'online-room',
-      label: 'Online Room',
-      description: '2–6 players via invite link',
+      label: { en: 'Online Room', ru: 'Онлайн-комната' },
+      description: { en: '2–6 players via invite link', ru: '2–6 игроков по ссылке' },
       enabled: true,
       transport: 'webrtc',
     },
     {
       id: 'ranked',
-      label: 'Ranked',
-      description: 'Server rating league',
+      label: { en: 'Ranked', ru: 'Рейтинг' },
+      description: { en: 'Server rating league', ru: 'Рейтинговая лига' },
       enabled: false,
       transport: 'server',
       ranked: true,

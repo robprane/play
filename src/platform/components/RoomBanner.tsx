@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Crown, LogOut, MessageCircle, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { ConnectedPeerInfo, PlatformMultiplayerManager } from '../MultiplayerSync';
 
 interface RoomBannerProps {
@@ -27,6 +28,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
   onLeaveRoom,
   insideGameTheme = false,
 }) => {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const inviteUrl =
@@ -71,7 +73,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
         <button
           type="button"
           onClick={handleCopy}
-          className={`w-32 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`min-w-[8rem] px-3 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
             copied
               ? 'bg-emerald-500 border-emerald-400 text-zinc-950'
               : insideGameTheme
@@ -80,7 +82,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
           }`}
         >
           {copied ? <Check className="w-4 h-4 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
-          <span>{copied ? 'Copied!' : 'Copy Link'}</span>
+          <span>{copied ? t('room.copied') : t('room.copyLink')}</span>
         </button>
       </div>
 
@@ -104,13 +106,13 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
               )}
               <span className="truncate max-w-[9rem]">
                 {peer.name}
-                {peer.isLocal ? ' (You)' : ''}
+                {peer.isLocal ? t('players.youSuffix') : ''}
               </span>
               {isHost && !peer.isLocal && !peerIsHost && (
                 <button
                   type="button"
                   onClick={() => onTransferHost(peer.peerId)}
-                  title="Make Host"
+                  title={t('room.makeHost')}
                   className="ml-0.5 p-0.5 rounded hover:bg-amber-500/30 opacity-75 hover:opacity-100"
                 >
                   <Crown className="w-3.5 h-3.5" />
@@ -126,8 +128,8 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
         <button
           type="button"
           onClick={onToggleReactionPickMode}
-          title="Place a reaction bubble anywhere (or right-click / long-press)"
-          className={`w-28 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+          title={t('room.reactTitle')}
+          className={`min-w-[7rem] px-3 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
             reactionPickMode
               ? 'bg-amber-400 border-amber-300 text-zinc-950'
               : insideGameTheme
@@ -138,12 +140,12 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
           {reactionPickMode ? (
             <>
               <X className="w-4 h-4 shrink-0" />
-              <span>Cancel</span>
+              <span>{t('room.cancel')}</span>
             </>
           ) : (
             <>
               <MessageCircle className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>React</span>
+              <span>{t('room.react')}</span>
             </>
           )}
         </button>
@@ -151,10 +153,10 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
         <button
           type="button"
           onClick={onLeaveRoom}
-          className="w-24 h-9 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-600 dark:text-rose-400 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+          className="min-w-[6rem] px-3 h-9 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-600 dark:text-rose-400 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          <span>Leave</span>
+          <span>{t('room.leave')}</span>
         </button>
       </div>
     </div>

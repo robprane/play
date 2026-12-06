@@ -59,6 +59,7 @@ import { BoardCanvas } from './BoardCanvas';
 import { DeckOverviewModal } from './DeckOverviewModal';
 import { GameOverModal } from './GameOverModal';
 import { RulesModal } from './RulesModal';
+import { translateCarcassonneScoreDescription, useCarcassonneT } from '../i18n';
 
 export type { ActiveGameBridge };
 export type CarcassonneGameViewProps = UniversalGameViewProps<
@@ -101,6 +102,10 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   canInstallPwa = false,
   onInstallPwa,
 }) => {
+  const { t, locale } = useCarcassonneT();
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const [deckData, setDeckData] = useState<ParsedDeckData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [engine, setEngine] = useState<CarcassonneEngine | null>(null);
@@ -328,7 +333,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         setPendingPlacement(null);
         setFestivalReturnMode(false);
         mpManager.setActiveSessionMeta(remoteSave.id, remoteSave.moveHistory.length);
-        showTemporaryNotice(`Synced state (${remoteSave.moveHistory.length} moves).`);
+        showTemporaryNotice(tRef.current('game.syncedState', { count: remoteSave.moveHistory.length }));
         bumpVersion();
       },
       onRollbackExecuted: (targetMoveCount) => {
@@ -343,7 +348,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         };
         const verification = verifyAndReconstructCarcassonneSession(currentDeck, truncated);
         if (!verification.valid || !verification.engine) {
-          showTemporaryNotice(verification.error || 'Undo failed!', true);
+          showTemporaryNotice(verification.error || tRef.current('game.undoFailed'), true);
           return;
         }
         engineRef.current = verification.engine;
@@ -357,7 +362,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         setHighlightedPlayerId(null);
         mpManager.setActiveSessionMeta(truncated.id, truncated.moveHistory.length);
         playCarcassonneSound('tile_dropped');
-        showTemporaryNotice(`Move undone (Turn ${verification.engine.turnNumber}).`);
+        showTemporaryNotice(tRef.current('game.moveUndone', { turn: verification.engine.turnNumber }));
         bumpVersion();
       },
       handleBackNavigation: () => {
@@ -811,13 +816,13 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   if (loadError) {
     return (
       <div className="game-theme-carcassonne app-dvh flex flex-col items-center justify-center text-rose-600 dark:text-rose-300 p-6 gap-4 text-center">
-        <div className="text-lg font-medium">Error: {loadError}</div>
+        <div className="text-lg font-medium">{t('game.error', { message: loadError })}</div>
         <button
           type="button"
           onClick={onExitToHome}
           className="px-5 py-2.5 rounded-xl bg-amber-500 text-stone-950 font-medium"
         >
-          Back to Menu
+          {t('game.backToMenu')}
         </button>
       </div>
     );
@@ -827,7 +832,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     return (
       <div className="game-theme-carcassonne app-dvh flex flex-col items-center justify-center game-text gap-3">
         <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-lg font-medium">Loading Carcassonne…</p>
+        <p className="text-lg font-medium">{t('game.loading')}</p>
       </div>
     );
   }
@@ -911,8 +916,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 }
                 title={
                   isHighlighted
-                    ? `Clear highlight for ${pl.name}`
-                    : `Click to highlight ${pl.name}'s followers and features`
+                    ? t('game.highlightClear', { name: pl.name })
+                    : t('game.highlightTitle', { name: pl.name })
                 }
                 style={
                   isHighlighted
@@ -954,7 +959,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                       !pl.isAI &&
                       pl.ownerPeerId === mpManager.localPeer.peerId && (
                         <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                          (You)
+                          {t('game.you')}
                         </span>
                       )}
                     {currentStepDelta > 0 && (
@@ -1065,7 +1070,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl game-control game-accent-text text-sm font-medium transition"
               >
                 <Undo2 className="w-4 h-4" />
-                <span className="hidden sm:inline">Undo</span>
+                <span className="hidden sm:inline">{t('game.undo')}</span>
               </button>
             )}
 
@@ -1075,9 +1080,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               setExternalPickerRequest(null);
               setReactionPickMode((v) => !v);
             }}
-            title="Place a reaction bubble (or right-click / long-press board)"
-            aria-label={reactionPickMode ? 'Cancel reaction' : 'Place reaction'}
-            className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-24 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
+            title={t('game.reactTitle')}
+            aria-label={reactionPickMode ? t('game.cancelReaction') : t('game.placeReaction')}
+            className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-28 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
               reactionPickMode
                 ? 'bg-amber-400 border-amber-300 text-stone-950'
                 : 'game-control'
@@ -1086,12 +1091,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             {reactionPickMode ? (
               <>
                 <X className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Cancel</span>
+                <span className="hidden sm:inline">{t('game.cancel')}</span>
               </>
             ) : (
               <>
                 <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
-                <span className="hidden sm:inline">React</span>
+                <span className="hidden sm:inline">{t('game.react')}</span>
               </>
             )}
           </button>
@@ -1104,7 +1109,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             className="cursor-pointer relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl game-control text-sm font-medium transition"
           >
             <Settings className="w-4 h-4 game-accent-text" />
-            <span className="hidden sm:inline">Menu</span>
+            <span className="hidden sm:inline">{t('game.menu')}</span>
             {save.mode === 'webrtc' && connectedPeersCount > 0 && (
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
             )}
@@ -1268,7 +1273,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               {engine.currentTile ? (
                 <img
                   src={getTileSpriteUrl(engine.currentTile.id)}
-                  alt="Tile"
+                  alt={t('game.tileAlt')}
                   className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-amber-500/40 object-cover ${
                     animationsEnabled ? 'transition-transform duration-200' : ''
                   }`}
@@ -1297,8 +1302,11 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           >
             <div className="w-4 h-4 border-2 border-amber-500 dark:border-amber-400 border-t-transparent rounded-full animate-spin" />
             <span>
-              {currentPlayer?.isAI ? 'AI Thinking: ' : 'Turn: '}
-              {currentPlayer?.name}…
+              {currentPlayer
+                ? currentPlayer.isAI
+                  ? t('game.aiThinking', { name: currentPlayer.name })
+                  : t('game.turnOf', { name: currentPlayer.name })
+                : ''}
             </span>
           </div>
         )}
@@ -1315,11 +1323,11 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               style={{ backgroundColor: PLAYER_COLORS[highlightedPlayer.color].hex }}
             />
             <span className="game-text-primary whitespace-nowrap">
-              Highlight: {highlightedPlayer.name}{' '}
+              {t('game.highlight', { name: highlightedPlayer.name })}{' '}
               <span className="game-text-muted">
                 {highlightedPlayerBoardCount > 0
-                  ? `• followers: ${highlightedPlayerBoardCount}`
-                  : '• no followers on board'}
+                  ? t('game.highlightFollowers', { count: highlightedPlayerBoardCount })
+                  : t('game.highlightNoFollowers')}
               </span>
             </span>
             <button
@@ -1340,10 +1348,14 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           >
             <div className="min-w-0">
               <div className="text-sm font-medium uppercase tracking-wider game-accent-text">
-                Final Scoring ({endGameStepIndex + 1} / {endGameTourEvents.length})
+                {t('game.finalScoring', {
+                  step: endGameStepIndex + 1,
+                  total: endGameTourEvents.length,
+                })}
               </div>
               <div className="text-sm sm:text-base font-medium game-text-primary truncate mt-0.5">
-                {activeEndGameScoreEvent.description} — +{activeEndGameScoreEvent.points} pts
+                {translateCarcassonneScoreDescription(activeEndGameScoreEvent.description, locale)} — +
+                {activeEndGameScoreEvent.points} {t('game.pts')}
                 {activeEndGameScoreEvent.playerIds.length > 0 && (
                   <span className="game-accent-text">
                     {' • '}
@@ -1360,7 +1372,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               onClick={() => setEndGameSequenceDone(true)}
               className="w-28 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-medium text-sm inline-flex items-center justify-center whitespace-nowrap shrink-0 shadow"
             >
-              Results →
+              {t('game.resultsNext')}
             </button>
           </div>
         )}
@@ -1378,14 +1390,14 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 }}
                 className="px-4 py-2.5 rounded-xl game-panel game-accent-card font-medium text-sm"
               >
-                Replay Scoring
+                {t('game.replayScoring')}
               </button>
             )}
             <button
               onClick={() => setHideGameOverModal(false)}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-medium text-base shadow-2xl"
             >
-              Match Results
+              {t('game.matchResults')}
             </button>
           </div>
         )}
@@ -1409,22 +1421,25 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 game-panel border-2 border-amber-500 rounded-2xl p-4 max-w-md w-full mx-4">
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-sm font-medium uppercase tracking-wider game-accent-text">
-                Undo Vote
+                {t('game.undoVote')}
               </span>
               <span className="text-sm font-mono game-text-secondary">
-                Yes:{' '}
-                {Object.values(rollbackProposal.votes).filter((v) => v === true).length} /{' '}
-                {rollbackProposal.requiredPeerIds.length}
+                {t('game.yesCount', {
+                  yes: Object.values(rollbackProposal.votes).filter((v) => v === true).length,
+                  total: rollbackProposal.requiredPeerIds.length,
+                })}
               </span>
             </div>
             <p className="text-sm sm:text-base game-text-primary">
               <strong className="game-accent-text">{rollbackProposal.proposerName}</strong>{' '}
-              requests reverting to step #{rollbackProposal.targetMoveCount} (Turn{' '}
-              {rollbackProposal.targetTurnNumber}).
+              {t('game.undoRequestText', {
+                step: rollbackProposal.targetMoveCount,
+                turn: rollbackProposal.targetTurnNumber,
+              })}
             </p>
             {rollbackProposal.status === 'rejected' ? (
               <div className="mt-3 text-sm font-medium text-rose-600 dark:text-rose-400">
-                Undo request rejected.
+                {t('game.undoRejected')}
               </div>
             ) : rollbackProposal.votes[mpManager.localPeer.peerId] === undefined ? (
               <div className="mt-3 flex items-center justify-end gap-2">
@@ -1432,17 +1447,17 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   onClick={() => mpManager.voteRollback(false)}
                   className="w-24 h-9 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-sm font-medium inline-flex items-center justify-center"
                 >
-                  Decline
+                  {t('game.decline')}
                 </button>
                 <button
                   onClick={() => mpManager.voteRollback(true)}
                   className="w-24 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-sm font-medium inline-flex items-center justify-center"
                 >
-                  Accept
+                  {t('game.accept')}
                 </button>
               </div>
             ) : (
-              <div className="mt-2.5 text-sm game-accent-text">Waiting for other players…</div>
+              <div className="mt-2.5 text-sm game-accent-text">{t('game.waitingPlayers')}</div>
             )}
           </div>
         )}
@@ -1451,7 +1466,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {engine.isBuilderBonusTurn && (
           <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 game-panel border-sky-500/70 text-sky-800 dark:text-sky-100 px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-sky-600 dark:text-sky-300" />
-            <span>Builder bonus turn ({currentPlayer.name})!</span>
+            <span>{t('game.builderBonusTurn', { name: currentPlayer.name })}</span>
           </div>
         )}
 
@@ -1473,7 +1488,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 >
                   <div>
                     <div className="font-medium game-accent-text">
-                      {ev.description} (+{ev.points})
+                      {translateCarcassonneScoreDescription(ev.description, locale)} (+{ev.points})
                     </div>
                     <div className="text-sm game-text-secondary">{names}</div>
                   </div>
@@ -1489,18 +1504,19 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           <div className="absolute inset-x-0 top-14 z-30 flex justify-center px-4 pointer-events-none">
             <div className="pointer-events-auto game-panel border-2 border-purple-500/70 rounded-2xl p-4 max-w-md w-full text-center">
               <div className="text-base font-medium text-purple-800 dark:text-purple-200 mb-1">
-                Crop Circles (
-                {engine.cropCircleState.targetSegmentType === SegmentType.FIELD
-                  ? 'Fields'
-                  : engine.cropCircleState.targetSegmentType === SegmentType.ROAD
-                    ? 'Roads'
-                    : 'Cities'}
-                )
+                {t('game.cropCircles', {
+                  target:
+                    engine.cropCircleState.targetSegmentType === SegmentType.FIELD
+                      ? t('game.cropTargetFields')
+                      : engine.cropCircleState.targetSegmentType === SegmentType.ROAD
+                        ? t('game.cropTargetRoads')
+                        : t('game.cropTargetCities'),
+                })}
               </div>
               {engine.cropCircleState.mode === 'DECIDE' ? (
                 <>
                   <p className="text-sm game-text-secondary mb-3">
-                    Choose the effect for all players:
+                    {t('game.cropChoose')}
                   </p>
                   <div className="flex gap-2 justify-center">
                     <button
@@ -1516,7 +1532,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                       }}
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium"
                     >
-                      +1 Follower on Feature
+                      {t('game.cropAdd')}
                     </button>
                     <button
                       onClick={() => {
@@ -1531,7 +1547,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                       }}
                       className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium"
                     >
-                      Remove a Follower
+                      {t('game.cropRemove')}
                     </button>
                   </div>
                 </>
@@ -1540,7 +1556,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   <strong className="game-accent-text">
                     {engine.getActiveCropCirclePlayer().name}
                   </strong>
-                  : click a highlighted follower or tile.
+                  {t('game.cropSelectHint')}
                 </p>
               )}
             </div>
@@ -1564,7 +1580,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       {/* In-Game Unified Quick Settings Menu Modal */}
       {showSettingsModal && (
         <QuickSettingsModal
-          title="Quick Settings — Carcassonne"
+          title={t('game.quickSettingsTitle')}
           variant="game"
           themePreference={themePreference}
           onChangeTheme={onChangeTheme}
@@ -1585,12 +1601,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               className="w-full py-3 px-4 rounded-xl game-accent-card text-base font-medium flex items-center justify-center gap-2 shadow"
             >
               <BookOpen className="w-5 h-5 game-accent-text" />
-              <span>Rules & Expansions Guide</span>
+              <span>{t('game.rulesGuide')}</span>
             </button>
           }
         >
           <div className="game-surface rounded-xl p-3.5 space-y-2.5">
-            <div className="text-base font-medium game-accent-text">Gameplay</div>
+            <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
 
             <button
               type="button"
@@ -1612,14 +1628,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <Zap className="w-4 h-4 game-accent-text shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-sm font-medium">Animations & Camera Pan</div>
-                  <div className="text-sm game-text-muted">
-                    Turn off for instant AI moves without camera movement
-                  </div>
+                  <div className="text-sm font-medium">{t('game.animTitle')}</div>
+                  <div className="text-sm game-text-muted">{t('game.animDesc')}</div>
                 </div>
               </div>
               <span className="w-16 h-7 rounded-md text-sm font-medium game-surface inline-flex items-center justify-center shrink-0">
-                {animationsEnabled ? 'On' : 'Off'}
+                {animationsEnabled ? t('game.on') : t('game.off')}
               </span>
             </button>
 
@@ -1643,16 +1657,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <SkipForward className="w-4 h-4 game-accent-text shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-sm font-medium">
-                    Auto-Skip When No Follower Moves
-                  </div>
-                  <div className="text-sm game-text-muted">
-                    Skip the follower step if you have no valid placements
-                  </div>
+                  <div className="text-sm font-medium">{t('game.autoSkipTitle')}</div>
+                  <div className="text-sm game-text-muted">{t('game.autoSkipDesc')}</div>
                 </div>
               </div>
               <span className="w-16 h-7 rounded-md text-sm font-medium game-surface inline-flex items-center justify-center shrink-0">
-                {autoSkipNoFollowers ? 'On' : 'Off'}
+                {autoSkipNoFollowers ? t('game.on') : t('game.off')}
               </span>
             </button>
           </div>
@@ -1662,10 +1672,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-base font-medium text-emerald-700 dark:text-emerald-300">
-                  Saves & History ({save.moveHistory.length} moves)
+                  {t('game.savesHistory', { count: save.moveHistory.length })}
                 </div>
                 <div className="text-sm game-text-muted">
-                  {save.mode === 'webrtc' ? `Room ${save.roomCode}` : 'Local Match'}
+                  {save.mode === 'webrtc'
+                    ? t('game.roomLabel', { code: save.roomCode || '' })
+                    : t('game.localMatch')}
                 </div>
               </div>
               <button
@@ -1674,10 +1686,10 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   handleRequestRollback();
                   setShowSettingsModal(false);
                 }}
-                className="w-32 h-9 rounded-lg game-control game-accent-text border-amber-500/50 disabled:opacity-40 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="w-36 h-9 rounded-lg game-control game-accent-text border-amber-500/50 disabled:opacity-40 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4 shrink-0" />
-                <span>Undo Move</span>
+                <span>{t('game.undoMove')}</span>
               </button>
             </div>
 
@@ -1687,12 +1699,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 onClick={() => {
                   onCloneToManualSlot();
                   setShowSettingsModal(false);
-                  showTemporaryNotice('Saved to a new manual slot.');
+                  showTemporaryNotice(t('game.snapshotSaved'));
                 }}
                 className="h-10 px-3 rounded-lg bg-emerald-500/18 dark:bg-emerald-950/70 hover:bg-emerald-500/28 dark:hover:bg-emerald-900 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 text-sm font-medium flex items-center justify-center gap-1.5"
               >
                 <Archive className="w-4 h-4 shrink-0" />
-                <span>Save Snapshot</span>
+                <span>{t('game.saveSnapshot')}</span>
               </button>
               <button
                 type="button"
@@ -1703,7 +1715,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 className="h-10 px-3 rounded-lg game-control text-sm font-medium flex items-center justify-center gap-1.5"
               >
                 <FolderOpen className="w-4 h-4 game-accent-text shrink-0" />
-                <span>Saved Games</span>
+                <span>{t('game.savedGames')}</span>
               </button>
             </div>
           </div>
@@ -1712,7 +1724,10 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             <div className="game-surface border-sky-500/50 rounded-xl p-3 flex items-center justify-between text-sm">
               <span className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-medium">
                 <Wifi className="w-4 h-4" />
-                Room {save.roomCode} • Connected: {connectedPeersCount}
+                {t('game.roomConnected', {
+                  code: save.roomCode || '',
+                  count: connectedPeersCount,
+                })}
               </span>
               {isRoomHost && (
                 <button
@@ -1724,7 +1739,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   className="h-9 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Gamepad2 className="w-4 h-4 shrink-0" />
-                  <span>Room Lobby</span>
+                  <span>{t('game.roomLobby')}</span>
                 </button>
               )}
             </div>
@@ -1738,7 +1753,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             className="w-full py-3 px-4 rounded-xl bg-rose-500/18 dark:bg-rose-950/80 hover:bg-rose-500/28 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-200 border border-rose-500/60 dark:border-rose-700/60 text-base font-medium flex items-center justify-center gap-2"
           >
             <Home className="w-5 h-5" />
-            <span>Leave Match (Auto-Saved)</span>
+            <span>{t('game.leaveMatch')}</span>
           </button>
         </QuickSettingsModal>
       )}

@@ -16,6 +16,13 @@ import {
 } from './platform/SaveRepository';
 import { computeCombinedSeed, computeStartingPlayerIndex } from './platform/SeededRNG';
 import { soundManager } from './platform/SoundManager';
+import {
+  PlatformI18nContext,
+  PLATFORM_MESSAGES,
+  interpolate,
+  resolveLocalizedText,
+  usePlatformLocaleState,
+} from './platform/i18n';
 import { PlatformThemeContext, usePlatformTheme } from './platform/theme';
 import { AutosaveConflictModal } from './platform/components/AutosaveConflictModal';
 import { BoardReactionsOverlay } from './platform/components/BoardReactionsOverlay';
@@ -157,6 +164,13 @@ function createNeutralDefaultPlayers(
 export const App: React.FC = () => {
   const { preference: themePreference, resolvedTheme, setPreference: setThemePreference } =
     usePlatformTheme();
+  const i18nState = usePlatformLocaleState();
+  const localeDict = PLATFORM_MESSAGES[i18nState.locale] ?? PLATFORM_MESSAGES.en;
+  const tp = (
+    key: keyof typeof PLATFORM_MESSAGES.en,
+    params?: Record<string, string | number>
+  ) => interpolate(localeDict[key] ?? PLATFORM_MESSAGES.en[key], params);
+
   const [profile, setProfile] = useState<UserProfile>(() => authProvider.getProfile());
   const [screen, setScreen] = useState<WizardScreen>(() => parseInitialScreen());
 
@@ -727,6 +741,7 @@ export const App: React.FC = () => {
       .filter((i) => i !== -1);
 
     const now = Date.now();
+    const gameTitle = manifest ? resolveLocalizedText(manifest.title, i18nState.locale) : gameId;
     return {
       id: makeAutosaveId(gameId, scopeKey),
       gameId,
@@ -734,8 +749,8 @@ export const App: React.FC = () => {
       scopeKey,
       name:
         mode === 'webrtc'
-          ? `${manifest?.title || gameId} (${roomCode})`
-          : `${manifest?.title || gameId} • Local`,
+          ? `${gameTitle} (${roomCode})`
+          : `${gameTitle} • ${tp('app.localSuffix')}`,
       mode,
       roomCode,
       localPlayerIds,
@@ -787,7 +802,7 @@ export const App: React.FC = () => {
     if (existing && !existing.isFinished && existing.moveHistory.length > 0) {
       setAutosaveConflict({
         existingAutosave: existing,
-        gameTitle: manifest?.title || gameId,
+        gameTitle: manifest ? resolveLocalizedText(manifest.title, i18nState.locale) : gameId,
         createNewSave: () => buildFreshSave(gameId, mode, roomCode, slots),
       });
       return;
@@ -837,7 +852,7 @@ export const App: React.FC = () => {
         asAutosave: true,
       });
       if (!conv.ok || !conv.save) {
-        alert(conv.error || 'Could not load save into room.');
+        alert(conv.error || tp('saves.loadError'));
         return;
       }
       setShowSaveManager(false);
@@ -884,13 +899,15 @@ export const App: React.FC = () => {
     if (!gameModule) return null;
     const GameView = gameModule.LazyGameView;
 
+    const gameTitle = resolveLocalizedText(gameModule.manifest.title, i18nState.locale);
+
     return (
       <Suspense
         fallback={
           <div
             className={`${gameModule.manifest.themeClass} app-dvh flex items-center justify-center game-text text-lg`}
           >
-            Loading {gameModule.manifest.title}…
+            {tp('app.loadingGame', { title: gameTitle })}
           </div>
         }
       >
@@ -976,7 +993,8 @@ export const App: React.FC = () => {
         : screen.kind;
 
   return (
-    <PlatformThemeContext.Provider value={resolvedTheme}>
+    <PlatformI18nContext.Provider value={i18nState}>
+      <PlatformThemeContext.Provider value={resolvedTheme}>
       {activeSave ? (
         renderActiveGame()
       ) : (
@@ -1218,7 +1236,7 @@ export const App: React.FC = () => {
                     return (
                       <Suspense
                         fallback={
-                          <div className="text-sm game-text-muted">Loading options…</div>
+                          <div className="text-sm game-text-muted">{tp('options.loading')}</div>
                         }
                       >
                         <SetupOptions
@@ -1278,7 +1296,13 @@ export const App: React.FC = () => {
       {/* Unified Quick Settings Modal (Platform Shell & Game Lobby) */}
       {showQuickSettings && !activeSave && (
         <QuickSettingsModal
-          title={insideGameTheme ? `Quick Settings — ${selectedManifest.title}` : 'Quick Settings'}
+          title={
+            insideGameTheme
+              ? tp('settings.gameTitle', {
+                  title: resolveLocalizedText(selectedManifest.title, i18nState.locale),
+                })
+              : tp('settings.title')
+          }
           variant={insideGameTheme ? 'game' : 'platform'}
           themePreference={themePreference}
           onChangeTheme={setThemePreference}
@@ -1349,6 +1373,7 @@ export const App: React.FC = () => {
           onCancel={() => setAutosaveConflict(null)}
         />
       )}
-    </PlatformThemeContext.Provider>
+      </PlatformThemeContext.Provider>
+    </PlatformI18nContext.Provider>
   );
 };

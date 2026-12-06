@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { RotateCw, Check, Undo2, SkipForward } from 'lucide-react';
 import { ResolvedTheme, useResolvedTheme } from '../../../platform/theme';
+import { useCarcassonneT } from '../i18n';
 import {
   BorderSlot,
   CarcassonneEngine,
@@ -230,6 +231,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   onRequestReactionAtWorld,
   cameraTransformRef,
 }) => {
+  const { t } = useCarcassonneT();
   const contextTheme = useResolvedTheme();
   const activeTheme = resolvedTheme ?? contextTheme;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1924,18 +1926,18 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     }
   };
 
-  const segmentTypeLabel = (t: SegmentType) => {
-    switch (t) {
+  const segmentTypeLabel = (tSeg: SegmentType) => {
+    switch (tSeg) {
       case SegmentType.CITY:
-        return 'City';
+        return t('board.segCity');
       case SegmentType.ROAD:
-        return 'Road';
+        return t('board.segRoad');
       case SegmentType.CLOISTER:
-        return 'Cloister';
+        return t('board.segCloister');
       case SegmentType.FIELD:
-        return 'Field (Farmer)';
+        return t('board.segField');
       default:
-        return 'Feature';
+        return t('board.segFeature');
     }
   };
 
@@ -2043,7 +2045,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg game-control game-accent-text text-sm font-medium transition"
             >
               <RotateCw className="w-4 h-4 shrink-0" />
-              <span>Rotate</span>
+              <span>{t('board.rotate')}</span>
             </button>
           )}
           <button
@@ -2055,7 +2057,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 hover:ring-2 hover:ring-emerald-300/60 text-stone-950 text-sm font-medium shadow transition"
           >
             <Check className="w-4 h-4 shrink-0 stroke-[3]" />
-            <span>Place</span>
+            <span>{t('board.place')}</span>
           </button>
         </div>
       )}
@@ -2075,11 +2077,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               e.stopPropagation();
               onUndoTilePlacement();
             }}
-            title="Go back and move/rotate tile"
+            title={t('board.backTitle')}
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg game-control game-accent-text text-sm font-medium transition"
           >
             <Undo2 className="w-4 h-4 shrink-0" />
-            <span>Back</span>
+            <span>{t('board.back')}</span>
           </button>
 
           {/* Compact follower type selector right inside the floating pill */}
@@ -2092,7 +2094,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('normal');
                   }}
-                  title="Follower (Meeple)"
+                  title={t('board.followerMeeple')}
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'normal'
                       ? 'bg-amber-500/25 border-amber-500 dark:border-amber-400 game-text shadow-inner hover:bg-amber-500/35'
@@ -2121,7 +2123,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('big');
                   }}
-                  title="Large Follower (x2)"
+                  title={t('board.followerBig')}
                   className={`cursor-pointer shrink-0 min-h-8 flex items-center gap-1 px-1.5 py-1 rounded border text-sm font-medium transition ${
                     !festivalReturnMode && selectedFollowerKind === 'big'
                       ? 'bg-amber-500/25 border-amber-500 dark:border-amber-400 game-accent-text shadow-inner hover:bg-amber-500/35'
@@ -2151,7 +2153,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('builder');
                   }}
-                  title="Builder"
+                  title={t('board.followerBuilder')}
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'builder'
                       ? 'bg-sky-500/25 border-sky-500 dark:border-sky-400 text-sky-800 dark:text-sky-100 shadow-inner hover:bg-sky-500/35'
@@ -2180,7 +2182,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onSelectFollowerKind('pig');
                   }}
-                  title="Pig"
+                  title={t('board.followerPig')}
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'pig'
                       ? 'bg-pink-500/25 border-pink-500 dark:border-pink-400 text-pink-800 dark:text-pink-100 shadow-inner hover:bg-pink-500/35'
@@ -2209,7 +2211,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                     e.stopPropagation();
                     onToggleFestivalReturn();
                   }}
-                  title="Festival: return one of your followers"
+                  title={t('board.festivalTitle')}
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center px-1.5 py-0.5 rounded border text-sm font-medium transition ${
                     festivalReturnMode
                       ? 'bg-purple-500/30 border-purple-500 dark:border-purple-400 text-purple-900 dark:text-purple-100 hover:bg-purple-500/40'
@@ -2228,11 +2230,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               e.stopPropagation();
               onSkipFollower();
             }}
-            title="End turn without placing a follower"
+            title={t('board.skipTitle')}
             className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 hover:ring-2 hover:ring-emerald-300/60 text-white text-sm font-medium shadow transition"
           >
             <SkipForward className="w-4 h-4 shrink-0" />
-            <span>Skip</span>
+            <span>{t('board.skip')}</span>
           </button>
         </div>
       )}

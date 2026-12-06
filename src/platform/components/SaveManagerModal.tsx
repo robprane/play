@@ -13,6 +13,7 @@ import {
 import { GameIcon } from '../../games/GameIcon';
 import { ACTIVE_GAME_MANIFESTS, getGameManifest } from '../../games/manifests';
 import { getPlatformColorMeta } from '../colors';
+import { useI18n } from '../i18n';
 import { UniversalSaveRecord } from '../types';
 
 interface SaveManagerModalProps {
@@ -40,6 +41,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   onDelete,
   onClose,
 }) => {
+  const { t, localize, formatDateTime } = useI18n();
   const [gameFilter, setGameFilter] = useState<string>(initialGameFilter);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
@@ -111,12 +113,14 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                   {s.mode === 'webrtc' ? (
                     <>
                       <Globe className="w-3.5 h-3.5 text-orange-500" />
-                      <span className="play-code-text font-mono">{s.roomCode || 'Online'}</span>
+                      <span className="play-code-text font-mono">
+                        {s.roomCode || t('saves.online')}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Monitor className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Local</span>
+                      <span>{t('saves.local')}</span>
                     </>
                   )}
                 </span>
@@ -143,15 +147,10 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               </span>
 
               <span className="play-text-muted">•</span>
-              <span>{s.moveHistory.length} moves</span>
+              <span>{t('saves.moves', { count: s.moveHistory.length })}</span>
               <span className="play-text-muted">•</span>
               <span className="play-text-muted">
-                {new Date(s.updatedAt).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {formatDateTime(s.updatedAt)}
               </span>
             </div>
           </div>
@@ -162,10 +161,10 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
             <button
               type="button"
               onClick={() => onResumeLocal(s)}
-              className="w-28 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+              className="min-w-[7.25rem] px-3 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>Resume</span>
+              <span>{t('saves.resume')}</span>
             </button>
           )}
 
@@ -174,16 +173,16 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               <button
                 type="button"
                 onClick={() => onResumeInRoom?.(s)}
-                className="w-32 h-9 rounded-xl bg-orange-400 hover:bg-orange-300 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+                className="min-w-[8rem] px-3 h-9 rounded-xl bg-orange-400 hover:bg-orange-300 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" />
-                <span>Load Here</span>
+                <span>{t('saves.loadHere')}</span>
               </button>
             ) : (
               <span className="play-text-muted text-sm px-2 whitespace-nowrap">
                 {activeRoomContext.isHost
-                  ? `Needs ${activeRoomContext.connectedCount}+ seats`
-                  : 'Host only'}
+                  ? t('saves.needsSeats', { count: activeRoomContext.connectedCount })
+                  : t('saves.hostOnly')}
               </span>
             ))}
 
@@ -193,7 +192,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               setEditingId(s.id);
               setDraftName(s.name);
             }}
-            title="Rename"
+            title={t('saves.rename')}
             className="play-chip w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
           >
             <Edit3 className="w-4 h-4" />
@@ -202,7 +201,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
           <button
             type="button"
             onClick={() => void onDelete(s.id)}
-            title="Delete"
+            title={t('saves.delete')}
             className="play-chip w-9 h-9 rounded-xl hover:text-rose-400 flex items-center justify-center shrink-0"
           >
             <Trash2 className="w-4 h-4" />
@@ -224,7 +223,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
         <div className="flex items-center justify-between gap-3 border-b play-divider pb-3">
           <div className="flex items-center gap-2.5">
             <FolderOpen className="w-5 h-5 text-amber-500" />
-            <h2 className="play-text text-xl font-medium">Saved Games</h2>
+            <h2 className="play-text text-xl font-medium">{t('saves.title')}</h2>
           </div>
 
           <button
@@ -247,7 +246,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                   : 'play-chip'
               }`}
             >
-              All
+              {t('saves.all')}
             </button>
             {ACTIVE_GAME_MANIFESTS.map((m) => (
               <button
@@ -260,7 +259,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                     : 'play-chip'
                 }`}
               >
-                {m.title}
+                {localize(m.title)}
               </button>
             ))}
           </div>
@@ -269,14 +268,14 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
         <div className="overflow-y-auto space-y-5 pr-1 flex-1">
           {filtered.length === 0 ? (
             <div className="play-text-muted text-center py-12 text-base">
-              No saved games yet.
+              {t('saves.empty')}
             </div>
           ) : (
             <>
               {autosaves.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="text-sm font-medium text-emerald-500 uppercase tracking-wider">
-                    Autosaves ({autosaves.length})
+                    {t('saves.autosaves', { count: autosaves.length })}
                   </h3>
                   <div className="space-y-2">{autosaves.map(renderCard)}</div>
                 </section>
@@ -285,7 +284,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               {manuals.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="text-sm font-medium text-amber-500 uppercase tracking-wider">
-                    Manual Saves ({manuals.length})
+                    {t('saves.manuals', { count: manuals.length })}
                   </h3>
                   <div className="space-y-2">{manuals.map(renderCard)}</div>
                 </section>

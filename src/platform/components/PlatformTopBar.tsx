@@ -1,5 +1,6 @@
 import React from 'react';
 import { Settings, User } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { UserProfile } from '../types';
 
 export type WizardBreadcrumbKey =
@@ -28,6 +29,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
   onOpenQuickSettings,
   insideGameTheme = false,
 }) => {
+  const { t } = useI18n();
   /*
   const steps: { key: WizardBreadcrumbKey; label: string }[] = inRoom
     ? [
@@ -56,8 +58,8 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
         <button
           type="button"
           onClick={onGoHome}
-          aria-label="Home"
-          title="Home"
+          aria-label={t('nav.home')}
+          title={t('nav.home')}
           className="flex items-center shrink-0 rounded-full p-1 hover:opacity-90"
         >
           <img
@@ -113,7 +115,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
           <button
             type="button"
             onClick={onEditIdentity}
-            title="Edit player name"
+            title={t('nav.editName')}
             className={`h-9 min-w-[5.5rem] max-w-[9.5rem] px-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors duration-500 ${
               insideGameTheme ? 'game-control' : 'play-chip'
             }`}
@@ -129,8 +131,8 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
           <button
             type="button"
             onClick={onOpenQuickSettings}
-            title="Quick Settings"
-            aria-label="Quick Settings"
+            title={t('nav.quickSettings')}
+            aria-label={t('nav.quickSettings')}
             className={`h-9 px-3 sm:px-3.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-500 ${
               insideGameTheme ? 'game-control' : 'play-chip'
             }`}
@@ -140,7 +142,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
                 insideGameTheme ? 'game-accent-text' : 'text-orange-500'
               }`}
             />
-            <span className="hidden sm:inline">Menu</span>
+            <span className="hidden sm:inline">{t('nav.menu')}</span>
           </button>
         </div>
       </div>

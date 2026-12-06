@@ -124,6 +124,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
 
   useEffect(() => {
     if (!externalPickerRequest) return;
+    window.getSelection?.()?.removeAllRanges?.();
     setPickMode(false);
     setPickerState({
       anchor: externalPickerRequest.anchor,
@@ -135,6 +136,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   const openPickerAtClientPoint = (clientX: number, clientY: number) => {
     const el = containerRef.current;
     if (!el) return;
+    window.getSelection?.()?.removeAllRanges?.();
     const rect = el.getBoundingClientRect();
     let anchor: ReactionAnchor | null = null;
     if (screenToAnchor) {
@@ -166,7 +168,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`absolute inset-0 z-25 ${
+      className={`no-touch-select absolute inset-0 z-25 ${
         pickMode ? 'pointer-events-auto cursor-crosshair bg-slate-950/25' : 'pointer-events-none'
       }`}
       onClick={(e) => {
@@ -247,7 +249,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
 
       {pickerState && (
         <div
-          className="pointer-events-auto fixed inset-0 z-40"
+          className="no-touch-select pointer-events-auto fixed inset-0 z-40"
           onClick={() => setPickerState(null)}
         >
           <div
@@ -256,7 +258,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
               left: `${Math.max(16, Math.min((rect?.width ?? 400) - 310, pickerState.screenPos.x - 140))}px`,
               top: `${Math.max(16, Math.min((rect?.height ?? 500) - 240, pickerState.screenPos.y - 110))}px`,
             }}
-            className="absolute w-76 max-w-[calc(100vw-2rem)] play-glass border-2 border-orange-500/70 rounded-2xl p-3 space-y-2.5 play-modal-enter"
+            className="no-touch-select absolute w-76 max-w-[calc(100vw-2rem)] play-glass border-2 border-orange-500/70 rounded-2xl p-3 space-y-2.5 play-modal-enter"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-orange-600 dark:text-orange-200 flex items-center gap-1.5">

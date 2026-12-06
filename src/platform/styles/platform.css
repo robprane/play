@@ -594,121 +594,17 @@ canvas {
   border-color: var(--game-divider);
 }
 
-
-/* ============================================================================
-   UNIVERSAL GAME THEME UTILITIES (Reused by all game modules)
-   ============================================================================ */
-
-.game-header {
-  background: var(--game-header-bg);
-  border-bottom: 1px solid var(--game-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: var(--game-text-primary);
+/* Disable unwanted text selection & mobile callout on long-press (keep editable inputs selectable) */
+.no-touch-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.game-panel {
-  background: var(--game-panel-bg);
-  border: 1px solid var(--game-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--game-shadow);
-  color: var(--game-text-primary);
-}
-
-.game-modal-backdrop {
-  background: var(--game-modal-backdrop);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.game-modal {
-  background: var(--game-panel-solid);
-  border: 2px solid var(--game-accent-border);
-  box-shadow: var(--game-shadow);
-  color: var(--game-text-primary);
-}
-
-.game-modal-header {
-  background: var(--game-header-grad);
-  border-bottom: 1px solid var(--game-border);
-}
-
-.game-surface {
-  background: var(--game-surface-bg);
-  border: 1px solid var(--game-border-subtle);
-  color: var(--game-text-primary);
-}
-
-.game-surface-interactive {
-  background: var(--game-surface-bg);
-  border: 1px solid var(--game-border-subtle);
-  color: var(--game-text-primary);
-}
-
-.game-surface-interactive:hover:not(:disabled) {
-  background: var(--game-surface-hover);
-  border-color: var(--game-border-strong);
-}
-
-.game-control {
-  background: var(--game-control-bg);
-  border: 1px solid var(--game-border-strong);
-  color: var(--game-text-primary);
-}
-
-.game-control:hover:not(:disabled) {
-  background: var(--game-control-hover);
-  border-color: var(--game-accent-border);
-}
-
-.game-input {
-  background: var(--game-input-bg);
-  border: 1px solid var(--game-border-strong);
-  color: var(--game-text-primary);
-}
-
-.game-input:focus {
-  outline: none;
-  border-color: var(--game-accent);
-}
-
-.game-accent-card {
-  background: var(--game-accent-soft);
-  border: 1px solid var(--game-accent-border);
-  color: var(--game-text);
-}
-
-.game-accent-card:hover:not(:disabled) {
-  background: var(--game-accent-soft-hover);
-}
-
-.game-accent-badge {
-  background: var(--game-accent-soft);
-  border: 1px solid var(--game-accent-border);
-  color: var(--game-accent-text);
-}
-
-.game-text {
-  color: var(--game-text);
-}
-
-.game-text-primary {
-  color: var(--game-text-primary);
-}
-
-.game-text-secondary {
-  color: var(--game-text-secondary);
-}
-
-.game-text-muted {
-  color: var(--game-text-muted);
-}
-
-.game-accent-text {
-  color: var(--game-accent-text);
-}
-
-.game-divider {
-  border-color: var(--game-divider);
+.no-touch-select input,
+.no-touch-select textarea,
+.no-touch-select [contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }

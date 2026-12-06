@@ -866,6 +866,7 @@ export const App: React.FC = () => {
 
   const openLobbyReactionAt = (clientX: number, clientY: number) => {
     if (!inRoomSetup || !roomAreaRef.current) return;
+    window.getSelection?.()?.removeAllRanges?.();
     const rect = roomAreaRef.current.getBoundingClientRect();
     const nx = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / Math.max(1, rect.width)));
     const ny = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / Math.max(1, rect.height)));
@@ -1034,6 +1035,8 @@ export const App: React.FC = () => {
             }}
             onTouchStart={(e) => {
               if (!inRoomSetup || e.touches.length !== 1) return;
+              const target = e.target as HTMLElement | null;
+              if (target?.closest('input, textarea, select')) return;
               const t = e.touches[0];
               const cx = t.clientX;
               const cy = t.clientY;
@@ -1053,7 +1056,15 @@ export const App: React.FC = () => {
                 longPressTimerRef.current = null;
               }
             }}
-            className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5"
+            onTouchCancel={() => {
+              if (longPressTimerRef.current !== null) {
+                window.clearTimeout(longPressTimerRef.current);
+                longPressTimerRef.current = null;
+              }
+            }}
+            className={`relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5 ${
+              inRoomSetup ? 'no-touch-select' : ''
+            }`}
           >
             {/* Room Spatial Reaction Overlay (covers all room steps cleanly via right-click/long-press/React btn) */}
             {inRoomSetup && (

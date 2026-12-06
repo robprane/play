@@ -873,7 +873,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       : 0;
 
   return (
-    <div className="game-theme-carcassonne play-game-enter relative w-screen app-dvh overflow-hidden flex flex-col">
+    <div className="game-theme-carcassonne play-game-enter no-touch-select relative w-screen app-dvh overflow-hidden flex flex-col">
       {/* Header */}
       <header className="z-20 game-header px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
         <div className="flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 px-0.5">

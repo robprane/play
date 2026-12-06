@@ -449,31 +449,41 @@ canvas {
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
-/* Reaction bubble pop animation */
+/* Reaction bubble pop animation driven by dynamic text-length duration */
 @keyframes reactionBubbleIn {
   0% {
     opacity: 0;
-    transform: translate(-50%, -85%) scale(0.65);
+    transform: translateY(8px) scale(0.75);
   }
 
-  18% {
+  8% {
     opacity: 1;
-    transform: translate(-50%, -110%) scale(1.06);
+    transform: translateY(0px) scale(1.04);
   }
 
-  80% {
+  14% {
     opacity: 1;
-    transform: translate(-50%, -122%) scale(1);
+    transform: translateY(0px) scale(1);
+  }
+
+  86% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translate(-50%, -145%) scale(0.92);
+    transform: translateY(-10px) scale(0.94);
   }
 }
 
 .animate-reaction-bubble {
-  animation: reactionBubbleIn 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: reactionBubbleIn var(--reaction-duration, 5000ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+[data-reaction-offscreen="true"] {
+  border-style: dashed;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.32), 0 18px 36px -12px rgba(0, 0, 0, 0.55);
 }
 
 /* ============================================================================

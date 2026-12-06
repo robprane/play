@@ -28,6 +28,7 @@ import { PlatformThemeContext, usePlatformTheme } from './platform/theme';
 import { AutosaveConflictModal } from './platform/components/AutosaveConflictModal';
 import {
   BoardReactionsOverlay,
+  getReactionDurationMs,
   resolveDomReactionAnchor,
 } from './platform/components/BoardReactionsOverlay';
 import { GameOptionsStep } from './platform/components/GameOptionsStep';
@@ -318,13 +319,15 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  // Prune expired reactions (> 4s)
+  // Prune expired reactions based on dynamic text-length lifetime (>= 5s)
   useEffect(() => {
     if (reactions.length === 0) return undefined;
     const timer = window.setInterval(() => {
-      const cutoff = Date.now() - 3900;
-      setReactions((prev) => prev.filter((r) => r.createdAt > cutoff));
-    }, 350);
+      const now = Date.now();
+      setReactions((prev) =>
+        prev.filter((r) => now - r.createdAt < getReactionDurationMs(r) + 150)
+      );
+    }, 300);
     return () => window.clearInterval(timer);
   }, [reactions.length]);
 
@@ -502,7 +505,7 @@ export const App: React.FC = () => {
       },
       onReactionReceived: (reaction) => {
         soundManager.playReactionPop();
-        setReactions((prev) => [...prev.slice(-18), reaction]);
+        setReactions((prev) => [...prev.slice(-18), { ...reaction, createdAt: Date.now() }]);
       },
       onGuestSeatAction: (peerId, action) => {
         seatActionHandlerRef.current(peerId, action);

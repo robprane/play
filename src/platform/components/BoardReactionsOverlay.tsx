@@ -1,10 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, MessageCircle, Send, X } from 'lucide-react';
+import { ArrowRight, BookOpen, MessageCircle, Send, X } from 'lucide-react';
 import { PlatformMessageKey, useI18n } from '../i18n';
 import { BoardReaction, ReactionAnchor } from '../types';
 
 export const OPEN_REACTION_EVENT = 'play:open-reaction-at';
+
+export interface ReactionRectBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 export interface ReactionScreenPoint {
   x: number;
@@ -12,6 +19,76 @@ export interface ReactionScreenPoint {
   visible?: boolean;
   viaFallback?: boolean;
   fallbackEl?: HTMLElement | null;
+  bounds?: ReactionRectBounds;
+}
+
+export function getReactionDurationMs(
+  reaction: Pick<BoardReaction, 'kind' | 'content'>
+): number {
+  if (reaction.kind === 'emoji') return 5000;
+  const len = reaction.content.trim().length;
+  return Math.min(10000, Math.max(5000, 5000 + Math.max(0, len - 8) * 85));
+}
+
+function projectPointToBounds(
+  rawX: number,
+  rawY: number,
+  vw: number,
+  vh: number,
+  customBounds?: ReactionRectBounds
+): {
+  x: number;
+  y: number;
+  innerTransform: string;
+  offscreen: boolean;
+  angleDeg: number;
+} {
+  const baseLeft = 14;
+  const baseTop = 64;
+  const baseRight = Math.max(baseLeft + 20, vw - 14);
+  const baseBottom = Math.max(baseTop + 20, vh - 14);
+
+  const bounds: ReactionRectBounds = customBounds
+    ? {
+        left: Math.max(baseLeft, customBounds.left),
+        top: Math.max(baseTop, customBounds.top),
+        right: Math.max(baseLeft + 20, Math.min(baseRight, customBounds.right)),
+        bottom: Math.max(baseTop + 20, Math.min(baseBottom, customBounds.bottom)),
+      }
+    : { left: baseLeft, top: baseTop, right: baseRight, bottom: baseBottom };
+
+  const isOffscreen =
+    rawX < bounds.left ||
+    rawX > bounds.right ||
+    rawY < bounds.top ||
+    rawY > bounds.bottom;
+
+  if (!isOffscreen) {
+    return {
+      x: Math.max(24, Math.min(Math.max(24, vw - 240), rawX)),
+      y: Math.max(84, Math.min(Math.max(84, vh - 14), rawY)),
+      innerTransform: 'translate(-20px, calc(-100% - 8px))',
+      offscreen: false,
+      angleDeg: 0,
+    };
+  }
+
+  const edgeX = Math.max(bounds.left, Math.min(bounds.right, rawX));
+  const edgeY = Math.max(bounds.top, Math.min(bounds.bottom, rawY));
+  const dx = rawX - edgeX;
+  const dy = rawY - edgeY;
+  const angleDeg = dx === 0 && dy === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI;
+
+  const tx = edgeX <= bounds.left + 80 ? '0%' : edgeX >= bounds.right - 80 ? '-100%' : '-50%';
+  const ty = edgeY <= bounds.top + 60 ? '0%' : edgeY >= bounds.bottom - 60 ? '-100%' : '-50%';
+
+  return {
+    x: edgeX,
+    y: edgeY,
+    innerTransform: `translate(${tx}, ${ty})`,
+    offscreen: true,
+    angleDeg,
+  };
 }
 
 export function resolveDomReactionAnchor(
@@ -148,6 +225,11 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   const [customText, setCustomText] = useState('');
   const pickerOpenedAtRef = useRef(0);
   const bubbleNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const innerOffsetNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const cardNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const tailNodesRef = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const arrowWrapNodesRef = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const arrowIconNodesRef = useRef<Map<string, SVGSVGElement>>(new Map());
   const badgeNodesRef = useRef<Map<string, HTMLSpanElement>>(new Map());
   const pingedElementsRef = useRef<Set<HTMLElement>>(new Set());
   const reactionsRef = useRef(reactions);
@@ -165,6 +247,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             y: rect.top + custom.y,
             visible: custom.visible,
             viaFallback: false,
+            bounds: custom.bounds,
           };
         }
       }
@@ -177,9 +260,18 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
           const clipEl = target.closest('[data-reaction-scroll-clip="true"]');
           if (clipEl) {
             const cRect = clipEl.getBoundingClientRect();
-            if (vy < cRect.top - 10 || vy > cRect.bottom + 10) {
-              return { x: vx, y: vy, visible: false, viaFallback: false };
-            }
+            return {
+              x: vx,
+              y: vy,
+              visible: true,
+              viaFallback: false,
+              bounds: {
+                left: cRect.left + 12,
+                top: cRect.top + 12,
+                right: cRect.right - 12,
+                bottom: cRect.bottom - 12,
+              },
+            };
           }
           return { x: vx, y: vy, visible: true, viaFallback: false };
         }
@@ -235,7 +327,13 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
 
     for (const r of reactionsRef.current) {
       const node = bubbleNodesRef.current.get(r.id);
+      const innerNode = innerOffsetNodesRef.current.get(r.id);
+      const cardNode = cardNodesRef.current.get(r.id);
+      const tailNode = tailNodesRef.current.get(r.id);
+      const arrowWrap = arrowWrapNodesRef.current.get(r.id);
+      const arrowIcon = arrowIconNodesRef.current.get(r.id);
       const badge = badgeNodesRef.current.get(r.id);
+
       const pt = computeViewportPoint(r, rect);
       if (pt?.viaFallback && pt.visible !== false && pt.fallbackEl) {
         activeFallbackEls.add(pt.fallbackEl);
@@ -246,11 +344,31 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
       if (!node) continue;
       if (!pt || pt.visible === false) {
         node.style.visibility = 'hidden';
-      } else {
-        const clampedX = Math.max(24, Math.min(vw - 230, pt.x));
-        const clampedY = Math.max(54, Math.min(vh - 14, pt.y));
-        node.style.visibility = 'visible';
-        node.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
+        continue;
+      }
+
+      const projected = projectPointToBounds(pt.x, pt.y, vw, vh, pt.bounds);
+      node.style.visibility = 'visible';
+      node.style.transform = `translate3d(${projected.x}px, ${projected.y}px, 0)`;
+
+      if (innerNode) {
+        innerNode.style.transform = projected.innerTransform;
+      }
+      if (cardNode) {
+        if (projected.offscreen) {
+          cardNode.setAttribute('data-reaction-offscreen', 'true');
+        } else {
+          cardNode.removeAttribute('data-reaction-offscreen');
+        }
+      }
+      if (tailNode) {
+        tailNode.style.display = projected.offscreen ? 'none' : 'block';
+      }
+      if (arrowWrap) {
+        arrowWrap.style.display = projected.offscreen ? 'inline-flex' : 'none';
+      }
+      if (arrowIcon && projected.offscreen) {
+        arrowIcon.style.transform = `rotate(${projected.angleDeg}deg)`;
       }
     }
     clearUnusedPings(activeFallbackEls);
@@ -464,9 +582,17 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
         {reactions.map((r) => {
           const pt = rect ? computeViewportPoint(r, rect) : null;
           const isVisible = Boolean(pt && pt.visible !== false);
-          const clampedX = pt ? Math.max(24, Math.min(vw - 230, pt.x)) : -9999;
-          const clampedY = pt ? Math.max(54, Math.min(vh - 14, pt.y)) : -9999;
+          const projected = pt
+            ? projectPointToBounds(pt.x, pt.y, vw, vh, pt.bounds)
+            : {
+                x: -9999,
+                y: -9999,
+                innerTransform: 'translate(-20px, calc(-100% - 8px))',
+                offscreen: false,
+                angleDeg: 0,
+              };
           const hasRulesContext = r.anchor.scope === 'lobby-card' && r.anchor.contextKey === 'rules';
+          const durationMs = getReactionDurationMs(r);
 
           return (
             <div
@@ -484,17 +610,64 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 willChange: 'transform',
                 visibility: isVisible ? 'visible' : 'hidden',
                 transform: pt
-                  ? `translate3d(${clampedX}px, ${clampedY}px, 0)`
+                  ? `translate3d(${projected.x}px, ${projected.y}px, 0)`
                   : 'translate3d(-9999px, -9999px, 0)',
               }}
               className="pointer-events-none fixed"
             >
-              <div style={{ transform: 'translate(-20px, calc(-100% - 8px))' }}>
-                <div className="animate-reaction-bubble">
+              <div
+                ref={(el) => {
+                  if (el) {
+                    innerOffsetNodesRef.current.set(r.id, el);
+                  } else {
+                    innerOffsetNodesRef.current.delete(r.id);
+                  }
+                }}
+                style={{ transform: projected.innerTransform }}
+              >
+                <div
+                  className="animate-reaction-bubble"
+                  style={{ '--reaction-duration': `${durationMs}ms` } as React.CSSProperties}
+                >
                   <div
+                    ref={(el) => {
+                      if (el) {
+                        cardNodesRef.current.set(r.id, el);
+                      } else {
+                        cardNodesRef.current.delete(r.id);
+                      }
+                    }}
+                    data-reaction-offscreen={projected.offscreen ? 'true' : undefined}
                     className="relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[240px]"
                     style={{ borderColor: r.colorHex }}
                   >
+                    <span
+                      ref={(el) => {
+                        if (el) {
+                          arrowWrapNodesRef.current.set(r.id, el);
+                        } else {
+                          arrowWrapNodesRef.current.delete(r.id);
+                        }
+                      }}
+                      style={{
+                        display: projected.offscreen ? 'inline-flex' : 'none',
+                        borderColor: r.colorHex,
+                        color: r.colorHex,
+                      }}
+                      className="w-6 h-6 rounded-full border play-surface items-center justify-center shrink-0"
+                    >
+                      <ArrowRight
+                        ref={(el) => {
+                          if (el) {
+                            arrowIconNodesRef.current.set(r.id, el);
+                          } else {
+                            arrowIconNodesRef.current.delete(r.id);
+                          }
+                        }}
+                        style={{ transform: `rotate(${projected.angleDeg}deg)` }}
+                        className="w-3.5 h-3.5 shrink-0"
+                      />
+                    </span>
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: r.colorHex }}
@@ -532,9 +705,19 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                       </div>
                     </div>
                     <span
+                      ref={(el) => {
+                        if (el) {
+                          tailNodesRef.current.set(r.id, el);
+                        } else {
+                          tailNodesRef.current.delete(r.id);
+                        }
+                      }}
                       aria-hidden="true"
+                      style={{
+                        borderColor: r.colorHex,
+                        display: projected.offscreen ? 'none' : 'block',
+                      }}
                       className="absolute -bottom-1.5 left-3.5 w-3 h-3 rotate-45 play-glass border-r-2 border-b-2"
-                      style={{ borderColor: r.colorHex }}
                     />
                   </div>
                 </div>

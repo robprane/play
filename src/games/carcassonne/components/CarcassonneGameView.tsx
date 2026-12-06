@@ -6,6 +6,7 @@ import {
   Gamepad2,
   Home,
   Layers,
+  MessageCircle,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -132,6 +133,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showDeckModal, setShowDeckModal] = useState(false);
   const [hideGameOverModal, setHideGameOverModal] = useState(false);
+  const [reactionPickMode, setReactionPickMode] = useState(false);
   const modalStateRef = useRef({
     showSettingsModal: false,
     showRulesModal: false,
@@ -1068,6 +1070,33 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             )}
 
           <button
+            type="button"
+            onClick={() => {
+              setExternalPickerRequest(null);
+              setReactionPickMode((v) => !v);
+            }}
+            title="Place a reaction bubble (or right-click / long-press board)"
+            aria-label={reactionPickMode ? 'Cancel reaction' : 'Place reaction'}
+            className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-24 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
+              reactionPickMode
+                ? 'bg-amber-400 border-amber-300 text-stone-950'
+                : 'game-control'
+            }`}
+          >
+            {reactionPickMode ? (
+              <>
+                <X className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Cancel</span>
+              </>
+            ) : (
+              <>
+                <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
+                <span className="hidden sm:inline">React</span>
+              </>
+            )}
+          </button>
+
+          <button
             onClick={() => {
               pushHistoryGuard('settings_modal');
               setShowSettingsModal(true);
@@ -1188,11 +1217,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           reactions={reactions}
           defaultScope="board-world"
           externalPickerRequest={externalPickerRequest}
-          triggerBottomOffset={
-            !isLocalHumanTurn && engine.turnPhase !== 'GAME_OVER'
-              ? 'calc(4rem + env(safe-area-inset-bottom, 0px))'
-              : 'calc(0.85rem + env(safe-area-inset-bottom, 0px))'
-          }
+          externalPickMode={reactionPickMode}
+          onExternalPickModeChange={setReactionPickMode}
+          hideTriggerButton
           screenToAnchor={(clientX, clientY, rect) => {
             const sx = clientX - rect.left;
             const sy = clientY - rect.top;

@@ -1,6 +1,7 @@
 import { GameManifest } from '../platform/types';
 import { CARCASSONNE_MANIFEST } from './carcassonne/config';
 import { FOUR_IN_A_ROW_MANIFEST } from './four-in-a-row/config';
+import { RENEGADE_MANIFEST } from './renegade/config';
 
 const STANDARD_2P_MODES = [
   {
@@ -52,27 +53,6 @@ export const MANCALA_MANIFEST: GameManifest<{ stonesPerPit: 3 | 4 | 5 }> = {
   accentHex: '#f59e0b',
   themeClass: 'game-theme-mancala',
   defaultConfig: { stonesPerPit: 4 },
-  modes: STANDARD_2P_MODES,
-};
-
-export const RENEGADE_MANIFEST: GameManifest<{ boardSize: 8 }> = {
-  id: 'renegade',
-  title: { en: 'Renegade', ru: 'Реверси' },
-  subtitle: { en: '8×8 Flip & Capture', ru: 'Захват линий 8×8' },
-  shortDescription: {
-    en: 'Flank opponent discs on an 8×8 board to flip entire lines.',
-    ru: 'Окружайте фишки соперника на доске 8×8, чтобы переворачивать целые линии.',
-  },
-  enabled: false,
-  status: 'coming-soon',
-  releaseStage: 2,
-  minPlayers: 2,
-  maxPlayers: 2,
-  ratingSupported: true,
-  boardCoordSpace: 'normalized',
-  accentHex: '#22c55e',
-  themeClass: 'game-theme-renegade',
-  defaultConfig: { boardSize: 8 },
   modes: STANDARD_2P_MODES,
 };
 

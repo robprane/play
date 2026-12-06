@@ -31,18 +31,6 @@ export const GameIcon: React.FC<GameIconProps> = ({ gameId, className = 'w-11 h-
         </svg>
       );
 
-    case 'renegade':
-      return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#064e3b" />
-          <path d="M32 10v44M10 32h44" stroke="#10b981" strokeOpacity="0.45" strokeWidth="2" />
-          <circle cx="22" cy="22" r="8" fill="#f8fafc" />
-          <circle cx="42" cy="22" r="8" fill="#0f172a" stroke="#475569" strokeWidth="2" />
-          <circle cx="22" cy="42" r="8" fill="#0f172a" stroke="#475569" strokeWidth="2" />
-          <circle cx="42" cy="42" r="8" fill="#f8fafc" />
-        </svg>
-      );
-
     case 'nine-mens-morris':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

@@ -31,6 +31,17 @@ const SYNTH_PRESETS: Record<string, { intervalMs: number; noteDuration: number; 
       { chord: [220.0, 277.18, 329.63, 493.88], bell: 880.0 },
     ],
   },
+  // Emerald tabletop salon progression: Em9 -> Cmaj7 -> Am9 -> D9sus4
+  emerald: {
+    intervalMs: 3800,
+    noteDuration: 4.1,
+    bars: [
+      { chord: [164.81, 246.94, 293.66, 369.99], bell: 587.33 },
+      { chord: [196.0, 261.63, 329.63, 493.88], bell: 659.25 },
+      { chord: [220.0, 261.63, 329.63, 493.88], bell: 739.99 },
+      { chord: [196.0, 293.66, 329.63, 440.0], bell: 659.25 },
+    ],
+  },
 };
 
 class SoundService {

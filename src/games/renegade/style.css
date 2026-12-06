@@ -1,0 +1,164 @@
+/* Isolated Emerald Velvet Salon styles & GPU animations for Renegade (Reversi) */
+
+.game-backdrop-renegade {
+  background-color: var(--game-bg-solid, #071712);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(52, 211, 153, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.2) 0%, transparent 52%),
+    linear-gradient(160deg, #061410 0%, #0a2019 55%, #05100c 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-renegade {
+  background-color: var(--game-bg-solid, #ecfdf5);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, #f0fdf8 0%, #e1faef 55%, #ecfdf5 100%);
+}
+
+.game-theme-renegade-shell,
+.game-theme-renegade {
+  --game-bg-solid: #071712;
+  --game-header-bg: rgba(7, 23, 18, 0.86);
+  --game-panel-bg: rgba(13, 35, 27, 0.92);
+  --game-panel-solid: #0d231b;
+  --game-surface-bg: rgba(8, 25, 19, 0.8);
+  --game-surface-hover: rgba(18, 49, 38, 0.92);
+  --game-control-bg: rgba(18, 49, 38, 0.88);
+  --game-control-hover: #194535;
+  --game-input-bg: #0d231b;
+  --game-border: rgba(52, 211, 153, 0.36);
+  --game-border-subtle: rgba(148, 163, 184, 0.16);
+  --game-border-strong: rgba(52, 211, 153, 0.46);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #d1fae5;
+  --game-text-primary: #f8fafc;
+  --game-text-secondary: #cbd5e1;
+  --game-text-muted: #94a3b8;
+  --game-accent: #34d399;
+  --game-accent-text: #6ee7b7;
+  --game-accent-soft: rgba(5, 150, 105, 0.4);
+  --game-accent-soft-hover: rgba(5, 150, 105, 0.6);
+  --game-accent-border: rgba(52, 211, 153, 0.56);
+  --game-modal-backdrop: rgba(3, 10, 8, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(6, 78, 59, 0.45) 0%, #0d231b 50%, rgba(6, 78, 59, 0.45) 100%);
+  --game-logo-0: #6ee7b7;
+  --game-logo-1: #10b981;
+  --game-logo-2: #047857;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-renegade {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(52, 211, 153, 0.15) 0%, transparent 55%),
+    linear-gradient(160deg, #061410 0%, #0a2019 55%, #05100c 100%);
+}
+
+:root[data-theme="light"] .game-theme-renegade-shell,
+:root[data-theme="light"] .game-theme-renegade {
+  --game-bg-solid: #ecfdf5;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(236, 253, 245, 0.92);
+  --game-surface-hover: rgba(209, 250, 229, 0.95);
+  --game-control-bg: rgba(232, 250, 242, 0.96);
+  --game-control-hover: #d1fae5;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(5, 150, 105, 0.28);
+  --game-border-subtle: rgba(15, 23, 42, 0.12);
+  --game-border-strong: rgba(5, 150, 105, 0.4);
+  --game-divider: rgba(15, 23, 42, 0.11);
+  --game-text: #064e3b;
+  --game-text-primary: #0f172a;
+  --game-text-secondary: #334155;
+  --game-text-muted: #64748b;
+  --game-accent: #059669;
+  --game-accent-text: #047857;
+  --game-accent-soft: rgba(16, 185, 129, 0.14);
+  --game-accent-soft-hover: rgba(16, 185, 129, 0.24);
+  --game-accent-border: rgba(5, 150, 105, 0.52);
+  --game-modal-backdrop: rgba(15, 23, 42, 0.45);
+  --game-header-grad: linear-gradient(90deg, #d1fae5 0%, #ffffff 50%, #d1fae5 100%);
+  --game-logo-0: #34d399;
+  --game-logo-1: #059669;
+  --game-logo-2: #065f46;
+}
+
+:root[data-theme="light"] .game-theme-renegade {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.18) 0%, transparent 58%),
+    linear-gradient(160deg, #f0fdf8 0%, #e1faef 55%, #ecfdf5 100%);
+}
+
+@keyframes renegadeDiscPlace {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes renegadeDiscFlip {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+  48% {
+    transform: scaleX(0.06) scaleY(1.08);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes renegadeHintPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+.renegade-disc-place {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: renegadeDiscPlace 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.renegade-disc-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: renegadeDiscFlip 260ms cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--flip-delay, 0ms) both;
+  will-change: transform;
+}
+
+.renegade-hint-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: renegadeHintPulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renegade-disc-place,
+  .renegade-disc-flip,
+  .renegade-hint-ring {
+    animation: none !important;
+  }
+}

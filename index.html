@@ -8,8 +8,22 @@
     <script data-cfasync="false">
       (function () {
         try {
-          var lang = localStorage.getItem('play_oreki_locale_v1');
-          document.documentElement.lang = lang === 'ru' ? 'ru' : 'en';
+          var supported = ['en', 'ru'];
+          var storedLang = localStorage.getItem('play_oreki_locale_v1');
+          var resolvedLang = supported.indexOf(storedLang) !== -1 ? storedLang : null;
+          if (!resolvedLang && typeof navigator !== 'undefined') {
+            var langs = navigator.languages && navigator.languages.length
+              ? Array.prototype.slice.call(navigator.languages)
+              : [navigator.language || ''];
+            for (var i = 0; i < langs.length; i++) {
+              var base = String(langs[i] || '').toLowerCase().replace(/_/g, '-').split('-')[0];
+              if (supported.indexOf(base) !== -1) {
+                resolvedLang = base;
+                break;
+              }
+            }
+          }
+          document.documentElement.lang = resolvedLang || 'en';
           var pref = localStorage.getItem('play_oreki_theme_v1') || 'system';
           var isDark = pref === 'dark' || (pref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var theme = isDark ? 'dark' : 'light';

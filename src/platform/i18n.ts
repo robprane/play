@@ -12,15 +12,43 @@ export const SUPPORTED_LOCALES: readonly { id: Locale; nativeLabel: string }[] =
 
 export type LocalizedText = string | ({ en: string } & Partial<Record<Locale, string>>);
 
-export function getStoredLocale(): Locale {
-  if (typeof window === 'undefined') return DEFAULT_LOCALE;
-  try {
-    const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (raw === 'ru' || raw === 'en') return raw;
-  } catch {
-    // ignore storage restrictions
+export function matchSupportedLocale(tag: string | null | undefined): Locale | null {
+  const normalized = String(tag || '').trim().toLowerCase().replace(/_/g, '-');
+  if (!normalized) return null;
+  const base = normalized.split('-')[0];
+  const found = SUPPORTED_LOCALES.find((item) => item.id === base);
+  return found ? found.id : null;
+}
+
+export function detectBrowserLocale(): Locale {
+  if (typeof navigator === 'undefined') return DEFAULT_LOCALE;
+  const candidates: string[] = [];
+  if (Array.isArray(navigator.languages)) {
+    candidates.push(...navigator.languages);
+  }
+  if (navigator.language) {
+    candidates.push(navigator.language);
+  }
+  for (const candidate of candidates) {
+    const matched = matchSupportedLocale(candidate);
+    if (matched) return matched;
   }
   return DEFAULT_LOCALE;
+}
+
+export function getManualStoredLocale(): Locale | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return matchSupportedLocale(raw);
+  } catch {
+    // ignore storage restrictions
+    return null;
+  }
+}
+
+export function getStoredLocale(): Locale {
+  return getManualStoredLocale() ?? detectBrowserLocale();
 }
 
 export function applyLocaleToDocument(locale: Locale): Locale {
@@ -373,6 +401,26 @@ export function usePlatformLocaleState(): PlatformI18nContextValue {
   useEffect(() => {
     applyLocaleToDocument(locale);
   }, [locale]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleLanguageChange = () => {
+      if (getManualStoredLocale() === null) {
+        setLocaleState(applyLocaleToDocument(detectBrowserLocale()));
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === LOCALE_STORAGE_KEY) {
+        setLocaleState(applyLocaleToDocument(getStoredLocale()));
+      }
+    };
+    window.addEventListener('languagechange', handleLanguageChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('languagechange', handleLanguageChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   return { locale, setLocale };
 }

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, X } from 'lucide-react';
+import { useDialogBackHandler } from '../dialogBackStack';
 import { useI18n } from '../i18n';
 import { OPEN_REACTION_EVENT } from './BoardReactionsOverlay';
 
@@ -22,13 +23,7 @@ export const GameRulesModal: React.FC<GameRulesModalProps> = ({
   const { t } = useI18n();
   const longPressTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  useDialogBackHandler(true, onClose);
 
   const dispatchOpenReaction = (clientX: number, clientY: number) => {
     if (typeof document === 'undefined') return;

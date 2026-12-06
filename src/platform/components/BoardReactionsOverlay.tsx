@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, MessageCircle, Send, X } from 'lucide-react';
+import { useDialogBackHandler } from '../dialogBackStack';
 import { PlatformMessageKey, useI18n } from '../i18n';
 import { BoardReaction, ReactionAnchor } from '../types';
 
@@ -237,6 +238,16 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     clientPos: { x: number; y: number };
   } | null>(null);
   const [customText, setCustomText] = useState('');
+
+  useDialogBackHandler(pickMode, () => setPickMode(false));
+  useDialogBackHandler(
+    pickerState !== null,
+    () => {
+      setPickerState(null);
+      setCustomText('');
+    },
+    { closeOnEscapeInInput: true }
+  );
   const pickerOpenedAtRef = useRef(0);
   const bubbleNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const innerOffsetNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());

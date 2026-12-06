@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trophy, RotateCcw, Home, Eye } from 'lucide-react';
+import { useDialogBackHandler } from '../../../platform/dialogBackStack';
 import { CarcassonneEngine } from '../engine/GameEngine';
 import { AI_PERSONALITIES, PLAYER_COLORS } from '../engine/resources';
 import { DeckName } from '../engine/types';
@@ -22,6 +23,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToMenu,
   onInspectBoard,
 }) => {
+  useDialogBackHandler(true, onInspectBoard);
   const { t } = useCarcassonneT();
   const sortedPlayers = [...engine.players].sort((a, b) => b.score - a.score);
   const topScore = sortedPlayers[0]?.score ?? 0;

@@ -18,6 +18,10 @@ import {
 import { computeCombinedSeed, computeStartingPlayerIndex } from './platform/SeededRNG';
 import { PLATFORM_MENU_MUSIC_URL, soundManager } from './platform/SoundManager';
 import {
+  consumeDialogGuardForNavigation,
+  handleDialogPopState,
+} from './platform/dialogBackStack';
+import {
   PlatformI18nContext,
   PLATFORM_MESSAGES,
   interpolate,
@@ -429,16 +433,19 @@ export const App: React.FC = () => {
   const pushGameHistoryEntry = useCallback(
     (gameId: string) => {
       try {
+        const replacingGuard = consumeDialogGuardForNavigation();
         historyDepthRef.current += 1;
-        window.history.pushState(
-          {
-            playScreen: screenRef.current,
-            selectedGameId: gameId,
-            inGame: true,
-          } satisfies PlayHistoryState,
-          '',
-          screenToUrl(screenRef.current, gameId)
-        );
+        const stateObj: PlayHistoryState = {
+          playScreen: screenRef.current,
+          selectedGameId: gameId,
+          inGame: true,
+        };
+        const url = screenToUrl(screenRef.current, gameId);
+        if (replacingGuard) {
+          window.history.replaceState(stateObj, '', url);
+        } else {
+          window.history.pushState(stateObj, '', url);
+        }
       } catch {
         // ignore
       }
@@ -469,11 +476,15 @@ export const App: React.FC = () => {
         selectedGameId: targetGameId,
         inGame: false,
       };
+      const replacingGuard = consumeDialogGuardForNavigation();
       setNavDirection('forward');
       setRoomPickMode(false);
       setScreen(next);
       try {
         if (replace) {
+          window.history.replaceState(stateObj, '', url);
+        } else if (replacingGuard) {
+          historyDepthRef.current += 1;
           window.history.replaceState(stateObj, '', url);
         } else {
           historyDepthRef.current += 1;
@@ -666,6 +677,10 @@ export const App: React.FC = () => {
   // Browser Back / Forward navigation listener
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
+      if (handleDialogPopState()) {
+        return;
+      }
+
       if (activeSaveRef.current && gameBridgeRef.current?.handleBackNavigation?.()) {
         return;
       }

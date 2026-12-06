@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Archive, Play, Trash2, Users, X } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
+import { useDialogBackHandler } from '../dialogBackStack';
 import { useI18n } from '../i18n';
 import { UniversalSaveRecord } from '../types';
 
@@ -21,6 +22,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
   onResumeExisting,
   onCancel,
 }) => {
+  useDialogBackHandler(true, onCancel);
   const { locale, t } = useI18n();
   const dateTag = new Date().toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
     month: 'short',

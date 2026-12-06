@@ -1163,7 +1163,6 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           <button
             data-reaction-target="menu-btn"
             onClick={() => {
-              pushHistoryGuard('settings_modal');
               setShowSettingsModal(true);
             }}
             className="cursor-pointer relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl game-control text-sm font-medium transition"
@@ -1350,7 +1349,6 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             <button
               type="button"
               onClick={() => {
-                pushHistoryGuard('deck_modal');
                 setShowDeckModal(true);
               }}
               className="cursor-pointer group relative game-panel hover:border-amber-400 border-2 border-amber-500/70 rounded-2xl p-1.5 transition flex items-center gap-2"

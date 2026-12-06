@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Layers } from 'lucide-react';
+import { useDialogBackHandler } from '../../../platform/dialogBackStack';
 import { CarcassonneEngine } from '../engine/GameEngine';
 import { getTileSpriteUrl } from '../engine/resources';
 import { translateCarcassonneDeckCategory, useCarcassonneT } from '../i18n';
@@ -10,6 +11,7 @@ interface DeckOverviewModalProps {
 }
 
 export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, onClose }) => {
+  useDialogBackHandler(true, onClose);
   const { locale, t } = useCarcassonneT();
   // Count remaining copies of each tileId in engine.deck (+ engine.currentTile)
   const remainingCounts = new Map<string, number>();

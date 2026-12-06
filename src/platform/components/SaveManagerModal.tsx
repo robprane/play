@@ -13,6 +13,7 @@ import {
 import { GameIcon } from '../../games/GameIcon';
 import { ACTIVE_GAME_MANIFESTS, getGameManifest } from '../../games/manifests';
 import { getPlatformColorMeta } from '../colors';
+import { useDialogBackHandler } from '../dialogBackStack';
 import { useI18n } from '../i18n';
 import { UniversalSaveRecord } from '../types';
 
@@ -43,6 +44,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   onDelete,
   onClose,
 }) => {
+  useDialogBackHandler(true, onClose);
   const { t, localize, formatDateTime } = useI18n();
   const [gameFilter, setGameFilter] = useState<string>(initialGameFilter);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -88,6 +90,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                       void onRename(s.id, draftName.trim());
                       setEditingId(null);
                     } else if (e.key === 'Escape') {
+                      e.preventDefault();
+                      e.stopPropagation();
                       setEditingId(null);
                     }
                   }}

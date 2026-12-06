@@ -1,6 +1,7 @@
 import React from 'react';
 import { Eye, Home, RotateCcw, Scale, Trophy } from 'lucide-react';
 import { getPlatformColorMeta } from '../../../platform/colors';
+import { useDialogBackHandler } from '../../../platform/dialogBackStack';
 import { RenegadeEngine } from '../engine/RenegadeEngine';
 import { useRenegadeT } from '../i18n';
 
@@ -21,6 +22,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToMenu,
   onInspectBoard,
 }) => {
+  useDialogBackHandler(true, onInspectBoard);
   const { t } = useRenegadeT();
   const winner =
     engine.winnerId !== null

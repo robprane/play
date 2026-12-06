@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { PlatformMessageKey, SUPPORTED_LOCALES, useI18n } from '../i18n';
+import { useDialogBackHandler } from '../dialogBackStack';
 import { ThemePreference } from '../theme';
 
 export interface QuickSettingsModalProps {
@@ -62,6 +63,8 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
   const { locale, setLocale, t } = useI18n();
   const isGame = variant !== 'platform';
   const resolvedTitle = title ?? t('settings.title');
+
+  useDialogBackHandler(true, onClose);
 
   return (
     <div

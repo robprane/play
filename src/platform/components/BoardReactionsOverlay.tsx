@@ -42,11 +42,13 @@ function projectPointToBounds(
   innerTransform: string;
   offscreen: boolean;
   angleDeg: number;
+  flipX: boolean;
+  flipY: boolean;
 } {
-  const baseLeft = 14;
-  const baseTop = 64;
-  const baseRight = Math.max(baseLeft + 20, vw - 14);
-  const baseBottom = Math.max(baseTop + 20, vh - 14);
+  const baseLeft = 12;
+  const baseTop = 58;
+  const baseRight = Math.max(baseLeft + 20, vw - 12);
+  const baseBottom = Math.max(baseTop + 20, vh - 12);
 
   const bounds: ReactionRectBounds = customBounds
     ? {
@@ -64,12 +66,20 @@ function projectPointToBounds(
     rawY > bounds.bottom;
 
   if (!isOffscreen) {
+    const x = Math.max(16, Math.min(vw - 16, rawX));
+    const y = Math.max(bounds.top, Math.min(vh - 16, rawY));
+    const flipX = x > vw - 245;
+    const flipY = y < 115;
+    const tx = flipX ? 'calc(-100% + 20px)' : '-20px';
+    const ty = flipY ? '10px' : 'calc(-100% - 8px)';
     return {
-      x: Math.max(24, Math.min(Math.max(24, vw - 240), rawX)),
-      y: Math.max(84, Math.min(Math.max(84, vh - 14), rawY)),
-      innerTransform: 'translate(-20px, calc(-100% - 8px))',
+      x,
+      y,
+      innerTransform: `translate(${tx}, ${ty})`,
       offscreen: false,
       angleDeg: 0,
+      flipX,
+      flipY,
     };
   }
 
@@ -88,6 +98,8 @@ function projectPointToBounds(
     innerTransform: `translate(${tx}, ${ty})`,
     offscreen: true,
     angleDeg,
+    flipX: false,
+    flipY: false,
   };
 }
 
@@ -362,7 +374,19 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
         }
       }
       if (tailNode) {
-        tailNode.style.display = projected.offscreen ? 'none' : 'block';
+        if (projected.offscreen) {
+          tailNode.style.display = 'none';
+        } else {
+          tailNode.style.display = 'block';
+          tailNode.style.left = projected.flipX ? 'auto' : '14px';
+          tailNode.style.right = projected.flipX ? '14px' : 'auto';
+          tailNode.style.top = projected.flipY ? '-7px' : 'auto';
+          tailNode.style.bottom = projected.flipY ? 'auto' : '-7px';
+          tailNode.style.borderTopWidth = projected.flipY ? '2px' : '0px';
+          tailNode.style.borderLeftWidth = projected.flipY ? '2px' : '0px';
+          tailNode.style.borderRightWidth = projected.flipY ? '0px' : '2px';
+          tailNode.style.borderBottomWidth = projected.flipY ? '0px' : '2px';
+        }
       }
       if (arrowWrap) {
         arrowWrap.style.display = projected.offscreen ? 'inline-flex' : 'none';
@@ -590,6 +614,8 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 innerTransform: 'translate(-20px, calc(-100% - 8px))',
                 offscreen: false,
                 angleDeg: 0,
+                flipX: false,
+                flipY: false,
               };
           const hasRulesContext = r.anchor.scope === 'lobby-card' && r.anchor.contextKey === 'rules';
           const durationMs = getReactionDurationMs(r);
@@ -716,8 +742,16 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                       style={{
                         borderColor: r.colorHex,
                         display: projected.offscreen ? 'none' : 'block',
+                        left: projected.flipX ? 'auto' : '14px',
+                        right: projected.flipX ? '14px' : 'auto',
+                        top: projected.flipY ? '-7px' : 'auto',
+                        bottom: projected.flipY ? 'auto' : '-7px',
+                        borderTopWidth: projected.flipY ? '2px' : '0px',
+                        borderLeftWidth: projected.flipY ? '2px' : '0px',
+                        borderRightWidth: projected.flipY ? '0px' : '2px',
+                        borderBottomWidth: projected.flipY ? '0px' : '2px',
                       }}
-                      className="absolute -bottom-1.5 left-3.5 w-3 h-3 rotate-45 play-glass border-r-2 border-b-2"
+                      className="absolute w-3 h-3 rotate-45 play-glass"
                     />
                   </div>
                 </div>
@@ -732,21 +766,17 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     return createPortal(content, document.body);
   })();
 
-  return (
-    <div
-      ref={containerRef}
-      data-reaction-overlay="true"
-      data-reaction-overlay-active="true"
-      className={`no-touch-select fixed inset-0 z-25 pointer-events-none ${
-        pickMode ? '!pointer-events-auto cursor-crosshair bg-slate-950/25' : ''
-      }`}
-      onClick={(e) => {
-        if (!pickMode) return;
-        e.stopPropagation();
-        openPickerAtClientPoint(e.clientX, e.clientY);
-      }}
-    >
-      {pickMode && (
+  const pickModeLayer = (() => {
+    if (!pickMode) return null;
+    const content = (
+      <div
+        data-reaction-overlay="true"
+        className="no-touch-select pointer-events-auto fixed inset-0 z-[55] cursor-crosshair bg-slate-950/25"
+        onClick={(e) => {
+          e.stopPropagation();
+          openPickerAtClientPoint(e.clientX, e.clientY);
+        }}
+      >
         <div className="pointer-events-auto fixed top-16 left-1/2 -translate-x-1/2 z-[61] play-glass border-cyan-500/60 play-text px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium whitespace-nowrap shadow-xl">
           <span>{t('reactions.pickHint')}</span>
           <button
@@ -760,7 +790,20 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
-      )}
+      </div>
+    );
+    if (typeof document === 'undefined') return content;
+    return createPortal(content, document.body);
+  })();
+
+  return (
+    <div
+      ref={containerRef}
+      data-reaction-overlay="true"
+      data-reaction-overlay-active="true"
+      className="no-touch-select pointer-events-none absolute inset-0 z-25"
+    >
+      {pickModeLayer}
 
       {bubblesLayer}
 

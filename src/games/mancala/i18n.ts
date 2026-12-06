@@ -98,6 +98,8 @@ const MANCALA_MESSAGES_EN = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Victory!',
+  'gameOver.defeatTitle': 'Defeat',
+  'gameOver.completeTitle': 'Match Complete',
   'gameOver.drawTitle': 'Draw Game',
   'gameOver.winner': 'Winner:',
   'gameOver.drawDesc': 'Both Mancala stores finished with the exact same score.',
@@ -209,6 +211,8 @@ const MANCALA_MESSAGES_RU: Record<MancalaMessageKey, string> = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Победа!',
+  'gameOver.defeatTitle': 'Поражение',
+  'gameOver.completeTitle': 'Партия завершена',
   'gameOver.drawTitle': 'Ничья',
   'gameOver.winner': 'Победитель:',
   'gameOver.drawDesc': 'В обоих калахах оказалось одинаковое количество камней.',

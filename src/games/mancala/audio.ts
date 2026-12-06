@@ -1,5 +1,42 @@
 import { soundManager } from '../../platform/SoundManager';
 
+export function playPickupSound(): void {
+  soundManager.runSynthesized((ctx) => {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.055);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.075);
+  });
+}
+
+export function playSingleStoneClick(stepIndex = 0): void {
+  soundManager.runSynthesized((ctx) => {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const pitch = 290 + (stepIndex % 6) * 28;
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(118, now + 0.042);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  });
+}
+
 /**
  * Staggered wooden/stone pebble clicks timed to the counter-clockwise sow path.
  */
@@ -85,6 +122,27 @@ export function playVictorySound(): void {
       gain.connect(ctx.destination);
       osc.start(t);
       osc.stop(t + 0.36);
+    });
+  });
+}
+
+export function playDefeatSound(): void {
+  soundManager.runSynthesized((ctx) => {
+    const notes = [392.0, 349.23, 293.66];
+    const base = ctx.currentTime;
+    notes.forEach((freq, i) => {
+      const t = base + i * 0.11;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.085, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.27);
     });
   });
 }

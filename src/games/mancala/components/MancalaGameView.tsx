@@ -20,6 +20,7 @@ import {
 import { getPlatformColorMeta } from '../../../platform/colors';
 import {
   BoardReactionsOverlay,
+  ReactionScreenPoint,
   resolveDomReactionAnchor,
 } from '../../../platform/components/BoardReactionsOverlay';
 import { QuickSettingsModal } from '../../../platform/components/QuickSettingsModal';
@@ -32,8 +33,11 @@ import {
 import { UniversalGameViewProps } from '../../moduleTypes';
 import {
   playCaptureSound,
+  playDefeatSound,
   playDrawSound,
   playExtraTurnSound,
+  playPickupSound,
+  playSingleStoneClick,
   playStoneSowSound,
   playUndoSound,
   playVictorySound,
@@ -41,6 +45,7 @@ import {
 import { MancalaConfig } from '../config';
 import { computeBestMancalaMove } from '../engine/AIPlayer';
 import {
+  MancalaAnimStep,
   MancalaEngine,
   MancalaMoveAction,
   MancalaMovePreview,
@@ -49,7 +54,7 @@ import { verifyAndReconstructMancalaSession } from '../engine/session';
 import { useMancalaT } from '../i18n';
 import '../style.css';
 import { GameOverModal } from './GameOverModal';
-import { MancalaBoard } from './MancalaBoard';
+import { ActiveMancalaAnimFrame, MancalaBoard } from './MancalaBoard';
 import { RulesModal } from './RulesModal';
 
 export type { ActiveGameBridge };
@@ -119,6 +124,8 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     nonce: number;
   } | null>(null);
   const mainStageRef = useRef<HTMLElement | null>(null);
+  const boardSvgRef = useRef<SVGSVGElement | null>(null);
+  const isPortraitRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const modalStateRef = useRef({ showSettingsModal: false, showRulesModal: false });
   modalStateRef.current = { showSettingsModal, showRulesModal };
@@ -131,6 +138,35 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       return true;
     }
   });
+  const animationsEnabledRef = useRef(animationsEnabled);
+  animationsEnabledRef.current = animationsEnabled;
+
+  interface QueuedMancalaAnim {
+    pitsBefore: number[];
+    steps: MancalaAnimStep[];
+    playerId: number;
+    preview?: MancalaMovePreview;
+    isGameOver: boolean;
+    winnerId: number | null;
+    isDraw: boolean;
+  }
+
+  const [animFrame, setAnimFrame] = useState<ActiveMancalaAnimFrame | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const animQueueRef = useRef<QueuedMancalaAnim[]>([]);
+  const animRunningRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+
+  const cancelAnim = useCallback(() => {
+    animQueueRef.current = [];
+    animRunningRef.current = false;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setAnimFrame(null);
+    setIsAnimating(false);
+  }, []);
 
   const [showPreview, setShowPreview] = useState<boolean>(() => {
     try {
@@ -144,6 +180,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   // Reconstruct engine whenever sessionKey changes
   const sessionKey = `${save.id}:${save.combinedSeed}:${save.createdAt}`;
   useEffect(() => {
+    cancelAnim();
     const verification = verifyAndReconstructMancalaSession(save);
     const nextEngine =
       verification.engine ??
@@ -162,12 +199,13 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
 
   useEffect(() => {
     return () => {
+      cancelAnim();
       if (longPressTimerRef.current !== null) {
         window.clearTimeout(longPressTimerRef.current);
         longPressTimerRef.current = null;
       }
     };
-  }, []);
+  }, [cancelAnim]);
 
   // Synchronize live seat ownership / player names without resetting board
   useEffect(() => {
@@ -208,34 +246,248 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     return tRef.current('game.movesCount', { count: movesLen });
   };
 
-  const playMoveAudioAndNotices = useCallback(
-    (eng: MancalaEngine, playerId: number, preview?: MancalaMovePreview) => {
-      playStoneSowSound(preview?.visitedPits.length ?? 3);
-      const actor = eng.players.find((p) => p.id === playerId);
-      if (preview && preview.capturedCount > 0) {
-        playCaptureSound();
-        if (actor) {
-          showTemporaryNotice(
-            tRef.current('game.captureNotice', {
-              name: actor.name,
-              count: preview.capturedCount,
-            })
-          );
-        }
-      } else if (preview?.earnedExtraTurn && !eng.isGameOver()) {
-        playExtraTurnSound();
-        if (actor) {
-          showTemporaryNotice(tRef.current('game.extraTurnNotice', { name: actor.name }));
-        }
+  const resolveOutcomeForWinner = useCallback(
+    (winnerId: number | null): 'win' | 'loss' | 'neutral' => {
+      if (winnerId === null) return 'neutral';
+      const currSave = activeSaveRef.current;
+      const players = engineRef.current.players;
+      if (currSave.mode === 'webrtc') {
+        const localSeats = players.filter(
+          (p) =>
+            !p.isAI &&
+            (p.ownerPeerId
+              ? p.ownerPeerId === mpManager.localPeer.peerId
+              : currSave.localPlayerIds.includes(p.id))
+        );
+        if (localSeats.length === 0) return 'neutral';
+        return localSeats.some((p) => p.id === winnerId) ? 'win' : 'loss';
       }
+      const humanSeats = players.filter((p) => !p.isAI);
+      const aiSeats = players.filter((p) => p.isAI);
+      if (humanSeats.length === 1 && aiSeats.length >= 1) {
+        return humanSeats[0].id === winnerId ? 'win' : 'loss';
+      }
+      return 'neutral';
+    },
+    [mpManager.localPeer.peerId]
+  );
 
-      if (eng.winnerId !== null) {
-        window.setTimeout(() => playVictorySound(), 240);
-      } else if (eng.isDraw) {
-        window.setTimeout(() => playDrawSound(), 240);
+  const playEndGameSound = useCallback(
+    (winnerId: number | null, isDraw: boolean) => {
+      if (isDraw) {
+        playDrawSound();
+        return;
+      }
+      if (winnerId !== null) {
+        if (resolveOutcomeForWinner(winnerId) === 'loss') {
+          playDefeatSound();
+        } else {
+          playVictorySound();
+        }
       }
     },
-    [showTemporaryNotice]
+    [resolveOutcomeForWinner]
+  );
+
+  const runNextQueuedAnimation = useCallback(() => {
+    if (animRunningRef.current) return;
+    const item = animQueueRef.current.shift();
+    if (!item) {
+      setAnimFrame(null);
+      setIsAnimating(false);
+      return;
+    }
+
+    animRunningRef.current = true;
+    setIsAnimating(true);
+
+    const { pitsBefore, steps, playerId, preview, isGameOver, winnerId, isDraw } = item;
+    let stepIdx = 0;
+    let dropAudioCount = 0;
+    let prevPits = pitsBefore;
+    let stepStartedAt = performance.now();
+    let landedFired = false;
+    let startedPickupFired = false;
+
+    const dropDurationMs = steps.length > 18 ? 115 : steps.length > 10 ? 150 : 185;
+
+    const getStepDuration = (step: MancalaAnimStep): number => {
+      switch (step.type) {
+        case 'PICKUP':
+          return step.relay ? 230 : 160;
+        case 'DROP':
+          return dropDurationMs;
+        case 'CAPTURE':
+          return 360;
+        case 'SWEEP':
+          return 380;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (!animRunningRef.current) return;
+      if (stepIdx >= steps.length) {
+        const actor = engineRef.current.players.find((p) => p.id === playerId);
+        if (preview?.earnedExtraTurn && !isGameOver) {
+          playExtraTurnSound();
+          if (actor) {
+            showTemporaryNotice(tRef.current('game.extraTurnNotice', { name: actor.name }));
+          }
+        }
+        if (isGameOver) {
+          window.setTimeout(() => playEndGameSound(winnerId, isDraw), 120);
+          setHideGameOverModal(false);
+        }
+        animRunningRef.current = false;
+        runNextQueuedAnimation();
+        return;
+      }
+
+      const step = steps[stepIdx];
+      const dur = getStepDuration(step);
+      const progress = Math.min(1, Math.max(0, (now - stepStartedAt) / Math.max(1, dur)));
+
+      if (step.type === 'PICKUP') {
+        if (!startedPickupFired) {
+          startedPickupFired = true;
+          playPickupSound();
+        }
+        setAnimFrame({
+          displayedPits: step.pitsAfter,
+          flyingStones: [],
+          activePit: step.pit,
+          activeKind: step.relay ? 'relay' : 'pickup',
+          handCount: step.count,
+        });
+      } else if (step.type === 'DROP') {
+        const hasLanded = progress >= 0.88;
+        if (hasLanded && !landedFired) {
+          landedFired = true;
+          playSingleStoneClick(dropAudioCount++);
+        }
+        setAnimFrame({
+          displayedPits: hasLanded ? step.pitsAfter : prevPits,
+          flyingStones: hasLanded
+            ? []
+            : [
+                {
+                  fromPit: step.fromPit,
+                  toPit: step.toPit,
+                  progress: progress / 0.88,
+                  paletteIdx: (step.fromPit * 3 + dropAudioCount) % 6,
+                },
+              ],
+          activePit: step.toPit,
+          activeKind: 'drop',
+          handCount: hasLanded ? step.remainingInHand : step.remainingInHand + 1,
+        });
+      } else if (step.type === 'CAPTURE') {
+        const hasLanded = progress >= 0.86;
+        if (!startedPickupFired) {
+          startedPickupFired = true;
+          playCaptureSound();
+          const actor = engineRef.current.players.find((p) => p.id === playerId);
+          if (actor) {
+            showTemporaryNotice(
+              tRef.current('game.captureNotice', {
+                name: actor.name,
+                count: step.count,
+              })
+            );
+          }
+        }
+        setAnimFrame({
+          displayedPits: hasLanded ? step.pitsAfter : prevPits,
+          flyingStones: hasLanded
+            ? []
+            : [
+                {
+                  fromPit: step.fromPit,
+                  toPit: step.toStore,
+                  progress: progress / 0.86,
+                  paletteIdx: 1,
+                },
+                {
+                  fromPit: step.oppPit,
+                  toPit: step.toStore,
+                  progress: progress / 0.86,
+                  paletteIdx: 3,
+                },
+              ],
+          activePit: hasLanded ? step.toStore : step.oppPit,
+          activeKind: 'capture',
+          handCount: null,
+        });
+      } else if (step.type === 'SWEEP') {
+        setAnimFrame({
+          displayedPits: step.pitsAfter,
+          flyingStones: [],
+          activePit: null,
+          activeKind: 'sweep',
+          handCount: null,
+        });
+      }
+
+      if (progress >= 1) {
+        prevPits = step.pitsAfter;
+        stepIdx += 1;
+        stepStartedAt = now;
+        landedFired = false;
+        startedPickupFired = false;
+      }
+
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, [showTemporaryNotice, playEndGameSound]);
+
+  const enqueueMoveAnimation = useCallback(
+    (
+      eng: MancalaEngine,
+      playerId: number,
+      pitsBefore: number[] | undefined,
+      steps: MancalaAnimStep[] | undefined,
+      preview: MancalaMovePreview | undefined
+    ) => {
+      if (!animationsEnabledRef.current || !pitsBefore || !steps || steps.length === 0) {
+        playStoneSowSound(preview?.visitedPits.length ?? 3);
+        const actor = eng.players.find((p) => p.id === playerId);
+        if (preview && preview.capturedCount > 0) {
+          playCaptureSound();
+          if (actor) {
+            showTemporaryNotice(
+              tRef.current('game.captureNotice', {
+                name: actor.name,
+                count: preview.capturedCount,
+              })
+            );
+          }
+        } else if (preview?.earnedExtraTurn && !eng.isGameOver()) {
+          playExtraTurnSound();
+          if (actor) {
+            showTemporaryNotice(tRef.current('game.extraTurnNotice', { name: actor.name }));
+          }
+        }
+        if (eng.isGameOver()) {
+          window.setTimeout(() => playEndGameSound(eng.winnerId, eng.isDraw), 220);
+          setHideGameOverModal(false);
+        }
+        return;
+      }
+
+      animQueueRef.current.push({
+        pitsBefore,
+        steps,
+        playerId,
+        preview,
+        isGameOver: eng.isGameOver(),
+        winnerId: eng.winnerId,
+        isDraw: eng.isDraw,
+      });
+      runNextQueuedAnimation();
+    },
+    [showTemporaryNotice, playEndGameSound, runNextQueuedAnimation]
   );
 
   const commitMoveAction = useCallback(
@@ -246,7 +498,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       const res = eng.applyMove(action);
       if (!res.ok) return false;
 
-      playMoveAudioAndNotices(eng, playerId, res.preview);
+      enqueueMoveAnimation(eng, playerId, res.pitsBefore, res.steps, res.preview);
 
       const recorded: UniversalRecordedMove<MancalaMoveAction> = {
         seq: currSave.moveHistory.length + 1,
@@ -271,13 +523,10 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       if (nextSave.mode === 'webrtc') {
         mpManager.broadcastMove(nextSave.id, recorded);
       }
-      if (eng.isGameOver()) {
-        setHideGameOverModal(false);
-      }
       bumpVersion();
       return true;
     },
-    [mpManager, onPersistSave, bumpVersion, playMoveAudioAndNotices]
+    [mpManager, onPersistSave, bumpVersion, enqueueMoveAnimation]
   );
 
   // Register P2P multiplayer bridge
@@ -311,7 +560,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           return;
         }
 
-        playMoveAudioAndNotices(eng, move.playerId, res.preview);
+        enqueueMoveAnimation(eng, move.playerId, res.pitsBefore, res.steps, res.preview);
 
         const nextHistory = [...currSave.moveHistory, move];
         const nextSave: UniversalSaveRecord<MancalaMoveAction, MancalaConfig> = {
@@ -324,9 +573,6 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         activeSaveRef.current = nextSave;
         onPersistSave(nextSave);
         mpManager.setActiveSessionMeta(nextSave.id, nextSave.moveHistory.length);
-        if (eng.isGameOver()) {
-          setHideGameOverModal(false);
-        }
         bumpVersion();
       },
       onSyncRequested: (sessionId) => {
@@ -368,10 +614,12 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           return;
         }
 
+        cancelAnim();
         const verification = verifyAndReconstructMancalaSession(remoteSave);
         if (!verification.valid || !verification.engine) return;
 
-        engineRef.current = verification.engine;
+        cancelAnim();
+    engineRef.current = verification.engine;
         activeSaveRef.current = remoteSave;
         onPersistSave(remoteSave);
         setEngine(verification.engine);
@@ -383,6 +631,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         bumpVersion();
       },
       onRollbackExecuted: (targetMoveCount) => {
+        cancelAnim();
         const currSave = activeSaveRef.current;
         const truncated: UniversalSaveRecord<MancalaMoveAction, MancalaConfig> = {
           ...currSave,
@@ -399,7 +648,8 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           verification.engine,
           truncated.moveHistory.length
         );
-        engineRef.current = verification.engine;
+        cancelAnim();
+    engineRef.current = verification.engine;
         activeSaveRef.current = truncated;
         onPersistSave(truncated);
         setEngine(verification.engine);
@@ -426,17 +676,18 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     return () => {
       gameBridgeRef.current = null;
     };
-  }, [gameBridgeRef, mpManager, onPersistSave, bumpVersion, showTemporaryNotice, playMoveAudioAndNotices]);
+  }, [gameBridgeRef, mpManager, onPersistSave, bumpVersion, showTemporaryNotice, enqueueMoveAnimation, cancelAnim]);
 
-  // AI Turn Driver (also continues smoothly across extra-turn chains)
+  // AI Turn Driver (waits for active animation before executing next turn)
   useEffect(() => {
+    if (isAnimating) return;
     const eng = engineRef.current;
     if (eng.isGameOver()) return;
     const current = eng.getCurrentPlayer();
     if (!current.isAI) return;
     if (save.mode === 'webrtc' && !isRoomHost) return;
 
-    const delay = animationsEnabled ? 420 : 100;
+    const delay = animationsEnabled ? 240 : 100;
     const timer = window.setTimeout(() => {
       const latest = engineRef.current;
       if (latest.isGameOver()) return;
@@ -449,7 +700,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [version, save.mode, save.combinedSeed, isRoomHost, animationsEnabled, commitMoveAction]);
+  }, [version, isAnimating, save.mode, save.combinedSeed, isRoomHost, animationsEnabled, commitMoveAction]);
 
   const handleRequestUndo = () => {
     const currSave = activeSaveRef.current;
@@ -490,6 +741,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       return;
     }
     truncated.summaryText = buildSummaryText(verification.engine, truncated.moveHistory.length);
+    cancelAnim();
     engineRef.current = verification.engine;
     activeSaveRef.current = truncated;
     onPersistSave(truncated);
@@ -503,13 +755,68 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   const currentPlayer = engine.getCurrentPlayer();
   const isLocalHumanTurn = !engine.isGameOver() && canLocalUserControlPlayer(currentPlayer);
   const reactionsEnabled = save.mode === 'webrtc';
-  const scores = engine.getScores();
+  const scores = animFrame
+    ? [animFrame.displayedPits[6] ?? 0, animFrame.displayedPits[13] ?? 0]
+    : engine.getScores();
+  const localOutcome = resolveOutcomeForWinner(engine.winnerId);
+
+  const screenToBoardAnchor = useCallback(
+    (clientX: number, clientY: number, containerRect: DOMRect): ReactionAnchor => {
+      const svgRect = boardSvgRef.current?.getBoundingClientRect();
+      if (
+        svgRect &&
+        svgRect.width > 10 &&
+        svgRect.height > 10 &&
+        clientX >= svgRect.left &&
+        clientX <= svgRect.right &&
+        clientY >= svgRect.top &&
+        clientY <= svgRect.bottom
+      ) {
+        const ux = (clientX - svgRect.left) / svgRect.width;
+        const uy = (clientY - svgRect.top) / svgRect.height;
+        if (isPortraitRef.current) {
+          return { scope: 'board-normalized', x: uy, y: 1 - ux };
+        }
+        return { scope: 'board-normalized', x: ux, y: uy };
+      }
+      return resolveDomReactionAnchor(clientX, clientY, containerRect);
+    },
+    []
+  );
+
+  const resolveBoardAnchorPosition = useCallback(
+    (anchor: ReactionAnchor, containerRect: DOMRect): ReactionScreenPoint | null => {
+      if (anchor.scope === 'board-normalized') {
+        const svgRect = boardSvgRef.current?.getBoundingClientRect();
+        if (svgRect && svgRect.width > 10 && svgRect.height > 10) {
+          const px = isPortraitRef.current
+            ? svgRect.left + (1 - anchor.y) * svgRect.width
+            : svgRect.left + anchor.x * svgRect.width;
+          const py = isPortraitRef.current
+            ? svgRect.top + anchor.x * svgRect.height
+            : svgRect.top + anchor.y * svgRect.height;
+          return {
+            x: px - containerRect.left,
+            y: py - containerRect.top,
+            visible: true,
+          };
+        }
+        return {
+          x: anchor.x * containerRect.width,
+          y: anchor.y * containerRect.height,
+          visible: true,
+        };
+      }
+      return null;
+    },
+    []
+  );
 
   const openStageReactionAt = (clientX: number, clientY: number) => {
     if (!reactionsEnabled || !mainStageRef.current) return;
     window.getSelection?.()?.removeAllRanges?.();
     const rect = mainStageRef.current.getBoundingClientRect();
-    const anchor = resolveDomReactionAnchor(clientX, clientY, rect);
+    const anchor = screenToBoardAnchor(clientX, clientY, rect);
     setExternalPickerRequest({
       anchor,
       screenPos: { x: clientX - rect.left, y: clientY - rect.top },
@@ -692,11 +999,16 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         <MancalaBoard
           engine={engine}
           version={version}
-          canInteract={isLocalHumanTurn && !reactionPickMode}
+          canInteract={isLocalHumanTurn && !isAnimating && !reactionPickMode}
           animationsEnabled={animationsEnabled}
           showPreview={showPreview}
           resolvedTheme={resolvedTheme}
           modalOpen={showSettingsModal || showRulesModal}
+          animFrame={animFrame}
+          svgRef={boardSvgRef}
+          onOrientationChange={(portrait) => {
+            isPortraitRef.current = portrait;
+          }}
           onSowPit={(pitIndex) => commitMoveAction(currentPlayer.id, { type: 'SOW', pitIndex })}
           onHoverPreviewChange={setHoverPreview}
         />
@@ -710,6 +1022,8 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
             externalPickMode={reactionPickMode}
             onExternalPickModeChange={setReactionPickMode}
             hideTriggerButton
+            screenToAnchor={screenToBoardAnchor}
+            resolveAnchorPosition={resolveBoardAnchorPosition}
             onSubmitReaction={onSendReaction}
             onNavigateReaction={(reaction) => {
               if (
@@ -755,7 +1069,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         )}
 
         {/* Reopen Results Button when inspecting board */}
-        {engine.isGameOver() && hideGameOverModal && (
+        {engine.isGameOver() && !isAnimating && hideGameOverModal && (
           <div
             style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
             className="absolute right-4 z-20"
@@ -868,6 +1182,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
+                  if (!next) cancelAnim();
                   try {
                     localStorage.setItem(ANIMATIONS_STORAGE_KEY, String(next));
                   } catch {
@@ -1014,9 +1329,10 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         </QuickSettingsModal>
       )}
 
-      {engine.isGameOver() && !hideGameOverModal && (
+      {engine.isGameOver() && !isAnimating && !hideGameOverModal && (
         <GameOverModal
           engine={engine}
+          localOutcome={localOutcome}
           isRoomGame={save.mode === 'webrtc'}
           canStartRematch={save.mode !== 'webrtc' || isRoomHost}
           onPlayAgain={onPlayAgain}

@@ -16,6 +16,12 @@ export interface MancalaPlayer {
   ownerPeerId?: string;
 }
 
+export type MancalaAnimStep =
+  | { type: 'PICKUP'; pit: number; count: number; pitsAfter: number[]; relay: boolean }
+  | { type: 'DROP'; fromPit: number; toPit: number; remainingInHand: number; pitsAfter: number[] }
+  | { type: 'CAPTURE'; fromPit: number; oppPit: number; toStore: number; count: number; pitsAfter: number[] }
+  | { type: 'SWEEP'; pitsAfter: number[] };
+
 export interface MancalaMovePreview {
   sourcePit: number;
   stonesPicked: number;
@@ -125,8 +131,9 @@ export class MancalaEngine {
   private simulateSow(
     pitsArr: number[],
     pitIndex: number,
-    playerId: number
-  ): MancalaMovePreview | null {
+    playerId: number,
+    recordSteps = false
+  ): { preview: MancalaMovePreview; steps: MancalaAnimStep[] } | null {
     if (!this.isOwnPit(pitIndex, playerId) || pitsArr[pitIndex] <= 0) {
       return null;
     }
@@ -134,20 +141,40 @@ export class MancalaEngine {
     const ownStore = this.getStoreIndex(playerId);
     const oppStore = this.getStoreIndex(1 - playerId);
     const visitedPits: number[] = [];
+    const steps: MancalaAnimStep[] = [];
     const initialPicked = pitsArr[pitIndex];
 
     let stones = initialPicked;
     pitsArr[pitIndex] = 0;
+    if (recordSteps) {
+      steps.push({
+        type: 'PICKUP',
+        pit: pitIndex,
+        count: stones,
+        pitsAfter: [...pitsArr],
+        relay: false,
+      });
+    }
     let cursor = pitIndex;
     let relayCount = 0;
 
     while (true) {
       while (stones > 0) {
+        const prevPit = cursor;
         cursor = (cursor + 1) % 14;
         if (cursor === oppStore) continue;
         pitsArr[cursor] += 1;
         stones -= 1;
         visitedPits.push(cursor);
+        if (recordSteps) {
+          steps.push({
+            type: 'DROP',
+            fromPit: prevPit,
+            toPit: cursor,
+            remainingInHand: stones,
+            pitsAfter: [...pitsArr],
+          });
+        }
       }
 
       if (
@@ -159,6 +186,15 @@ export class MancalaEngine {
         stones = pitsArr[cursor];
         pitsArr[cursor] = 0;
         relayCount += 1;
+        if (recordSteps) {
+          steps.push({
+            type: 'PICKUP',
+            pit: cursor,
+            count: stones,
+            pitsAfter: [...pitsArr],
+            relay: true,
+          });
+        }
         continue;
       }
       break;
@@ -182,6 +218,16 @@ export class MancalaEngine {
         pitsArr[cursor] = 0;
         pitsArr[oppPit] = 0;
         capturedPit = oppPit;
+        if (recordSteps) {
+          steps.push({
+            type: 'CAPTURE',
+            fromPit: cursor,
+            oppPit,
+            toStore: ownStore,
+            count: capturedCount,
+            pitsAfter: [...pitsArr],
+          });
+        }
       }
     }
 
@@ -196,14 +242,17 @@ export class MancalaEngine {
     }
 
     return {
-      sourcePit: pitIndex,
-      stonesPicked: initialPicked,
-      visitedPits,
-      landingPit: cursor,
-      earnedExtraTurn,
-      capturedPit,
-      capturedCount,
-      relayCount,
+      preview: {
+        sourcePit: pitIndex,
+        stonesPicked: initialPicked,
+        visitedPits,
+        landingPit: cursor,
+        earnedExtraTurn,
+        capturedPit,
+        capturedCount,
+        relayCount,
+      },
+      steps,
     };
   }
 
@@ -213,12 +262,15 @@ export class MancalaEngine {
   ): MancalaMovePreview | null {
     if (this.isGameOver()) return null;
     const scratch = [...this.pits];
-    return this.simulateSow(scratch, pitIndex, playerId);
+    const sim = this.simulateSow(scratch, pitIndex, playerId, false);
+    return sim ? sim.preview : null;
   }
 
   public applyMove(action: MancalaMoveAction): {
     ok: boolean;
     preview?: MancalaMovePreview;
+    pitsBefore?: number[];
+    steps?: MancalaAnimStep[];
     error?: string;
   } {
     if (this.isGameOver()) {
@@ -233,11 +285,13 @@ export class MancalaEngine {
       return { ok: false, error: 'Pit is empty or does not belong to active player' };
     }
 
+    const pitsBefore = [...this.pits];
     const working = [...this.pits];
-    const preview = this.simulateSow(working, action.pitIndex, activeId);
-    if (!preview) {
+    const sim = this.simulateSow(working, action.pitIndex, activeId, true);
+    if (!sim) {
       return { ok: false, error: 'Failed to sow selected pit' };
     }
+    const { preview, steps } = sim;
 
     this.pits = working;
     this.moveCount += 1;
@@ -246,6 +300,7 @@ export class MancalaEngine {
     const s0 = this.getSideSum(0);
     const s1 = this.getSideSum(1);
     if (s0 === 0 || s1 === 0) {
+      const sweptAny = s0 > 0 || s1 > 0;
       // Sweep all remaining side stones into each owner's store
       for (let i = 0; i <= 5; i++) {
         this.pits[6] += this.pits[i];
@@ -254,6 +309,9 @@ export class MancalaEngine {
       for (let i = 7; i <= 12; i++) {
         this.pits[13] += this.pits[i];
         this.pits[i] = 0;
+      }
+      if (sweptAny) {
+        steps.push({ type: 'SWEEP', pitsAfter: [...this.pits] });
       }
       const [score0, score1] = this.getScores();
       if (score0 === score1) {
@@ -272,7 +330,7 @@ export class MancalaEngine {
       moveIndex: this.moveCount,
     };
 
-    return { ok: true, preview };
+    return { ok: true, preview, pitsBefore, steps };
   }
 
   public computeStateHash(): string {

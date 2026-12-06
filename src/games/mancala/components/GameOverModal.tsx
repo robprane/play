@@ -7,6 +7,7 @@ import { useMancalaT } from '../i18n';
 
 interface GameOverModalProps {
   engine: MancalaEngine;
+  localOutcome?: 'win' | 'loss' | 'neutral';
   isRoomGame: boolean;
   canStartRematch: boolean;
   onPlayAgain: () => void;
@@ -16,6 +17,7 @@ interface GameOverModalProps {
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   engine,
+  localOutcome = 'neutral',
   isRoomGame,
   canStartRematch,
   onPlayAgain,
@@ -53,8 +55,20 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             )}
           </div>
 
-          <h2 className="text-2xl font-medium game-text">
-            {winner ? t('gameOver.winTitle') : t('gameOver.drawTitle')}
+          <h2
+            className={`text-2xl font-medium ${
+              winner && localOutcome === 'loss'
+                ? 'text-rose-600 dark:text-rose-300'
+                : 'game-text'
+            }`}
+          >
+            {!winner
+              ? t('gameOver.drawTitle')
+              : localOutcome === 'win'
+                ? t('gameOver.winTitle')
+                : localOutcome === 'loss'
+                  ? t('gameOver.defeatTitle')
+                  : t('gameOver.completeTitle')}
           </h2>
 
           {winner && winnerColor ? (

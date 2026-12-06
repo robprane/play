@@ -1,8 +1,23 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getPlatformColorMeta } from '../../../platform/colors';
 import { ResolvedTheme } from '../../../platform/theme';
 import { MancalaEngine, MancalaMovePreview } from '../engine/MancalaEngine';
 import { useMancalaT } from '../i18n';
+
+export interface FlyingStoneVisual {
+  fromPit: number;
+  toPit: number;
+  progress: number; // 0..1
+  paletteIdx: number;
+}
+
+export interface ActiveMancalaAnimFrame {
+  displayedPits: number[];
+  flyingStones: FlyingStoneVisual[];
+  activePit: number | null;
+  activeKind: 'pickup' | 'relay' | 'drop' | 'capture' | 'sweep' | null;
+  handCount: number | null;
+}
 
 interface MancalaBoardProps {
   engine: MancalaEngine;
@@ -12,27 +27,12 @@ interface MancalaBoardProps {
   showPreview: boolean;
   resolvedTheme: ResolvedTheme;
   modalOpen?: boolean;
+  animFrame?: ActiveMancalaAnimFrame | null;
+  svgRef?: React.RefObject<SVGSVGElement | null>;
+  onOrientationChange?: (isPortrait: boolean) => void;
   onSowPit: (pitIndex: number) => void;
   onHoverPreviewChange?: (preview: MancalaMovePreview | null) => void;
 }
-
-const TOTAL_W = 920;
-const TOTAL_H = 380;
-const BOARD_X = 16;
-const BOARD_Y = 26;
-const BOARD_W = 888;
-const BOARD_H = 328;
-
-const LEFT_STORE_X = 44;
-const RIGHT_STORE_X = 788;
-const STORE_W = 88;
-const STORE_Y = 58;
-const STORE_H = 264;
-
-const PIT_CENTER_X = [194, 300, 406, 512, 618, 724];
-const TOP_ROW_Y = 122;
-const BOTTOM_ROW_Y = 258;
-const PIT_R = 45;
 
 // Jewel marble palette for deterministic pit stone rendering
 const JEWEL_PALETTE = [
@@ -44,43 +44,229 @@ const JEWEL_PALETTE = [
   ['#fed7aa', '#f97316', '#7c2d12'], // sunset
 ];
 
-interface PitCoord {
+interface PitLayoutCoord {
   pitIndex: number;
   cx: number;
   cy: number;
   isStore: boolean;
+  badgeX: number;
+  badgeY: number;
 }
 
-const PIT_COORDS: PitCoord[] = [
-  // Player 0 small pits: left -> right (0..5)
-  ...PIT_CENTER_X.map((cx, i) => ({ pitIndex: i, cx, cy: BOTTOM_ROW_Y, isStore: false })),
-  // Player 0 store (6) on right
-  {
-    pitIndex: 6,
-    cx: RIGHT_STORE_X + STORE_W / 2,
-    cy: STORE_Y + STORE_H / 2,
-    isStore: true,
-  },
-  // Player 1 small pits: visual right -> left is 7..12 so top row left -> right is 12..7
-  ...[5, 4, 3, 2, 1, 0].map((slot, visualCol) => ({
-    pitIndex: 7 + slot,
-    cx: PIT_CENTER_X[visualCol],
-    cy: TOP_ROW_Y,
-    isStore: false,
-  })),
-  // Player 1 store (13) on left
-  {
+interface StoreBox {
+  pitIndex: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rx: number;
+  cx: number;
+  cy: number;
+  badgeX: number;
+  badgeY: number;
+}
+
+interface MancalaLayout {
+  isPortrait: boolean;
+  totalW: number;
+  totalH: number;
+  boardX: number;
+  boardY: number;
+  boardW: number;
+  boardH: number;
+  pitR: number;
+  p0Label: { x: number; y: number };
+  p1Label: { x: number; y: number };
+  stores: [StoreBox, StoreBox]; // index 0 -> store 13 (P1), index 1 -> store 6 (P0)
+  pitsByIndex: PitLayoutCoord[]; // 0..13 ordered by pitIndex
+}
+
+const LANDSCAPE_PIT_X = [194, 300, 406, 512, 618, 724];
+const PORTRAIT_PIT_Y = [194, 292, 390, 488, 586, 684];
+
+function buildMancalaLayout(isPortrait: boolean): MancalaLayout {
+  if (!isPortrait) {
+    const pitR = 45;
+    const topY = 122;
+    const botY = 258;
+    const store13: StoreBox = {
+      pitIndex: 13,
+      x: 44,
+      y: 58,
+      w: 88,
+      h: 264,
+      rx: 42,
+      cx: 44 + 44,
+      cy: 58 + 132,
+      badgeX: 44 + 44,
+      badgeY: 58 + 264 - 24,
+    };
+    const store6: StoreBox = {
+      pitIndex: 6,
+      x: 788,
+      y: 58,
+      w: 88,
+      h: 264,
+      rx: 42,
+      cx: 788 + 44,
+      cy: 58 + 132,
+      badgeX: 788 + 44,
+      badgeY: 58 + 264 - 24,
+    };
+
+    const pits: PitLayoutCoord[] = [];
+    for (let i = 0; i <= 5; i++) {
+      const cx = LANDSCAPE_PIT_X[i];
+      pits.push({
+        pitIndex: i,
+        cx,
+        cy: botY,
+        isStore: false,
+        badgeX: cx,
+        badgeY: botY - pitR - 11,
+      });
+    }
+    pits.push({
+      pitIndex: 6,
+      cx: store6.cx,
+      cy: store6.cy,
+      isStore: true,
+      badgeX: store6.badgeX,
+      badgeY: store6.badgeY,
+    });
+    for (let slot = 0; slot <= 5; slot++) {
+      const pitIndex = 7 + slot;
+      const visualCol = 5 - slot;
+      const cx = LANDSCAPE_PIT_X[visualCol];
+      pits.push({
+        pitIndex,
+        cx,
+        cy: topY,
+        isStore: false,
+        badgeX: cx,
+        badgeY: topY + pitR + 9,
+      });
+    }
+    pits.push({
+      pitIndex: 13,
+      cx: store13.cx,
+      cy: store13.cy,
+      isStore: true,
+      badgeX: store13.badgeX,
+      badgeY: store13.badgeY,
+    });
+
+    return {
+      isPortrait: false,
+      totalW: 920,
+      totalH: 380,
+      boardX: 16,
+      boardY: 26,
+      boardW: 888,
+      boardH: 328,
+      pitR,
+      p1Label: { x: 460, y: 14 },
+      p0Label: { x: 460, y: 367 },
+      stores: [store13, store6],
+      pitsByIndex: pits,
+    };
+  }
+
+  // Portrait 380x880: 90 deg CW layout (Left column = P0 [0..5], Right column = P1 [12..7])
+  const pitR = 43;
+  const leftColX = 100;
+  const rightColX = 280;
+  const store13: StoreBox = {
     pitIndex: 13,
-    cx: LEFT_STORE_X + STORE_W / 2,
-    cy: STORE_Y + STORE_H / 2,
+    x: 54,
+    y: 48,
+    w: 272,
+    h: 82,
+    rx: 41,
+    cx: 190,
+    cy: 48 + 41,
+    badgeX: 190,
+    badgeY: 126,
+  };
+  const store6: StoreBox = {
+    pitIndex: 6,
+    x: 54,
+    y: 750,
+    w: 272,
+    h: 82,
+    rx: 41,
+    cx: 190,
+    cy: 750 + 41,
+    badgeX: 190,
+    badgeY: 754,
+  };
+
+  const pits: PitLayoutCoord[] = [];
+  for (let i = 0; i <= 5; i++) {
+    const cy = PORTRAIT_PIT_Y[i];
+    pits.push({
+      pitIndex: i,
+      cx: leftColX,
+      cy,
+      isStore: false,
+      badgeX: leftColX + pitR + 21,
+      badgeY: cy,
+    });
+  }
+  pits.push({
+    pitIndex: 6,
+    cx: store6.cx,
+    cy: store6.cy,
     isStore: true,
-  },
-].sort((a, b) => a.pitIndex - b.pitIndex);
+    badgeX: store6.badgeX,
+    badgeY: store6.badgeY,
+  });
+  for (let slot = 0; slot <= 5; slot++) {
+    const pitIndex = 7 + slot;
+    const visualRow = 5 - slot; // 12 at top, 7 at bottom
+    const cy = PORTRAIT_PIT_Y[visualRow];
+    pits.push({
+      pitIndex,
+      cx: rightColX,
+      cy,
+      isStore: false,
+      badgeX: rightColX - pitR - 21,
+      badgeY: cy,
+    });
+  }
+  pits.push({
+    pitIndex: 13,
+    cx: store13.cx,
+    cy: store13.cy,
+    isStore: true,
+    badgeX: store13.badgeX,
+    badgeY: store13.badgeY,
+  });
+
+  return {
+    isPortrait: true,
+    totalW: 380,
+    totalH: 880,
+    boardX: 18,
+    boardY: 28,
+    boardW: 344,
+    boardH: 824,
+    pitR,
+    p1Label: { x: 190, y: 14 },
+    p0Label: { x: 190, y: 867 },
+    stores: [store13, store6],
+    pitsByIndex: pits,
+  };
+}
+
+const LANDSCAPE_LAYOUT = buildMancalaLayout(false);
+const PORTRAIT_LAYOUT = buildMancalaLayout(true);
 
 function getStoneOffsets(
   pitIndex: number,
   count: number,
-  isStore: boolean
+  isStore: boolean,
+  isPortrait: boolean
 ): { dx: number; dy: number; paletteIdx: number }[] {
   const maxRender = isStore ? 42 : 24;
   const shown = Math.min(count, maxRender);
@@ -91,15 +277,15 @@ function getStoneOffsets(
     const theta = i * goldenAngle + pitIndex * 0.7;
     if (isStore) {
       const t = Math.sqrt((i + 0.5) / Math.max(1, shown));
-      const rx = 25 * t;
-      const ry = 88 * t;
+      const rx = (isPortrait ? 88 : 25) * t;
+      const ry = (isPortrait ? 21 : 88) * t;
       out.push({
         dx: Math.cos(theta) * rx,
         dy: Math.sin(theta) * ry,
         paletteIdx: (pitIndex * 3 + i) % JEWEL_PALETTE.length,
       });
     } else {
-      const r = shown === 1 ? 0 : 25 * Math.sqrt((i + 0.4) / shown);
+      const r = shown === 1 ? 0 : 24 * Math.sqrt((i + 0.4) / shown);
       out.push({
         dx: Math.cos(theta) * r,
         dy: Math.sin(theta) * r,
@@ -118,6 +304,9 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
   showPreview,
   resolvedTheme,
   modalOpen = false,
+  animFrame = null,
+  svgRef,
+  onOrientationChange,
   onSowPit,
   onHoverPreviewChange,
 }) => {
@@ -125,6 +314,34 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
   const rawUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const woodGradId = `mancala-wood-${rawUid}`;
   const recessGradId = `mancala-recess-${rawUid}`;
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isPortrait, setIsPortrait] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerHeight > window.innerWidth * 1.05;
+  });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nextPortrait = rect.height > rect.width * 1.05;
+      setIsPortrait((prev) => (prev === nextPortrait ? prev : nextPortrait));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    onOrientationChange?.(isPortrait);
+  }, [isPortrait, onOrientationChange]);
+
+  const layout = isPortrait ? PORTRAIT_LAYOUT : LANDSCAPE_LAYOUT;
+  const renderPits = animFrame ? animFrame.displayedPits : engine.pits;
 
   const currentPlayer = engine.getCurrentPlayer();
   const activeColor = getPlatformColorMeta(currentPlayer.color);
@@ -141,9 +358,11 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
   }, [canInteract, version]);
 
   const activeVisualPits = useMemo(() => {
-    // Visual left -> right indices on the active player's row
+    if (isPortrait) {
+      return currentPlayer.id === 0 ? [0, 1, 2, 3, 4, 5] : [12, 11, 10, 9, 8, 7];
+    }
     return currentPlayer.id === 0 ? [0, 1, 2, 3, 4, 5] : [12, 11, 10, 9, 8, 7];
-  }, [currentPlayer.id]);
+  }, [currentPlayer.id, isPortrait]);
 
   // Keep keyboard focus on a playable pit when available
   useEffect(() => {
@@ -157,17 +376,17 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
     }
   }, [canInteract, activeVisualPits, focusedSlot, engine, currentPlayer.id, version]);
 
-  // Keyboard navigation
+  // Keyboard navigation (Arrows in both horizontal & portrait orientations)
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         setFocusedSlot((prev) => (prev - 1 + 6) % 6);
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         setFocusedSlot((prev) => (prev + 1) % 6);
       } else if (e.key === 'Enter' || e.key === ' ') {
@@ -209,27 +428,48 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
     return new Set(hoverPreview.visitedPits);
   }, [showPreview, hoverPreview]);
 
-  const lastVisitedMap = useMemo(() => {
-    const map = new Map<number, number>();
-    if (!engine.lastMove) return map;
-    engine.lastMove.visitedPits.forEach((pit, stepIdx) => {
-      if (!map.has(pit)) map.set(pit, stepIdx);
-    });
-    return map;
-  }, [engine.lastMove]);
-
   const isLight = resolvedTheme === 'light';
-  const lastMove = engine.lastMove;
   const p0Active = !engine.isGameOver() && currentPlayer.id === 0;
   const p1Active = !engine.isGameOver() && currentPlayer.id === 1;
 
+  // Locate floating hand-counter anchor near the active flying stone or active pit
+  const handCounterCoord = useMemo(() => {
+    if (!animFrame || animFrame.handCount === null || animFrame.handCount <= 0) return null;
+    if (animFrame.flyingStones.length > 0) {
+      const fs = animFrame.flyingStones[0];
+      const from = layout.pitsByIndex[fs.fromPit];
+      const to = layout.pitsByIndex[fs.toPit];
+      if (from && to) {
+        const ease = 1 - Math.pow(1 - fs.progress, 3);
+        const arc = Math.sin(fs.progress * Math.PI) * 26;
+        return {
+          x: from.cx + (to.cx - from.cx) * ease,
+          y: from.cy + (to.cy - from.cy) * ease - arc - 20,
+        };
+      }
+    }
+    if (animFrame.activePit !== null) {
+      const p = layout.pitsByIndex[animFrame.activePit];
+      if (p) return { x: p.cx, y: p.cy - 34 };
+    }
+    return null;
+  }, [animFrame, layout]);
+
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 select-none">
+    <div
+      ref={containerRef}
+      className="w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 select-none"
+    >
       <svg
+        ref={svgRef}
         data-reaction-target="mancala-board"
-        viewBox={`0 0 ${TOTAL_W} ${TOTAL_H}`}
+        viewBox={`0 0 ${layout.totalW} ${layout.totalH}`}
         preserveAspectRatio="xMidYMid meet"
-        className="w-full h-full max-w-[min(100%,54rem)] max-h-[calc(100dvh-11.5rem)] overflow-visible drop-shadow-[0_24px_45px_rgba(20,8,2,0.5)]"
+        className={`w-full h-full overflow-visible drop-shadow-[0_24px_45px_rgba(20,8,2,0.5)] ${
+          isPortrait
+            ? 'max-w-[min(100%,25rem)] max-h-[calc(100dvh-10.5rem)]'
+            : 'max-w-[min(100%,54rem)] max-h-[calc(100dvh-11.5rem)]'
+        }`}
       >
         <defs>
           <linearGradient id={woodGradId} x1="0" y1="0" x2="1" y2="1">
@@ -254,10 +494,10 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
 
         {/* Carved Wooden Board Frame */}
         <rect
-          x={BOARD_X}
-          y={BOARD_Y}
-          width={BOARD_W}
-          height={BOARD_H}
+          x={layout.boardX}
+          y={layout.boardY}
+          width={layout.boardW}
+          height={layout.boardH}
           rx="54"
           fill={`url(#${woodGradId})`}
           stroke={isLight ? '#d97706' : '#fb923c'}
@@ -267,10 +507,10 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
 
         {/* Subtle Inner Carved Trim */}
         <rect
-          x={BOARD_X + 10}
-          y={BOARD_Y + 10}
-          width={BOARD_W - 20}
-          height={BOARD_H - 20}
+          x={layout.boardX + 10}
+          y={layout.boardY + 10}
+          width={layout.boardW - 20}
+          height={layout.boardH - 20}
           rx="46"
           fill="none"
           stroke="#fed7aa"
@@ -278,10 +518,10 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
           strokeWidth="1.5"
         />
 
-        {/* Top & Bottom Side Ownership Strips */}
+        {/* Side Ownership Labels */}
         <text
-          x={TOTAL_W / 2}
-          y={15}
+          x={layout.p1Label.x}
+          y={layout.p1Label.y}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize="14"
@@ -292,8 +532,8 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
           {engine.players[1]?.name}
         </text>
         <text
-          x={TOTAL_W / 2}
-          y={TOTAL_H - 13}
+          x={layout.p0Label.x}
+          y={layout.p0Label.y}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize="14"
@@ -304,255 +544,308 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
           {engine.players[0]?.name}
         </text>
 
-        {/* Stores (Left = Player 1 [13], Right = Player 0 [6]) */}
-        {[
-          { pitIndex: 13, x: LEFT_STORE_X, player: engine.players[1], color: p1Color, active: p1Active },
-          { pitIndex: 6, x: RIGHT_STORE_X, player: engine.players[0], color: p0Color, active: p0Active },
-        ].map(({ pitIndex, x, player, color, active }) => {
-          const count = engine.pits[pitIndex];
-          const stones = getStoneOffsets(pitIndex, count, true);
-          const cx = x + STORE_W / 2;
-          const cy = STORE_Y + STORE_H / 2;
-          const isPreviewLanding = showPreview && hoverPreview?.landingPit === pitIndex;
-          const wasBumped =
-            animationsEnabled &&
-            lastMove !== null &&
-            (lastVisitedMap.has(pitIndex) ||
-              (lastMove.capturedPit !== null &&
-                lastMove.playerId === (pitIndex === 6 ? 0 : 1)));
+        {/* Both Player Stores */}
+        {layout.stores.map((store) => {
+          const isP0 = store.pitIndex === 6;
+          const player = isP0 ? engine.players[0] : engine.players[1];
+          const color = isP0 ? p0Color : p1Color;
+          const active = isP0 ? p0Active : p1Active;
+          const count = renderPits[store.pitIndex] ?? 0;
+          const stones = getStoneOffsets(store.pitIndex, count, true, isPortrait);
+          const isPreviewLanding = showPreview && hoverPreview?.landingPit === store.pitIndex;
+          const isAnimTarget = animFrame?.activePit === store.pitIndex;
 
           return (
             <g
-              key={
-                wasBumped
-                  ? `store-${pitIndex}-${lastMove?.moveIndex ?? 0}`
-                  : `store-${pitIndex}`
-              }
+              key={`store-${store.pitIndex}`}
               aria-label={t('game.storeLabel', { name: player?.name || '', stones: count })}
             >
-              <g className={wasBumped ? 'mancala-store-bump' : undefined}>
-                <rect
-                  x={x}
-                  y={STORE_Y}
-                  width={STORE_W}
-                  height={STORE_H}
-                  rx="42"
-                  fill={`url(#${recessGradId})`}
-                  stroke={isPreviewLanding ? '#fde047' : color.hex}
-                  strokeOpacity={isPreviewLanding ? 0.95 : active ? 0.8 : 0.36}
-                  strokeWidth={isPreviewLanding ? 3.5 : active ? 2.5 : 1.8}
-                />
+              <rect
+                x={store.x}
+                y={store.y}
+                width={store.w}
+                height={store.h}
+                rx={store.rx}
+                fill={`url(#${recessGradId})`}
+                stroke={
+                  isAnimTarget
+                    ? '#fde047'
+                    : isPreviewLanding
+                      ? '#fde047'
+                      : color.hex
+                }
+                strokeOpacity={isAnimTarget || isPreviewLanding ? 0.95 : active ? 0.8 : 0.36}
+                strokeWidth={isAnimTarget || isPreviewLanding ? 3.5 : active ? 2.5 : 1.8}
+              />
 
-                {/* Stones inside Store */}
-                {stones.map((st, idx) => (
-                  <circle
-                    key={idx}
-                    cx={cx + st.dx}
-                    cy={cy + st.dy}
-                    r="8"
-                    fill={`url(#mancala-stone-${rawUid}-${st.paletteIdx})`}
-                    stroke="#0c0a09"
-                    strokeOpacity="0.4"
-                    strokeWidth="0.8"
-                  />
-                ))}
-
-                {/* Crisp Store Score Badge */}
-                <rect
-                  x={cx - 24}
-                  y={STORE_Y + STORE_H - 38}
-                  width="48"
-                  height="28"
-                  rx="14"
-                  fill="#0c0a09"
-                  fillOpacity="0.72"
-                  stroke={color.lightHex}
-                  strokeOpacity="0.55"
-                  strokeWidth="1.2"
+              {stones.map((st, idx) => (
+                <circle
+                  key={idx}
+                  cx={store.cx + st.dx}
+                  cy={store.cy + st.dy}
+                  r="8"
+                  fill={`url(#mancala-stone-${rawUid}-${st.paletteIdx})`}
+                  stroke="#0c0a09"
+                  strokeOpacity="0.4"
+                  strokeWidth="0.8"
                 />
-                <text
-                  x={cx}
-                  y={STORE_Y + STORE_H - 24}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="#fafaf9"
-                  fontSize="16"
-                  fontWeight="500"
-                >
-                  {count}
-                </text>
-              </g>
+              ))}
+
+              {/* Crisp Store Score Badge */}
+              <rect
+                x={store.badgeX - 24}
+                y={store.badgeY - 14}
+                width="48"
+                height="28"
+                rx="14"
+                fill="#0c0a09"
+                fillOpacity="0.78"
+                stroke={color.lightHex}
+                strokeOpacity="0.6"
+                strokeWidth="1.2"
+              />
+              <text
+                x={store.badgeX}
+                y={store.badgeY}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="#fafaf9"
+                fontSize="16"
+                fontWeight="500"
+              >
+                {count}
+              </text>
             </g>
           );
         })}
 
         {/* 12 Small Pits */}
-        {PIT_COORDS.filter((p) => !p.isStore).map(({ pitIndex, cx, cy }) => {
-          const count = engine.pits[pitIndex];
-          const stones = getStoneOffsets(pitIndex, count, false);
-          const ownerId = pitIndex <= 5 ? 0 : 1;
-          const ownerColor = ownerId === 0 ? p0Color : p1Color;
-          const playable = canInteract && engine.canSow(pitIndex, currentPlayer.id);
-          const visualIndex = activeVisualPits.indexOf(pitIndex);
-          const isKeyboardFocused = canInteract && visualIndex === focusedSlot;
-          const isHovered = activePreviewPit === pitIndex;
+        {layout.pitsByIndex
+          .filter((p) => !p.isStore)
+          .map(({ pitIndex, cx, cy, badgeX, badgeY }) => {
+            const count = renderPits[pitIndex] ?? 0;
+            const stones = getStoneOffsets(pitIndex, count, false, isPortrait);
+            const ownerId = pitIndex <= 5 ? 0 : 1;
+            const ownerColor = ownerId === 0 ? p0Color : p1Color;
+            const playable = canInteract && engine.canSow(pitIndex, currentPlayer.id);
+            const visualIndex = activeVisualPits.indexOf(pitIndex);
+            const isKeyboardFocused = canInteract && visualIndex === focusedSlot;
+            const isHovered = activePreviewPit === pitIndex;
 
-          const inPreviewPath = showPreview && previewVisitedSet.has(pitIndex);
-          const isPreviewLanding = showPreview && hoverPreview?.landingPit === pitIndex;
-          const isPreviewCaptureOpp = showPreview && hoverPreview?.capturedPit === pitIndex;
+            const inPreviewPath = showPreview && previewVisitedSet.has(pitIndex);
+            const isPreviewLanding = showPreview && hoverPreview?.landingPit === pitIndex;
+            const isPreviewCaptureOpp = showPreview && hoverPreview?.capturedPit === pitIndex;
 
-          const lastStepIdx = lastVisitedMap.get(pitIndex);
-          const wasSownLast = animationsEnabled && lastStepIdx !== undefined;
-          const wasSourceLast = animationsEnabled && lastMove?.sourcePit === pitIndex;
+            const isAnimActive = animFrame?.activePit === pitIndex;
+            const animRingColor =
+              animFrame?.activeKind === 'pickup' || animFrame?.activeKind === 'relay'
+                ? '#fde047'
+                : animFrame?.activeKind === 'capture'
+                  ? '#fb7185'
+                  : '#34d399';
 
-          const borderStroke = isHovered
-            ? '#fde047'
-            : isPreviewCaptureOpp
-              ? '#fb7185'
-              : isPreviewLanding
-                ? '#34d399'
+            const borderStroke = isAnimActive
+              ? animRingColor
+              : isHovered
+                ? '#fde047'
+                : isPreviewCaptureOpp
+                  ? '#fb7185'
+                  : isPreviewLanding
+                    ? '#34d399'
+                    : inPreviewPath
+                      ? '#fdba74'
+                      : playable
+                        ? activeColor.lightHex
+                        : ownerColor.hex;
+
+            const borderOpacity =
+              isAnimActive || isHovered || isPreviewLanding || isPreviewCaptureOpp
+                ? 0.96
                 : inPreviewPath
-                  ? '#fdba74'
+                  ? 0.8
                   : playable
-                    ? activeColor.lightHex
-                    : ownerColor.hex;
+                    ? 0.65
+                    : 0.25;
 
-          const borderOpacity = isHovered || isPreviewLanding || isPreviewCaptureOpp
-            ? 0.95
-            : inPreviewPath
-              ? 0.8
-              : playable
-                ? 0.65
-                : 0.25;
+            const borderWidth =
+              isAnimActive || isHovered || isPreviewLanding || isPreviewCaptureOpp
+                ? 3.4
+                : playable
+                  ? 2.2
+                  : 1.5;
 
-          const borderWidth = isHovered || isPreviewLanding || isPreviewCaptureOpp ? 3.2 : playable ? 2.2 : 1.5;
+            const slotNumber = ownerId === 0 ? pitIndex + 1 : 13 - pitIndex;
 
-          const slotNumber = ownerId === 0 ? pitIndex + 1 : 13 - pitIndex;
-
-          return (
-            <g key={`pit-${pitIndex}`}>
-              {/* Pit Recess */}
-              <circle
-                cx={cx}
-                cy={cy}
-                r={PIT_R}
-                fill={`url(#${recessGradId})`}
-                stroke={borderStroke}
-                strokeOpacity={borderOpacity}
-                strokeWidth={borderWidth}
-              />
-
-              {/* Subtle keyboard focus or playable ring */}
-              {playable && (isKeyboardFocused || isHovered) && (
+            return (
+              <g key={`pit-${pitIndex}`}>
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={PIT_R + 5}
-                  fill="none"
-                  stroke={activeColor.lightHex}
-                  strokeOpacity="0.85"
-                  strokeWidth="2"
-                  strokeDasharray={isHovered ? undefined : '5 4'}
-                  className={animationsEnabled && !isHovered ? 'mancala-hint-ring' : undefined}
+                  r={layout.pitR}
+                  fill={`url(#${recessGradId})`}
+                  stroke={borderStroke}
+                  strokeOpacity={borderOpacity}
+                  strokeWidth={borderWidth}
                 />
-              )}
 
-              {/* Staggered Pulse Ring from Last Move */}
-              {(wasSownLast || wasSourceLast) && (
-                <circle
-                  key={`pulse-${pitIndex}-${lastMove?.moveIndex ?? 0}`}
-                  cx={cx}
-                  cy={cy}
-                  r={PIT_R - 4}
-                  fill="none"
-                  stroke={wasSourceLast ? '#fde047' : '#fdba74'}
-                  strokeWidth="3"
-                  className="mancala-pit-pulse pointer-events-none"
-                  style={
-                    {
-                      '--sow-delay': `${Math.min(10, (lastStepIdx ?? 0)) * 38}ms`,
-                    } as React.CSSProperties
-                  }
-                />
-              )}
-
-              {/* Stones inside Small Pit */}
-              <g className="pointer-events-none">
-                {stones.map((st, idx) => (
+                {playable && (isKeyboardFocused || isHovered) && (
                   <circle
-                    key={idx}
-                    cx={cx + st.dx}
-                    cy={cy + st.dy}
-                    r="8"
-                    fill={`url(#mancala-stone-${rawUid}-${st.paletteIdx})`}
-                    stroke="#0c0a09"
-                    strokeOpacity="0.45"
-                    strokeWidth="0.9"
+                    cx={cx}
+                    cy={cy}
+                    r={layout.pitR + 5}
+                    fill="none"
+                    stroke={activeColor.lightHex}
+                    strokeOpacity="0.85"
+                    strokeWidth="2"
+                    strokeDasharray={isHovered ? undefined : '5 4'}
+                    className={animationsEnabled && !isHovered ? 'mancala-hint-ring' : undefined}
                   />
-                ))}
-              </g>
+                )}
 
-              {/* Count Badge positioned toward board center for instant legibility */}
-              <g className="pointer-events-none">
-                <rect
-                  x={cx - 16}
-                  y={ownerId === 0 ? cy - PIT_R - 23 : cy + PIT_R - 3}
-                  width="32"
-                  height="24"
-                  rx="12"
-                  fill="#0c0a09"
-                  fillOpacity="0.78"
-                  stroke={ownerColor.lightHex}
-                  strokeOpacity={playable ? 0.72 : 0.35}
-                  strokeWidth="1.2"
+                <g className="pointer-events-none">
+                  {stones.map((st, idx) => (
+                    <circle
+                      key={idx}
+                      cx={cx + st.dx}
+                      cy={cy + st.dy}
+                      r="8"
+                      fill={`url(#mancala-stone-${rawUid}-${st.paletteIdx})`}
+                      stroke="#0c0a09"
+                      strokeOpacity="0.45"
+                      strokeWidth="0.9"
+                    />
+                  ))}
+                </g>
+
+                {/* Count Badge */}
+                <g className="pointer-events-none">
+                  <rect
+                    x={badgeX - 16}
+                    y={badgeY - 12}
+                    width="32"
+                    height="24"
+                    rx="12"
+                    fill="#0c0a09"
+                    fillOpacity="0.8"
+                    stroke={ownerColor.lightHex}
+                    strokeOpacity={playable || isAnimActive ? 0.8 : 0.35}
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x={badgeX}
+                    y={badgeY}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill={count > 0 ? '#fafaf9' : '#78716c'}
+                    fontSize="14"
+                    fontWeight="500"
+                  >
+                    {count}
+                  </text>
+                </g>
+
+                {/* Interactive Hit Target */}
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={layout.pitR + 6}
+                  fill="transparent"
+                  role={playable ? 'button' : undefined}
+                  aria-label={
+                    playable
+                      ? t('game.pitLabel', { pit: slotNumber, stones: count })
+                      : undefined
+                  }
+                  className={playable ? 'cursor-pointer' : 'cursor-default'}
+                  onMouseEnter={() => {
+                    if (playable) {
+                      setHoveredPit(pitIndex);
+                      if (visualIndex !== -1) setFocusedSlot(visualIndex);
+                    } else {
+                      setHoveredPit(null);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredPit((prev) => (prev === pitIndex ? null : prev));
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (playable) {
+                      onSowPit(pitIndex);
+                    }
+                  }}
                 />
-                <text
-                  x={cx}
-                  y={ownerId === 0 ? cy - PIT_R - 11 : cy + PIT_R + 9}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill={count > 0 ? '#fafaf9' : '#78716c'}
-                  fontSize="14"
-                  fontWeight="500"
-                >
-                  {count}
-                </text>
               </g>
+            );
+          })}
 
-              {/* Invisible Hit Target for Pit */}
-              <circle
-                cx={cx}
-                cy={cy}
-                r={PIT_R + 6}
-                fill="transparent"
-                role={playable ? 'button' : undefined}
-                aria-label={
-                  playable
-                    ? t('game.pitLabel', { pit: slotNumber, stones: count })
-                    : undefined
-                }
-                className={playable ? 'cursor-pointer' : 'cursor-default'}
-                onMouseEnter={() => {
-                  if (playable) {
-                    setHoveredPit(pitIndex);
-                    if (visualIndex !== -1) setFocusedSlot(visualIndex);
-                  } else {
-                    setHoveredPit(null);
-                  }
-                }}
-                onMouseLeave={() => {
-                  setHoveredPit((prev) => (prev === pitIndex ? null : prev));
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (playable) {
-                    onSowPit(pitIndex);
-                  }
-                }}
-              />
-            </g>
-          );
-        })}
+        {/* Flying Stones Layer (Rendered on top during step-by-step animation) */}
+        {animFrame && animFrame.flyingStones.length > 0 && (
+          <g className="pointer-events-none">
+            {animFrame.flyingStones.map((fs, idx) => {
+              const from = layout.pitsByIndex[fs.fromPit];
+              const to = layout.pitsByIndex[fs.toPit];
+              if (!from || !to) return null;
+              const tVal = Math.max(0, Math.min(1, fs.progress));
+              const ease = 1 - Math.pow(1 - tVal, 3);
+              const arc = Math.sin(tVal * Math.PI) * 26;
+              const x = from.cx + (to.cx - from.cx) * ease;
+              const y = from.cy + (to.cy - from.cy) * ease - arc;
+              const stoneR = 10 + Math.sin(tVal * Math.PI) * 2.5;
+              const palIdx = fs.paletteIdx % JEWEL_PALETTE.length;
+
+              return (
+                <g key={`fly-${idx}`} transform={`translate(${x}, ${y})`}>
+                  <ellipse
+                    cx={0}
+                    cy={arc * 0.55 + 8}
+                    rx={stoneR * 0.85}
+                    ry={stoneR * 0.45}
+                    fill="#020617"
+                    fillOpacity="0.32"
+                  />
+                  <circle r={stoneR + 3} fill="none" stroke="#fde047" strokeOpacity="0.7" strokeWidth="1.8" />
+                  <circle
+                    r={stoneR}
+                    fill={`url(#mancala-stone-${rawUid}-${palIdx})`}
+                    stroke="#fef3c7"
+                    strokeWidth="1.2"
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Floating Hand Counter Pill while Sowing */}
+        {handCounterCoord && animFrame && animFrame.handCount !== null && (
+          <g
+            transform={`translate(${handCounterCoord.x}, ${handCounterCoord.y})`}
+            className="pointer-events-none"
+          >
+            <rect
+              x="-20"
+              y="-13"
+              width="40"
+              height="26"
+              rx="13"
+              fill="#fbbf24"
+              stroke="#451a03"
+              strokeWidth="1.6"
+            />
+            <text
+              x="0"
+              y="0.5"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill="#1c1917"
+              fontSize="14"
+              fontWeight="500"
+            >
+              ×{animFrame.handCount}
+            </text>
+          </g>
+        )}
       </svg>
     </div>
   );

@@ -92,6 +92,8 @@ const RENEGADE_MESSAGES_EN = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Victory!',
+  'gameOver.defeatTitle': 'Defeat',
+  'gameOver.completeTitle': 'Match Complete',
   'gameOver.drawTitle': 'Draw Game',
   'gameOver.winner': 'Winner:',
   'gameOver.drawDesc': 'Both players finished with the exact same number of discs.',
@@ -198,6 +200,8 @@ const RENEGADE_MESSAGES_RU: Record<RenegadeMessageKey, string> = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Победа!',
+  'gameOver.defeatTitle': 'Поражение',
+  'gameOver.completeTitle': 'Партия завершена',
   'gameOver.drawTitle': 'Ничья',
   'gameOver.winner': 'Победитель:',
   'gameOver.drawDesc': 'Оба игрока завершили партию с одинаковым числом фишек.',

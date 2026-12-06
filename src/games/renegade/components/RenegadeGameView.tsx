@@ -495,6 +495,27 @@ export const RenegadeGameView: React.FC<RenegadeGameViewProps> = ({
   const reactionsEnabled = save.mode === 'webrtc';
   const counts = engine.getCounts();
 
+  const localOutcome: 'win' | 'loss' | 'neutral' = (() => {
+    if (engine.winnerId === null) return 'neutral';
+    if (save.mode === 'webrtc') {
+      const localSeats = engine.players.filter(
+        (p) =>
+          !p.isAI &&
+          (p.ownerPeerId
+            ? p.ownerPeerId === mpManager.localPeer.peerId
+            : save.localPlayerIds.includes(p.id))
+      );
+      if (localSeats.length === 0) return 'neutral';
+      return localSeats.some((p) => p.id === engine.winnerId) ? 'win' : 'loss';
+    }
+    const humanSeats = engine.players.filter((p) => !p.isAI);
+    const aiSeats = engine.players.filter((p) => p.isAI);
+    if (humanSeats.length === 1 && aiSeats.length >= 1) {
+      return humanSeats[0].id === engine.winnerId ? 'win' : 'loss';
+    }
+    return 'neutral';
+  })();
+
   const openStageReactionAt = (clientX: number, clientY: number) => {
     if (!reactionsEnabled || !mainStageRef.current) return;
     window.getSelection?.()?.removeAllRanges?.();
@@ -993,6 +1014,7 @@ export const RenegadeGameView: React.FC<RenegadeGameViewProps> = ({
       {engine.isGameOver() && !hideGameOverModal && (
         <GameOverModal
           engine={engine}
+          localOutcome={localOutcome}
           isRoomGame={save.mode === 'webrtc'}
           canStartRematch={save.mode !== 'webrtc' || isRoomHost}
           onPlayAgain={onPlayAgain}

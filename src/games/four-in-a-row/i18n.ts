@@ -85,6 +85,8 @@ const FOUR_IN_A_ROW_MESSAGES_EN = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Victory!',
+  'gameOver.defeatTitle': 'Defeat',
+  'gameOver.completeTitle': 'Match Complete',
   'gameOver.drawTitle': 'Draw Game',
   'gameOver.winner': 'Winner:',
   'gameOver.drawDesc': 'No more winning plays remain — the match ends in a tie.',
@@ -183,6 +185,8 @@ const FOUR_IN_A_ROW_MESSAGES_RU: Record<FourInARowMessageKey, string> = {
 
   // Game Over Modal
   'gameOver.winTitle': 'Победа!',
+  'gameOver.defeatTitle': 'Поражение',
+  'gameOver.completeTitle': 'Партия завершена',
   'gameOver.drawTitle': 'Ничья',
   'gameOver.winner': 'Победитель:',
   'gameOver.drawDesc': 'Победная линия не сложилась — партия завершилась вничью.',

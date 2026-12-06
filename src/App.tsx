@@ -15,7 +15,7 @@ import {
   saveRepository,
 } from './platform/SaveRepository';
 import { computeCombinedSeed, computeStartingPlayerIndex } from './platform/SeededRNG';
-import { soundManager } from './platform/SoundManager';
+import { PLATFORM_MENU_MUSIC_URL, soundManager } from './platform/SoundManager';
 import {
   PlatformI18nContext,
   PLATFORM_MESSAGES,
@@ -264,13 +264,16 @@ export const App: React.FC = () => {
     void getGameModule(selectedGameId)?.loadStyle?.();
   }, [selectedGameId]);
 
-  // Sync background music track to the active or selected game module
-  const activeMusicUrl =
-    (activeSave
-      ? getGameManifest(activeSave.gameId)?.musicUrl
-      : getGameManifest(selectedGameId)?.musicUrl) ?? ACTIVE_GAME_MANIFESTS[0]?.musicUrl;
+  // Sync background music track to the active game, game setup, or platform main menu
+  const inGameSetup =
+    screen.kind === 'setup' && (screen.step === 'options' || screen.step === 'players');
+  const activeMusicUrl = activeSave
+    ? (getGameManifest(activeSave.gameId)?.musicUrl ?? null)
+    : inGameSetup
+      ? (getGameManifest(selectedGameId)?.musicUrl ?? null)
+      : PLATFORM_MENU_MUSIC_URL;
   useEffect(() => {
-    soundManager.setMusicTrack(activeMusicUrl ?? null);
+    soundManager.setMusicTrack(activeMusicUrl);
   }, [activeMusicUrl]);
 
   // Lazy load active game's AI presets ONLY when stepping into game Options/Players

@@ -252,7 +252,7 @@ canvas {
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -264,7 +264,7 @@ canvas {
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -286,7 +286,7 @@ canvas {
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -298,16 +298,16 @@ canvas {
 
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
 .play-step-forward {
-  animation: playStepForward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: playStepForward 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .play-step-back {
-  animation: playStepBack 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: playStepBack 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .play-modal-backdrop-enter {
@@ -315,11 +315,11 @@ canvas {
 }
 
 .play-modal-enter {
-  animation: playModalPopIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: playModalPopIn 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .play-game-enter {
-  animation: playGameEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: playGameEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

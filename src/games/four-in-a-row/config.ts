@@ -48,6 +48,7 @@ export const FOUR_IN_A_ROW_MANIFEST: GameManifest<FourInARowConfig> = {
   themeClass: 'game-theme-four-in-a-row',
   shellThemeClass: 'game-theme-four-in-a-row-shell',
   backdropClass: 'game-backdrop-four-in-a-row',
+  musicUrl: 'synth:coastal',
   defaultConfig: DEFAULT_FOUR_IN_A_ROW_CONFIG,
   modes: [
     {

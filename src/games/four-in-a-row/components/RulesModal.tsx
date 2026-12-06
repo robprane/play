@@ -1,5 +1,6 @@
 import React from 'react';
-import { BookOpen, Disc, Keyboard, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Disc, Keyboard, MinusCircle, Sparkles } from 'lucide-react';
+import { GameRulesModal } from '../../../platform/components/GameRulesModal';
 import { FourInARowConfig } from '../config';
 import { useFourInARowT } from '../i18n';
 
@@ -12,83 +13,73 @@ export const RulesModal: React.FC<RulesModalProps> = ({ config, onClose }) => {
   const { t } = useFourInARowT();
 
   return (
-    <div
-      className="fixed inset-0 z-50 play-modal-enter game-modal-backdrop backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onClose}
+    <GameRulesModal
+      title={t('rules.title')}
+      subtitle={t('setup.summary', {
+        width: config.width,
+        height: config.height,
+        connect: config.connectLength,
+      })}
+      themeClass="game-theme-four-in-a-row-shell"
+      onClose={onClose}
     >
-      <div
-        className="game-panel rounded-2xl max-w-lg w-full max-h-[86vh] overflow-hidden flex flex-col shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-5 py-4 border-b game-divider flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 game-accent-text shrink-0" />
-            <h2 className="text-lg font-medium game-text">{t('rules.title')}</h2>
+      <section className="rounded-2xl border p-4 sm:p-5 game-accent-card shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b game-divider">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 game-accent-text shrink-0" />
+            <h4 className="text-lg font-medium game-accent-text">{t('rules.goalTitle')}</h4>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('rules.close')}
-            className="w-9 h-9 rounded-lg game-control flex items-center justify-center"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <span className="text-sm game-text-muted tabular-nums">
+            {config.width}×{config.height} • {config.connectLength}
+          </span>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4 text-sm game-text-secondary">
-          <div className="game-surface rounded-xl p-4 space-y-1.5">
-            <div className="flex items-center gap-2 text-base font-medium game-text-primary">
-              <Sparkles className="w-4 h-4 game-accent-text shrink-0" />
-              <span>{t('rules.goalTitle')}</span>
-            </div>
-            <p className="leading-relaxed">
-              {t('rules.goalBody', { connect: config.connectLength })}
-            </p>
-          </div>
+        <p className="text-base game-text-primary mt-3 leading-relaxed">
+          {t('rules.goalBody', { connect: config.connectLength })}
+        </p>
 
-          <div className="game-surface rounded-xl p-4 space-y-1.5">
-            <div className="flex items-center gap-2 text-base font-medium game-text-primary">
-              <Disc className="w-4 h-4 game-accent-text shrink-0" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4 text-base game-text-secondary leading-relaxed">
+          <div className="game-control rounded-xl p-3.5 space-y-1.5">
+            <div className="flex items-center gap-2 text-base font-medium game-accent-text">
+              <Disc className="w-4 h-4 shrink-0" />
               <span>{t('rules.turnTitle')}</span>
             </div>
-            <p className="leading-relaxed">{t('rules.turnBody')}</p>
+            <p className="text-sm leading-relaxed">{t('rules.turnBody')}</p>
           </div>
 
-          <div className="game-surface rounded-xl p-4 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-base font-medium game-text-primary">
-                {t('rules.popOutTitle')}
-              </span>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-sm font-medium ${
-                  config.popOut ? 'game-accent-badge' : 'game-control game-text-muted'
-                }`}
-              >
-                {config.popOut ? t('setup.on') : t('setup.off')}
-              </span>
-            </div>
-            <p className="leading-relaxed">{t('rules.popOutBody')}</p>
-          </div>
-
-          <div className="game-surface rounded-xl p-4 space-y-1.5">
-            <div className="flex items-center gap-2 text-base font-medium game-text-primary">
-              <Keyboard className="w-4 h-4 game-accent-text shrink-0" />
+          <div className="game-control rounded-xl p-3.5 space-y-1.5">
+            <div className="flex items-center gap-2 text-base font-medium game-accent-text">
+              <Keyboard className="w-4 h-4 shrink-0" />
               <span>{t('rules.controlsTitle')}</span>
             </div>
-            <p className="leading-relaxed">{t('rules.controlsBody')}</p>
+            <p className="text-sm leading-relaxed">{t('rules.controlsBody')}</p>
           </div>
         </div>
+      </section>
 
-        <div className="px-5 py-3.5 border-t game-divider flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-10 px-5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium text-sm"
-          >
-            {t('rules.close')}
-          </button>
+      <section
+        className={`rounded-2xl border p-4 sm:p-5 ${
+          config.popOut ? 'game-surface shadow' : 'game-surface opacity-75'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b game-divider">
+          <h4 className="text-lg font-medium game-text">{t('rules.popOutTitle')}</h4>
+          {config.popOut ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/18 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-700 dark:text-emerald-300 text-sm font-medium uppercase tracking-wide">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {t('setup.on')}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full game-control game-text-muted text-sm font-medium uppercase tracking-wide">
+              <MinusCircle className="w-3.5 h-3.5" />
+              {t('setup.off')}
+            </span>
+          )}
         </div>
-      </div>
-    </div>
+        <p className="text-sm sm:text-base game-text-secondary mt-3 leading-relaxed">
+          {t('rules.popOutBody')}
+        </p>
+      </section>
+    </GameRulesModal>
   );
 };

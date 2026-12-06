@@ -1,17 +1,64 @@
+const SFX_STORAGE_KEY = 'play_oreki_sfx_v1';
+const MUSIC_STORAGE_KEY = 'play_oreki_music_v1';
+
+export const PLATFORM_MENU_MUSIC_URL = 'synth:lobby';
+
+interface SynthBar {
+  chord: number[];
+  bell: number;
+}
+
+const SYNTH_PRESETS: Record<string, { intervalMs: number; noteDuration: number; bars: SynthBar[] }> = {
+  // Warm mellow tabletop lounge progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
+  lobby: {
+    intervalMs: 4200,
+    noteDuration: 4.5,
+    bars: [
+      { chord: [261.63, 329.63, 392.0, 493.88], bell: 659.25 },
+      { chord: [220.0, 261.63, 329.63, 392.0], bell: 523.25 },
+      { chord: [174.61, 220.0, 261.63, 329.63], bell: 587.33 },
+      { chord: [196.0, 246.94, 293.66, 329.63], bell: 783.99 },
+    ],
+  },
+  // Crisp minimalist maritime progression: Dmaj9 -> Bm7 -> Gmaj7 -> Aadd9
+  coastal: {
+    intervalMs: 3400,
+    noteDuration: 3.6,
+    bars: [
+      { chord: [293.66, 369.99, 440.0, 659.25], bell: 587.33 },
+      { chord: [246.94, 293.66, 369.99, 440.0], bell: 659.25 },
+      { chord: [196.0, 246.94, 293.66, 369.99], bell: 739.99 },
+      { chord: [220.0, 277.18, 329.63, 493.88], bell: 880.0 },
+    ],
+  },
+};
+
 class SoundService {
   private sfxEnabled = (() => {
     if (typeof window === 'undefined') return true;
     try {
-      const saved = window.localStorage.getItem('play_oreki_sfx_v1');
+      const saved = window.localStorage.getItem(SFX_STORAGE_KEY);
       return saved === 'false' ? false : true;
     } catch {
       return true;
     }
   })();
-  private musicEnabled = false;
+  private musicEnabled = (() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(MUSIC_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  })();
   private musicTrackUrl: string | null = null;
   private musicAudio: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
+  private synthTimer: number | null = null;
+  private synthMasterGain: GainNode | null = null;
+  private synthActivePreset: string | null = null;
+  private synthStep = 0;
+  private pendingMusicResume = false;
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private loadingBuffers: Map<string, Promise<AudioBuffer | null>> = new Map();
   private unlocked = false;
@@ -27,7 +74,16 @@ class SoundService {
       window.addEventListener('keydown', handleFirstGesture, { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && this.audioCtx && this.audioCtx.state !== 'running') {
-          this.audioCtx.resume().catch(() => {});
+          this.audioCtx
+            .resume()
+            .then(() => {
+              if (this.musicEnabled) {
+                this.syncMusicPlayback();
+              }
+            })
+            .catch(() => {});
+        } else if (!document.hidden && this.musicEnabled) {
+          this.syncMusicPlayback();
         }
       });
     }
@@ -64,23 +120,34 @@ class SoundService {
     }
 
     const ctx = this.getAudioContext();
-    if (!ctx) return;
+    if (ctx) {
+      if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') {
+        ctx
+          .resume()
+          .then(() => {
+            if (this.musicEnabled) {
+              this.syncMusicPlayback();
+            }
+          })
+          .catch(() => {});
+      }
 
-    if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') {
-      ctx.resume().catch(() => {});
+      if (!this.unlocked) {
+        try {
+          const silentBuf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silentBuf;
+          src.connect(ctx.destination);
+          src.start(0);
+          this.unlocked = true;
+        } catch {
+          // retry on next gesture
+        }
+      }
     }
 
-    if (!this.unlocked) {
-      try {
-        const silentBuf = ctx.createBuffer(1, 1, 22050);
-        const src = ctx.createBufferSource();
-        src.buffer = silentBuf;
-        src.connect(ctx.destination);
-        src.start(0);
-        this.unlocked = true;
-      } catch {
-        // retry on next gesture
-      }
+    if (this.musicEnabled) {
+      this.syncMusicPlayback();
     }
   }
 
@@ -91,7 +158,7 @@ class SoundService {
   public setSfxEnabled(val: boolean): void {
     this.sfxEnabled = val;
     try {
-      window.localStorage.setItem('play_oreki_sfx_v1', String(val));
+      window.localStorage.setItem(SFX_STORAGE_KEY, String(val));
     } catch {
       // ignore storage restrictions
     }
@@ -110,58 +177,216 @@ class SoundService {
     return this.musicEnabled;
   }
 
+  public setMusicEnabled(val: boolean): void {
+    this.musicEnabled = val;
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, String(val));
+    } catch {
+      // ignore storage restrictions
+    }
+    if (val) {
+      this.unlock();
+    }
+    this.syncMusicPlayback();
+  }
+
   public setMusicTrack(url: string | null): void {
     const normalized = url || null;
-    if (this.musicTrackUrl === normalized) return;
-    this.musicTrackUrl = normalized;
-
-    if (!normalized) {
-      if (this.musicAudio) {
-        this.musicAudio.pause();
+    if (this.musicTrackUrl === normalized) {
+      if (this.musicEnabled && this.pendingMusicResume) {
+        this.syncMusicPlayback();
       }
       return;
     }
-
-    if (this.musicAudio) {
-      this.musicAudio.src = normalized;
-      if (this.musicEnabled) {
-        this.musicAudio.play().catch(() => {});
+    this.musicTrackUrl = normalized;
+    if (this.musicAudio && normalized && !normalized.startsWith('synth:')) {
+      this.musicAudio.pause();
+      try {
+        this.musicAudio.currentTime = 0;
+      } catch {
+        // ignore seek error before load
       }
-    } else if (this.musicEnabled) {
+    }
+    this.syncMusicPlayback();
+  }
+
+  public toggleMusic(): boolean {
+    this.setMusicEnabled(!this.musicEnabled);
+    return this.musicEnabled;
+  }
+
+  private stopSynthMusic(): void {
+    if (this.synthTimer !== null) {
+      window.clearInterval(this.synthTimer);
+      this.synthTimer = null;
+    }
+    const master = this.synthMasterGain;
+    this.synthMasterGain = null;
+    this.synthActivePreset = null;
+    if (master && this.audioCtx) {
+      try {
+        const now = this.audioCtx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0.0001, now + 0.14);
+        window.setTimeout(() => {
+          try {
+            master.disconnect();
+          } catch {
+            // ignore
+          }
+        }, 180);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  private scheduleSynthBar(
+    ctx: AudioContext,
+    target: AudioNode,
+    presetKey: string
+  ): void {
+    const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
+    const bar = preset.bars[this.synthStep % preset.bars.length];
+    this.synthStep += 1;
+
+    const now = ctx.currentTime;
+    const dur = preset.noteDuration;
+
+    bar.chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const voiceGain = ctx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      const peak = idx === 0 ? 0.22 : 0.11;
+      voiceGain.gain.setValueAtTime(0.0001, now);
+      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.65);
+      voiceGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(voiceGain);
+      voiceGain.connect(target);
+      osc.start(now);
+      osc.stop(now + dur + 0.08);
+    });
+
+    // Gentle high bell chime half-way into the bar
+    const bellStart = now + dur * 0.42;
+    const bellOsc = ctx.createOscillator();
+    const bellGain = ctx.createGain();
+    bellOsc.type = 'sine';
+    bellOsc.frequency.setValueAtTime(bar.bell, bellStart);
+    bellGain.gain.setValueAtTime(0.0001, bellStart);
+    bellGain.gain.linearRampToValueAtTime(0.075, bellStart + 0.08);
+    bellGain.gain.exponentialRampToValueAtTime(0.0008, bellStart + 1.5);
+    bellOsc.connect(bellGain);
+    bellGain.connect(target);
+    bellOsc.start(bellStart);
+    bellOsc.stop(bellStart + 1.6);
+  }
+
+  private startSynthMusic(presetKey: string): void {
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+
+    if (ctx.state !== 'running') {
+      this.pendingMusicResume = true;
+      ctx
+        .resume()
+        .then(() => {
+          if (this.musicEnabled && this.musicTrackUrl === `synth:${presetKey}`) {
+            this.syncMusicPlayback();
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    if (
+      this.synthActivePreset === presetKey &&
+      this.synthTimer !== null &&
+      this.synthMasterGain
+    ) {
+      this.pendingMusicResume = false;
+      return;
+    }
+
+    this.stopSynthMusic();
+    this.pendingMusicResume = false;
+    this.synthActivePreset = presetKey;
+    this.synthStep = 0;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1050;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.45);
+
+    filter.connect(master);
+    master.connect(ctx.destination);
+    this.synthMasterGain = master;
+
+    const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
+    this.scheduleSynthBar(ctx, filter, presetKey);
+    this.synthTimer = window.setInterval(() => {
+      if (!this.musicEnabled || this.synthActivePreset !== presetKey || !this.audioCtx) {
+        return;
+      }
+      if (this.audioCtx.state === 'running') {
+        this.scheduleSynthBar(this.audioCtx, filter, presetKey);
+      }
+    }, preset.intervalMs);
+  }
+
+  private syncMusicPlayback(): void {
+    if (!this.musicEnabled || !this.musicTrackUrl) {
+      this.stopSynthMusic();
+      if (this.musicAudio) {
+        this.musicAudio.pause();
+      }
+      this.pendingMusicResume = false;
+      return;
+    }
+
+    if (this.musicTrackUrl.startsWith('synth:')) {
+      if (this.musicAudio) {
+        this.musicAudio.pause();
+      }
+      const presetKey = this.musicTrackUrl.slice('synth:'.length);
+      this.startSynthMusic(presetKey);
+      return;
+    }
+
+    // URL-based audio track
+    this.stopSynthMusic();
+    if (!this.musicAudio) {
       const audio = new Audio();
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0.25;
       audio.setAttribute('playsinline', '');
-      audio.src = normalized;
+      audio.src = this.musicTrackUrl;
       this.musicAudio = audio;
-      this.musicAudio.play().catch(() => {});
-    }
-  }
-
-  public toggleMusic(): boolean {
-    this.unlock();
-    this.musicEnabled = !this.musicEnabled;
-    if (this.musicEnabled) {
-      if (!this.musicTrackUrl) {
-        return this.musicEnabled;
-      }
-      if (!this.musicAudio) {
-        const audio = new Audio();
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.volume = 0.25;
-        audio.setAttribute('playsinline', '');
-        audio.src = this.musicTrackUrl;
-        this.musicAudio = audio;
-      } else if (!this.musicAudio.src || this.musicAudio.src !== new URL(this.musicTrackUrl, window.location.href).href) {
+    } else {
+      const resolvedUrl = new URL(this.musicTrackUrl, window.location.href).href;
+      if (this.musicAudio.src !== resolvedUrl) {
         this.musicAudio.src = this.musicTrackUrl;
       }
-      this.musicAudio.play().catch(() => {});
-    } else if (this.musicAudio) {
-      this.musicAudio.pause();
     }
-    return this.musicEnabled;
+
+    if (this.musicAudio.paused) {
+      this.musicAudio
+        .play()
+        .then(() => {
+          this.pendingMusicResume = false;
+        })
+        .catch(() => {
+          this.pendingMusicResume = true;
+        });
+    } else {
+      this.pendingMusicResume = false;
+    }
   }
 
   private async loadAudioBuffer(url: string, ctx: AudioContext): Promise<AudioBuffer | null> {

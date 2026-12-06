@@ -28,7 +28,7 @@ interface MancalaBoardProps {
   resolvedTheme: ResolvedTheme;
   modalOpen?: boolean;
   animFrame?: ActiveMancalaAnimFrame | null;
-  svgRef?: React.RefObject<SVGSVGElement | null>;
+  svgRef?: React.Ref<SVGSVGElement>;
   onOrientationChange?: (isPortrait: boolean) => void;
   onSowPit: (pitIndex: number) => void;
   onHoverPreviewChange?: (preview: MancalaMovePreview | null) => void;

@@ -54,7 +54,7 @@ import { verifyAndReconstructMancalaSession } from '../engine/session';
 import { useMancalaT } from '../i18n';
 import '../style.css';
 import { GameOverModal } from './GameOverModal';
-import { ActiveMancalaAnimFrame, MancalaBoard } from './MancalaBoard';
+import { MancalaBoard, MancalaBoardHandle } from './MancalaBoard';
 import { RulesModal } from './RulesModal';
 
 export type { ActiveGameBridge };
@@ -79,7 +79,6 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   onSendReaction,
   rollbackProposal,
   themePreference,
-  resolvedTheme,
   onChangeTheme,
   sfxOn,
   onToggleSfx,
@@ -124,7 +123,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     nonce: number;
   } | null>(null);
   const mainStageRef = useRef<HTMLElement | null>(null);
-  const boardSvgRef = useRef<SVGSVGElement | null>(null);
+  const boardRef = useRef<MancalaBoardHandle | null>(null);
   const isPortraitRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const modalStateRef = useRef({ showSettingsModal: false, showRulesModal: false });
@@ -142,29 +141,28 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   animationsEnabledRef.current = animationsEnabled;
 
   interface QueuedMancalaAnim {
-    pitsBefore: number[];
     steps: MancalaAnimStep[];
     playerId: number;
     preview?: MancalaMovePreview;
     isGameOver: boolean;
     winnerId: number | null;
     isDraw: boolean;
+    finalPits: number[];
   }
 
-  const [animFrame, setAnimFrame] = useState<ActiveMancalaAnimFrame | null>(null);
+  const [liveScores, setLiveScores] = useState<[number, number] | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const animQueueRef = useRef<QueuedMancalaAnim[]>([]);
   const animRunningRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
 
-  const cancelAnim = useCallback(() => {
+  const cancelAnim = useCallback((syncToPits?: number[], reseed = false) => {
     animQueueRef.current = [];
     animRunningRef.current = false;
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+    boardRef.current?.cancelAnimations();
+    if (syncToPits) {
+      boardRef.current?.syncToPits(syncToPits, reseed);
     }
-    setAnimFrame(null);
+    setLiveScores(null);
     setIsAnimating(false);
   }, []);
 
@@ -180,13 +178,13 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   // Reconstruct engine whenever sessionKey changes
   const sessionKey = `${save.id}:${save.combinedSeed}:${save.createdAt}`;
   useEffect(() => {
-    cancelAnim();
     const verification = verifyAndReconstructMancalaSession(save);
     const nextEngine =
       verification.engine ??
       verifyAndReconstructMancalaSession({ ...save, moveHistory: [] }).engine!;
     engineRef.current = nextEngine;
     activeSaveRef.current = save;
+    cancelAnim(nextEngine.pits, true);
     setEngine(nextEngine);
     setHideGameOverModal(false);
     setSyncNotice(null);
@@ -289,11 +287,19 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     [resolveOutcomeForWinner]
   );
 
-  const runNextQueuedAnimation = useCallback(() => {
+  const runNextQueuedAnimation = useCallback(async () => {
     if (animRunningRef.current) return;
     const item = animQueueRef.current.shift();
     if (!item) {
-      setAnimFrame(null);
+      setLiveScores(null);
+      setIsAnimating(false);
+      return;
+    }
+
+    const board = boardRef.current;
+    if (!board) {
+      animQueueRef.current = [];
+      setLiveScores(null);
       setIsAnimating(false);
       return;
     }
@@ -301,174 +307,75 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     animRunningRef.current = true;
     setIsAnimating(true);
 
-    const { pitsBefore, steps, playerId, preview, isGameOver, winnerId, isDraw } = item;
-    const firstStep = steps[0];
-    setAnimFrame({
-      displayedPits: pitsBefore,
-      flyingStones: [],
-      activePit: firstStep && firstStep.type === 'PICKUP' ? firstStep.pit : null,
-      activeKind:
-        firstStep && firstStep.type === 'PICKUP'
-          ? firstStep.relay
-            ? 'relay'
-            : 'pickup'
-          : null,
-      handCount: firstStep && firstStep.type === 'PICKUP' ? firstStep.count : null,
-    });
+    const { steps, playerId, preview, isGameOver, winnerId, isDraw, finalPits } = item;
+    let captureSoundFired = false;
 
-    let stepIdx = 0;
-    let dropAudioCount = 0;
-    let prevPits = pitsBefore;
-    let stepStartedAt: number | null = null;
-    let landedFired = false;
-    let startedPickupFired = false;
-
-    const dropDurationMs = steps.length > 18 ? 115 : steps.length > 10 ? 150 : 185;
-
-    const getStepDuration = (step: MancalaAnimStep): number => {
-      switch (step.type) {
-        case 'PICKUP':
-          return step.relay ? 230 : 160;
-        case 'DROP':
-          return dropDurationMs;
-        case 'CAPTURE':
-          return 360;
-        case 'SWEEP':
-          return 380;
-      }
-    };
-
-    const tick = (now: number) => {
-      if (!animRunningRef.current) return;
-      if (stepStartedAt === null) {
-        stepStartedAt = now;
-      }
-      if (stepIdx >= steps.length) {
-        const actor = engineRef.current.players.find((p) => p.id === playerId);
-        if (preview?.earnedExtraTurn && !isGameOver) {
-          playExtraTurnSound();
-          if (actor) {
-            showTemporaryNotice(tRef.current('game.extraTurnNotice', { name: actor.name }));
+    const completed = await board.animateSteps(
+      steps,
+      {
+        onStoneLanded: (step, index, scoresNow) => {
+          setLiveScores(scoresNow);
+          if (step.kind === 'capture') {
+            if (!captureSoundFired) {
+              captureSoundFired = true;
+              playCaptureSound();
+              const actor = engineRef.current.players.find((p) => p.id === playerId);
+              if (actor && preview && preview.capturedCount > 0) {
+                showTemporaryNotice(
+                  tRef.current('game.captureNotice', {
+                    name: actor.name,
+                    count: preview.capturedCount,
+                  })
+                );
+              }
+            }
+          } else {
+            playSingleStoneClick(index);
           }
-        }
-        if (isGameOver) {
-          window.setTimeout(() => playEndGameSound(winnerId, isDraw), 120);
-          setHideGameOverModal(false);
-        }
-        animRunningRef.current = false;
-        runNextQueuedAnimation();
-        return;
-      }
-
-      const step = steps[stepIdx];
-      const dur = getStepDuration(step);
-      const progress = Math.min(1, Math.max(0, (now - stepStartedAt) / Math.max(1, dur)));
-
-      if (step.type === 'PICKUP') {
-        if (!startedPickupFired) {
-          startedPickupFired = true;
+        },
+        onRelayPause: () => {
           playPickupSound();
-        }
-        setAnimFrame({
-          displayedPits: step.pitsAfter,
-          flyingStones: [],
-          activePit: step.pit,
-          activeKind: step.relay ? 'relay' : 'pickup',
-          handCount: step.count,
-        });
-      } else if (step.type === 'DROP') {
-        const hasLanded = progress >= 0.88;
-        if (hasLanded && !landedFired) {
-          landedFired = true;
-          playSingleStoneClick(dropAudioCount++);
-        }
-        setAnimFrame({
-          displayedPits: hasLanded ? step.pitsAfter : prevPits,
-          flyingStones: hasLanded
-            ? []
-            : [
-                {
-                  fromPit: step.fromPit,
-                  toPit: step.toPit,
-                  progress: progress / 0.88,
-                  targetSlotIndex: prevPits[step.toPit] ?? 0,
-                },
-              ],
-          activePit: step.toPit,
-          activeKind: 'drop',
-          handCount: hasLanded ? step.remainingInHand : step.remainingInHand + 1,
-        });
-      } else if (step.type === 'CAPTURE') {
-        const hasLanded = progress >= 0.86;
-        if (!startedPickupFired) {
-          startedPickupFired = true;
-          playCaptureSound();
-          const actor = engineRef.current.players.find((p) => p.id === playerId);
-          if (actor) {
-            showTemporaryNotice(
-              tRef.current('game.captureNotice', {
-                name: actor.name,
-                count: step.count,
-              })
-            );
-          }
-        }
-        const baseStoreCount = prevPits[step.toStore] ?? 0;
-        setAnimFrame({
-          displayedPits: hasLanded ? step.pitsAfter : prevPits,
-          flyingStones: hasLanded
-            ? []
-            : [
-                {
-                  fromPit: step.fromPit,
-                  toPit: step.toStore,
-                  progress: progress / 0.86,
-                  targetSlotIndex: baseStoreCount,
-                },
-                {
-                  fromPit: step.oppPit,
-                  toPit: step.toStore,
-                  progress: progress / 0.86,
-                  targetSlotIndex: baseStoreCount + 1,
-                },
-              ],
-          activePit: hasLanded ? step.toStore : step.oppPit,
-          activeKind: 'capture',
-          handCount: null,
-        });
-      } else if (step.type === 'SWEEP') {
-        setAnimFrame({
-          displayedPits: step.pitsAfter,
-          flyingStones: [],
-          activePit: null,
-          activeKind: 'sweep',
-          handCount: null,
-        });
+        },
+      },
+      { fast: false }
+    );
+
+    if (!completed) {
+      animRunningRef.current = false;
+      return;
+    }
+
+    // Ensure DOM pit state matches authoritative finalPits after animation finishes
+    if (animQueueRef.current.length === 0) {
+      setLiveScores(null);
+      board.syncToPits(finalPits, false);
+    }
+
+    const actor = engineRef.current.players.find((p) => p.id === playerId);
+    if (preview?.earnedExtraTurn && !isGameOver) {
+      playExtraTurnSound();
+      if (actor) {
+        showTemporaryNotice(tRef.current('game.extraTurnNotice', { name: actor.name }));
       }
+    }
+    if (isGameOver) {
+      window.setTimeout(() => playEndGameSound(winnerId, isDraw), 140);
+      setHideGameOverModal(false);
+    }
 
-      if (progress >= 1) {
-        prevPits = step.pitsAfter;
-        stepIdx += 1;
-        stepStartedAt = now;
-        landedFired = false;
-        startedPickupFired = false;
-      }
-
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
+    animRunningRef.current = false;
+    void runNextQueuedAnimation();
   }, [showTemporaryNotice, playEndGameSound]);
 
   const enqueueMoveAnimation = useCallback(
     (
       eng: MancalaEngine,
       playerId: number,
-      pitsBefore: number[] | undefined,
       steps: MancalaAnimStep[] | undefined,
       preview: MancalaMovePreview | undefined
     ) => {
-      if (!animationsEnabledRef.current || !pitsBefore || !steps || steps.length === 0) {
+      if (!animationsEnabledRef.current || !steps || steps.length === 0) {
+        boardRef.current?.syncToPits(eng.pits, false);
         playStoneSowSound(preview?.visitedPits.length ?? 3);
         const actor = eng.players.find((p) => p.id === playerId);
         if (preview && preview.capturedCount > 0) {
@@ -495,15 +402,15 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       }
 
       animQueueRef.current.push({
-        pitsBefore,
         steps,
         playerId,
         preview,
         isGameOver: eng.isGameOver(),
         winnerId: eng.winnerId,
         isDraw: eng.isDraw,
+        finalPits: [...eng.pits],
       });
-      runNextQueuedAnimation();
+      void runNextQueuedAnimation();
     },
     [showTemporaryNotice, playEndGameSound, runNextQueuedAnimation]
   );
@@ -516,7 +423,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       const res = eng.applyMove(action);
       if (!res.ok) return false;
 
-      enqueueMoveAnimation(eng, playerId, res.pitsBefore, res.steps, res.preview);
+      enqueueMoveAnimation(eng, playerId, res.steps, res.preview);
 
       const recorded: UniversalRecordedMove<MancalaMoveAction> = {
         seq: currSave.moveHistory.length + 1,
@@ -578,7 +485,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           return;
         }
 
-        enqueueMoveAnimation(eng, move.playerId, res.pitsBefore, res.steps, res.preview);
+        enqueueMoveAnimation(eng, move.playerId, res.steps, res.preview);
 
         const nextHistory = [...currSave.moveHistory, move];
         const nextSave: UniversalSaveRecord<MancalaMoveAction, MancalaConfig> = {
@@ -632,12 +539,11 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           return;
         }
 
-        cancelAnim();
         const verification = verifyAndReconstructMancalaSession(remoteSave);
         if (!verification.valid || !verification.engine) return;
 
-        cancelAnim();
-    engineRef.current = verification.engine;
+        cancelAnim(verification.engine.pits, false);
+        engineRef.current = verification.engine;
         activeSaveRef.current = remoteSave;
         onPersistSave(remoteSave);
         setEngine(verification.engine);
@@ -666,8 +572,8 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
           verification.engine,
           truncated.moveHistory.length
         );
-        cancelAnim();
-    engineRef.current = verification.engine;
+        cancelAnim(verification.engine.pits, false);
+        engineRef.current = verification.engine;
         activeSaveRef.current = truncated;
         onPersistSave(truncated);
         setEngine(verification.engine);
@@ -759,7 +665,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
       return;
     }
     truncated.summaryText = buildSummaryText(verification.engine, truncated.moveHistory.length);
-    cancelAnim();
+    cancelAnim(verification.engine.pits, false);
     engineRef.current = verification.engine;
     activeSaveRef.current = truncated;
     onPersistSave(truncated);
@@ -773,25 +679,23 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   const currentPlayer = engine.getCurrentPlayer();
   const isLocalHumanTurn = !engine.isGameOver() && canLocalUserControlPlayer(currentPlayer);
   const reactionsEnabled = save.mode === 'webrtc';
-  const scores = animFrame
-    ? [animFrame.displayedPits[6] ?? 0, animFrame.displayedPits[13] ?? 0]
-    : engine.getScores();
+  const scores = liveScores ?? engine.getScores();
   const localOutcome = resolveOutcomeForWinner(engine.winnerId);
 
   const screenToBoardAnchor = useCallback(
     (clientX: number, clientY: number, containerRect: DOMRect): ReactionAnchor => {
-      const svgRect = boardSvgRef.current?.getBoundingClientRect();
+      const boardRect = boardRef.current?.getBoardElement()?.getBoundingClientRect();
       if (
-        svgRect &&
-        svgRect.width > 10 &&
-        svgRect.height > 10 &&
-        clientX >= svgRect.left &&
-        clientX <= svgRect.right &&
-        clientY >= svgRect.top &&
-        clientY <= svgRect.bottom
+        boardRect &&
+        boardRect.width > 10 &&
+        boardRect.height > 10 &&
+        clientX >= boardRect.left &&
+        clientX <= boardRect.right &&
+        clientY >= boardRect.top &&
+        clientY <= boardRect.bottom
       ) {
-        const ux = (clientX - svgRect.left) / svgRect.width;
-        const uy = (clientY - svgRect.top) / svgRect.height;
+        const ux = (clientX - boardRect.left) / boardRect.width;
+        const uy = (clientY - boardRect.top) / boardRect.height;
         if (isPortraitRef.current) {
           return { scope: 'board-normalized', x: uy, y: 1 - ux };
         }
@@ -805,14 +709,14 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
   const resolveBoardAnchorPosition = useCallback(
     (anchor: ReactionAnchor, containerRect: DOMRect): ReactionScreenPoint | null => {
       if (anchor.scope === 'board-normalized') {
-        const svgRect = boardSvgRef.current?.getBoundingClientRect();
-        if (svgRect && svgRect.width > 10 && svgRect.height > 10) {
+        const boardRect = boardRef.current?.getBoardElement()?.getBoundingClientRect();
+        if (boardRect && boardRect.width > 10 && boardRect.height > 10) {
           const px = isPortraitRef.current
-            ? svgRect.left + (1 - anchor.y) * svgRect.width
-            : svgRect.left + anchor.x * svgRect.width;
+            ? boardRect.left + (1 - anchor.y) * boardRect.width
+            : boardRect.left + anchor.x * boardRect.width;
           const py = isPortraitRef.current
-            ? svgRect.top + anchor.x * svgRect.height
-            : svgRect.top + anchor.y * svgRect.height;
+            ? boardRect.top + anchor.x * boardRect.height
+            : boardRect.top + anchor.y * boardRect.height;
           return {
             x: px - containerRect.left,
             y: py - containerRect.top,
@@ -1015,15 +919,13 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
         className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center"
       >
         <MancalaBoard
+          ref={boardRef}
           engine={engine}
+          marbleSeed={sessionKey}
           version={version}
           canInteract={isLocalHumanTurn && !isAnimating && !reactionPickMode}
-          animationsEnabled={animationsEnabled}
           showPreview={showPreview}
-          resolvedTheme={resolvedTheme}
           modalOpen={showSettingsModal || showRulesModal}
-          animFrame={animFrame}
-          svgRef={boardSvgRef}
           onOrientationChange={(portrait) => {
             isPortraitRef.current = portrait;
           }}
@@ -1200,7 +1102,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
-                  if (!next) cancelAnim();
+                  if (!next) cancelAnim(engineRef.current.pits, false);
                   try {
                     localStorage.setItem(ANIMATIONS_STORAGE_KEY, String(next));
                   } catch {

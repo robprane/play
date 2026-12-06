@@ -17,10 +17,8 @@ export interface MancalaPlayer {
 }
 
 export type MancalaAnimStep =
-  | { type: 'PICKUP'; pit: number; count: number; pitsAfter: number[]; relay: boolean }
-  | { type: 'DROP'; fromPit: number; toPit: number; remainingInHand: number; pitsAfter: number[] }
-  | { type: 'CAPTURE'; fromPit: number; oppPit: number; toStore: number; count: number; pitsAfter: number[] }
-  | { type: 'SWEEP'; pitsAfter: number[] };
+  | { type: 'MOVE_STONE'; fromPit: number; toPit: number; kind: 'sow' | 'capture' | 'sweep' }
+  | { type: 'RELAY_PAUSE'; pit: number };
 
 export interface MancalaMovePreview {
   sourcePit: number;
@@ -146,17 +144,8 @@ export class MancalaEngine {
 
     let stones = initialPicked;
     pitsArr[pitIndex] = 0;
-    if (recordSteps) {
-      steps.push({
-        type: 'PICKUP',
-        pit: pitIndex,
-        count: stones,
-        pitsAfter: [...pitsArr],
-        relay: false,
-      });
-    }
     let cursor = pitIndex;
-    let lastDropPit = pitIndex;
+    let currentSource = pitIndex;
     let relayCount = 0;
 
     while (true) {
@@ -168,14 +157,12 @@ export class MancalaEngine {
         visitedPits.push(cursor);
         if (recordSteps) {
           steps.push({
-            type: 'DROP',
-            fromPit: lastDropPit,
+            type: 'MOVE_STONE',
+            fromPit: currentSource,
             toPit: cursor,
-            remainingInHand: stones,
-            pitsAfter: [...pitsArr],
+            kind: 'sow',
           });
         }
-        lastDropPit = cursor;
       }
 
       if (
@@ -189,13 +176,11 @@ export class MancalaEngine {
         relayCount += 1;
         if (recordSteps) {
           steps.push({
-            type: 'PICKUP',
+            type: 'RELAY_PAUSE',
             pit: cursor,
-            count: stones,
-            pitsAfter: [...pitsArr],
-            relay: true,
           });
         }
+        currentSource = cursor;
         continue;
       }
       break;
@@ -213,21 +198,28 @@ export class MancalaEngine {
       pitsArr[cursor] === 1
     ) {
       const oppPit = this.getOppositePit(cursor);
-      if (pitsArr[oppPit] > 0) {
-        capturedCount = pitsArr[oppPit] + 1;
+      const oppCount = pitsArr[oppPit];
+      if (oppCount > 0) {
+        capturedCount = oppCount + 1;
         pitsArr[ownStore] += capturedCount;
         pitsArr[cursor] = 0;
         pitsArr[oppPit] = 0;
         capturedPit = oppPit;
         if (recordSteps) {
           steps.push({
-            type: 'CAPTURE',
+            type: 'MOVE_STONE',
             fromPit: cursor,
-            oppPit,
-            toStore: ownStore,
-            count: capturedCount,
-            pitsAfter: [...pitsArr],
+            toPit: ownStore,
+            kind: 'capture',
           });
+          for (let k = 0; k < oppCount; k++) {
+            steps.push({
+              type: 'MOVE_STONE',
+              fromPit: oppPit,
+              toPit: ownStore,
+              kind: 'capture',
+            });
+          }
         }
       }
     }
@@ -301,18 +293,20 @@ export class MancalaEngine {
     const s0 = this.getSideSum(0);
     const s1 = this.getSideSum(1);
     if (s0 === 0 || s1 === 0) {
-      const sweptAny = s0 > 0 || s1 > 0;
       // Sweep all remaining side stones into each owner's store
       for (let i = 0; i <= 5; i++) {
+        for (let k = 0; k < this.pits[i]; k++) {
+          steps.push({ type: 'MOVE_STONE', fromPit: i, toPit: 6, kind: 'sweep' });
+        }
         this.pits[6] += this.pits[i];
         this.pits[i] = 0;
       }
       for (let i = 7; i <= 12; i++) {
+        for (let k = 0; k < this.pits[i]; k++) {
+          steps.push({ type: 'MOVE_STONE', fromPit: i, toPit: 13, kind: 'sweep' });
+        }
         this.pits[13] += this.pits[i];
         this.pits[i] = 0;
-      }
-      if (sweptAny) {
-        steps.push({ type: 'SWEEP', pitsAfter: [...this.pits] });
       }
       const [score0, score1] = this.getScores();
       if (score0 === score1) {

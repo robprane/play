@@ -79,10 +79,37 @@ interface StaticBoardCache {
   worldHeight: number;
 }
 
-// Global image cache + multi-caller load listeners + low-LOD mipmap cache
+// Global image cache + multi-caller load listeners + low-LOD mipmap & tinted sprite caches
 const imageCache = new Map<string, HTMLImageElement>();
 const imageLoadListeners = new Map<string, Set<() => void>>();
 const lowResTileCache = new Map<string, HTMLCanvasElement>();
+const tintedSpriteCache = new Map<string, HTMLCanvasElement>();
+
+function getTintedSprite(
+  img: HTMLImageElement,
+  cacheKey: string,
+  tintColor: string
+): CanvasImageSource {
+  const existing = tintedSpriteCache.get(cacheKey);
+  if (existing) return existing;
+
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  if (!w || !h) return img;
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width = w;
+  offscreen.height = h;
+  const octx = offscreen.getContext('2d');
+  if (!octx) return img;
+
+  octx.drawImage(img, 0, 0, w, h);
+  octx.globalCompositeOperation = 'source-in';
+  octx.fillStyle = tintColor;
+  octx.fillRect(0, 0, w, h);
+  tintedSpriteCache.set(cacheKey, offscreen);
+  return offscreen;
+}
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -1049,8 +1076,19 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
 
           if (placerImg) {
             ctx.save();
-            ctx.globalAlpha = isSelected || isHovered ? 0.95 : 0.65;
-            ctx.drawImage(placerImg, sx, sy, TILE_SIZE, TILE_SIZE);
+            ctx.globalAlpha =
+              activeTheme === 'dark'
+                ? isSelected || isHovered
+                  ? 1.0
+                  : 0.78
+                : isSelected || isHovered
+                  ? 0.98
+                  : 0.72;
+            const placerDrawable =
+              activeTheme === 'dark'
+                ? getTintedSprite(placerImg, 'placer-dark', '#fde68a')
+                : placerImg;
+            ctx.drawImage(placerDrawable, sx, sy, TILE_SIZE, TILE_SIZE);
             ctx.restore();
           } else {
             ctx.strokeStyle = isSelected || isHovered ? '#fde047' : 'rgba(253, 224, 71, 0.5)';
@@ -1076,8 +1114,12 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         } else if (slot.isBroken && showBrokenSlots) {
           if (brokenImg) {
             ctx.save();
-            ctx.globalAlpha = 0.6;
-            ctx.drawImage(brokenImg, sx, sy, TILE_SIZE, TILE_SIZE);
+            ctx.globalAlpha = activeTheme === 'dark' ? 0.75 : 0.65;
+            const brokenDrawable =
+              activeTheme === 'dark'
+                ? getTintedSprite(brokenImg, 'broken-dark', '#f3c6bc')
+                : brokenImg;
+            ctx.drawImage(brokenDrawable, sx, sy, TILE_SIZE, TILE_SIZE);
             ctx.restore();
           }
         }

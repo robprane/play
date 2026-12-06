@@ -31,20 +31,6 @@ export const GameIcon: React.FC<GameIconProps> = ({ gameId, className = 'w-11 h-
         </svg>
       );
 
-    case 'four-in-a-row':
-      return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#0f2942" />
-          <rect x="10" y="12" width="44" height="40" rx="8" fill="#0284c7" />
-          <circle cx="21" cy="23" r="5.5" fill="#fde047" />
-          <circle cx="32" cy="23" r="5.5" fill="#0f2942" />
-          <circle cx="43" cy="23" r="5.5" fill="#ef4444" />
-          <circle cx="21" cy="39" r="5.5" fill="#ef4444" />
-          <circle cx="32" cy="39" r="5.5" fill="#fde047" />
-          <circle cx="43" cy="39" r="5.5" fill="#fde047" />
-        </svg>
-      );
-
     case 'renegade':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

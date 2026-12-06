@@ -1,5 +1,6 @@
 import { GameManifest } from '../platform/types';
 import { CARCASSONNE_MANIFEST } from './carcassonne/config';
+import { FOUR_IN_A_ROW_MANIFEST } from './four-in-a-row/config';
 
 const STANDARD_2P_MODES = [
   {
@@ -51,27 +52,6 @@ export const MANCALA_MANIFEST: GameManifest<{ stonesPerPit: 3 | 4 | 5 }> = {
   accentHex: '#f59e0b',
   themeClass: 'game-theme-mancala',
   defaultConfig: { stonesPerPit: 4 },
-  modes: STANDARD_2P_MODES,
-};
-
-export const FOUR_IN_A_ROW_MANIFEST: GameManifest<{ width: 7; height: 6 }> = {
-  id: 'four-in-a-row',
-  title: { en: 'Four-in-a-Row', ru: 'Четыре в ряд' },
-  subtitle: { en: '7×6 Vertical Duel', ru: 'Вертикальная дуэль 7×6' },
-  shortDescription: {
-    en: 'Drop discs into columns and align four before your opponent.',
-    ru: 'Бросайте фишки в столбцы и соберите четыре в ряд раньше соперника.',
-  },
-  enabled: false,
-  status: 'coming-soon',
-  releaseStage: 2,
-  minPlayers: 2,
-  maxPlayers: 2,
-  ratingSupported: true,
-  boardCoordSpace: 'normalized',
-  accentHex: '#38bdf8',
-  themeClass: 'game-theme-four-in-a-row',
-  defaultConfig: { width: 7, height: 6 },
   modes: STANDARD_2P_MODES,
 };
 

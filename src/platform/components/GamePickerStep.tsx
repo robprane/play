@@ -53,7 +53,9 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
         className={`grid gap-5 ${
           ACTIVE_GAME_MANIFESTS.length === 1
             ? 'grid-cols-1 max-w-md mx-auto w-full'
-            : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+            : ACTIVE_GAME_MANIFESTS.length === 2
+              ? 'grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto w-full'
+              : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
         }`}
       >
         {ACTIVE_GAME_MANIFESTS.map((game: GameManifest<unknown>) => {

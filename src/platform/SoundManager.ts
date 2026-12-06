@@ -275,6 +275,24 @@ class SoundService {
       // ignore
     }
   }
+
+  /**
+   * Executes custom Web Audio API synthesis for modular game SFX while respecting
+   * platform mute state and mobile Safari audio-session unlock rules.
+   */
+  public runSynthesized(fn: (ctx: AudioContext) => void): void {
+    if (!this.sfxEnabled) return;
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') {
+        ctx.resume().catch(() => {});
+      }
+      fn(ctx);
+    } catch {
+      // ignore audio synth error
+    }
+  }
 }
 
 export const soundManager = new SoundService();

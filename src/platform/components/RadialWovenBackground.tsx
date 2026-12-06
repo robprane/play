@@ -1,97 +1,50 @@
 import React, { useMemo } from 'react';
-import {
-  RADIAL_PRESETS,
-  buildWovenTilePatternDataUri,
-  generateRadialWovenSvg,
-  prefixSvgIds,
-} from '../RadialWovenLogo';
+import { ResolvedTheme } from '../theme';
+
+interface RadialWovenBackgroundProps {
+  theme: ResolvedTheme;
+}
+
+// Exact concave pentagon path provided by the user (original viewBox 0 0 167 159)
+const CONCAVE_PENTAGON_PATH =
+  'M83.4814 0C106.721 25.5406 135.09 46.3296 166.963 60.7373C150.091 90.247 138.963 123.463 135.103 158.863C118.434 155.425 101.168 153.618 83.4814 153.618C65.7945 153.618 48.5292 155.424 31.8604 158.862C27.9997 123.463 16.8718 90.2469 0 60.7373C31.8726 46.3297 60.2422 25.5406 83.4814 0Z';
+
+function buildPentagonTileDataUri(theme: ResolvedTheme): string {
+  // Staggered 180x180 seamless repeating tile with warm-sunset tinted pentagons
+  // Top-left center (~45,45), bottom-right center (~135,135) -> scale ~0.34 => ~56.8 x 54.1 px
+  const fillPrimary = theme === 'light' ? '#ea7a45' : '#FEA145';
+  const fillSecondary = theme === 'light' ? '#df4e6d' : '#E95D77';
+  const opPrimary = theme === 'light' ? '0.16' : '0.11';
+  const opSecondary = theme === 'light' ? '0.14' : '0.10';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <g transform="translate(16.5 18) scale(0.34)">
+    <path d="${CONCAVE_PENTAGON_PATH}" fill="${fillPrimary}" fill-opacity="${opPrimary}"/>
+  </g>
+  <g transform="translate(106.5 108) scale(0.34)">
+    <path d="${CONCAVE_PENTAGON_PATH}" fill="${fillSecondary}" fill-opacity="${opSecondary}"/>
+  </g>
+</svg>`;
+
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 
 /**
- * Logo-driven animated platform background generated mathematically using the exact
- * radial woven geometry algorithm from svg_logo_workbench.html:
- * 1) Base diagonal panning field of 4/5/6/8-pair woven emblems (subtle monochrome)
- * 2) Cursor-tracking spotlight layer illuminating the scrolling emblems in Warm Sunset gradient
- * 3) Slow rotating 5-pair monumental woven emblem watermark + soft sunset ambient glows
+ * Clean infinite sideways-drifting concave pentagon pattern background.
+ * Zero cursor glow or spotlight overlays.
  */
-export const RadialWovenBackground: React.FC = () => {
-  const { monoTileUrl, gradientTileUrl, watermarkSvg } = useMemo(() => {
-    const monoUrl = buildWovenTilePatternDataUri('mono');
-    const gradUrl = buildWovenTilePatternDataUri('gradient');
-    const rawCenter = generateRadialWovenSvg({
-      ...RADIAL_PRESETS.p5,
-      swRatio: 0.56,
-      gapMult: 1.15,
-      colorMode: 'gradient',
-      c0: '#FEA145',
-      c1: '#F6815C',
-      c2: '#E95D77',
-      gradAngle: 165,
-      size: 512,
-    });
-    return {
-      monoTileUrl: monoUrl,
-      gradientTileUrl: gradUrl,
-      watermarkSvg: prefixSvgIds(rawCenter, 'bg-center'),
-    };
-  }, []);
+export const RadialWovenBackground: React.FC<RadialWovenBackgroundProps> = ({ theme }) => {
+  const tileUrl = useMemo(() => buildPentagonTileDataUri(theme), [theme]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-      {/* Warm Sunset Ambient Glows */}
-      <div
-        className="woven-orb w-[34rem] h-[34rem] -top-36 -left-24 opacity-20"
-        style={{ background: 'radial-gradient(circle, #FEA145 0%, transparent 70%)' }}
-      />
-      <div
-        className="woven-orb w-[38rem] h-[38rem] -bottom-44 -right-28 opacity-20"
-        style={{
-          background: 'radial-gradient(circle, #E95D77 0%, transparent 70%)',
-          animationDelay: '-8s',
-        }}
-      />
-
-      {/* Base Monochromatic Panning Woven Tile Layer */}
-      <div
-        className="woven-pattern-pan absolute inset-0 opacity-[0.065]"
-        style={{
-          backgroundImage: `url("${monoTileUrl}")`,
-          backgroundSize: '288px 288px',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
-          maskImage:
-            'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
-        }}
-      />
-
-      {/* Interactive Cursor Spotlight Layer — Lights Up Woven Emblems in Warm Sunset */}
-      <div
-        className="woven-pattern-pan absolute inset-0 opacity-45"
-        style={{
-          backgroundImage: `url("${gradientTileUrl}")`,
-          backgroundSize: '288px 288px',
-          WebkitMaskImage:
-            'radial-gradient(420px circle at var(--spot-x, 50vw) var(--spot-y, 35vh), #000 0%, rgba(0,0,0,0.45) 45%, transparent 75%)',
-          maskImage:
-            'radial-gradient(420px circle at var(--spot-x, 50vw) var(--spot-y, 35vh), #000 0%, rgba(0,0,0,0.45) 45%, transparent 75%)',
-        }}
-      />
-
-      {/* Soft Cursor Glow Aura */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(560px circle at var(--spot-x, 50vw) var(--spot-y, 35vh), rgba(246, 129, 92, 0.11), rgba(233, 93, 119, 0.05) 45%, transparent 75%)',
-        }}
-      />
-
-      {/* Monumental Slow-Rotating Radial Woven Emblem */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div
-          className="woven-slow-spin w-[min(86vw,78vh)] h-[min(86vw,78vh)] opacity-[0.055]"
-          dangerouslySetInnerHTML={{ __html: watermarkSvg }}
-        />
-      </div>
-    </div>
+    <div
+      aria-hidden="true"
+      className="pentagon-drift pointer-events-none fixed inset-0 z-0"
+      style={{
+        backgroundImage: `url("${tileUrl}")`,
+        backgroundSize: '180px 180px',
+        backgroundRepeat: 'repeat',
+      }}
+    />
   );
 };

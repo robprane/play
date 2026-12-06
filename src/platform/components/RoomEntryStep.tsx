@@ -34,12 +34,12 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="h-9 px-3 rounded-xl bg-white/8 hover:bg-white/14 border border-white/14 text-zinc-200 text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
+            className="play-chip h-9 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
           </button>
-          <h1 className="text-xl sm:text-2xl font-medium text-white">Online Room</h1>
+          <h1 className="play-text text-xl sm:text-2xl font-medium">Online Room</h1>
           <div className="w-16" />
         </div>
 
@@ -52,10 +52,10 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
           <span>Create New Room</span>
         </button>
 
-        <div className="flex items-center gap-3 text-sm text-zinc-400">
-          <div className="h-px flex-1 bg-white/12" />
+        <div className="flex items-center gap-3 text-sm play-text-muted">
+          <div className="h-px flex-1 play-divider-bg" />
           <span>or join by code</span>
-          <div className="h-px flex-1 bg-white/12" />
+          <div className="h-px flex-1 play-divider-bg" />
         </div>
 
         <form onSubmit={handleJoin} className="grid grid-cols-[1fr_auto] gap-2.5">
@@ -64,7 +64,7 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="PLAY-1234"
-            className="bg-zinc-950/75 border border-white/15 focus:border-orange-400 rounded-xl px-4 h-11 text-base font-mono text-white placeholder-zinc-500 focus:outline-none min-w-0"
+            className="play-input rounded-xl px-4 h-11 text-base font-mono min-w-0"
           />
           <button
             type="submit"
@@ -77,29 +77,29 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
         </form>
 
         {recentRooms.length > 0 && (
-          <div className="pt-2 border-t border-white/10 space-y-2.5">
-            <div className="text-sm font-medium text-zinc-400">Recent Rooms</div>
+          <div className="pt-2 border-t play-divider space-y-2.5">
+            <div className="play-text-muted text-sm font-medium">Recent Rooms</div>
             <div className="flex flex-wrap gap-2">
               {recentRooms.map((room) => (
                 <div
                   key={room.roomCode}
-                  className="inline-flex items-center gap-2 bg-zinc-950/65 border border-white/12 hover:border-orange-400/50 rounded-xl pl-2.5 pr-1.5 py-1.5 transition"
+                  className="play-surface inline-flex items-center gap-2 rounded-xl pl-2.5 pr-1.5 py-1.5 transition"
                 >
                   <button
                     type="button"
                     onClick={() => onJoinRoom(room.roomCode)}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-white"
+                    className="play-text inline-flex items-center gap-2 text-sm font-medium"
                   >
                     {room.lastGameId && (
                       <GameIcon gameId={room.lastGameId} className="w-5 h-5 rounded-md shrink-0" />
                     )}
-                    <span className="font-mono text-orange-300">{room.roomCode}</span>
+                    <span className="play-code-text font-mono">{room.roomCode}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteRoomHistory(room.roomCode)}
                     title="Remove"
-                    className="w-6 h-6 rounded-lg text-zinc-400 hover:text-rose-300 hover:bg-rose-500/20 flex items-center justify-center"
+                    className="play-text-muted w-6 h-6 rounded-lg hover:text-rose-400 hover:bg-rose-500/20 flex items-center justify-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

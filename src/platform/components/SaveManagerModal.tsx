@@ -66,7 +66,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     return (
       <div
         key={s.id}
-        className="bg-zinc-950/75 border border-white/12 hover:border-orange-400/45 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3 transition"
+        className="play-surface rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3 transition"
       >
         <div className="grid grid-cols-[auto_1fr] items-center gap-3 min-w-0">
           <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
@@ -87,7 +87,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                       setEditingId(null);
                     }
                   }}
-                  className="flex-1 min-w-0 bg-zinc-900 border border-orange-400 rounded-lg px-2.5 h-8 text-sm text-white focus:outline-none"
+                  className="play-input flex-1 min-w-0 rounded-lg px-2.5 h-8 text-sm"
                 />
                 <button
                   type="button"
@@ -97,25 +97,25 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                     }
                     setEditingId(null);
                   }}
-                  className="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0"
+                  className="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
                 >
                   <Check className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-base font-medium text-white truncate">
+                <span className="play-text text-base font-medium truncate">
                   {s.name}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-white/8 border border-white/12 text-sm text-zinc-100 inline-flex items-center gap-1 shrink-0">
+                <span className="play-chip px-2 py-0.5 rounded-md text-sm inline-flex items-center gap-1 shrink-0">
                   {s.mode === 'webrtc' ? (
                     <>
-                      <Globe className="w-3.5 h-3.5 text-orange-300" />
-                      <span className="font-mono text-orange-200">{s.roomCode || 'Online'}</span>
+                      <Globe className="w-3.5 h-3.5 text-orange-500" />
+                      <span className="play-code-text font-mono">{s.roomCode || 'Online'}</span>
                     </>
                   ) : (
                     <>
-                      <Monitor className="w-3.5 h-3.5 text-amber-300" />
+                      <Monitor className="w-3.5 h-3.5 text-amber-500" />
                       <span>Local</span>
                     </>
                   )}
@@ -123,27 +123,29 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               </div>
             )}
 
-            {/* Visual markers: Player color dots + count + moves + short date */}
-            <div className="flex flex-wrap items-center gap-2.5 text-sm text-slate-300 tabular-nums">
+            <div className="play-text-secondary flex flex-wrap items-center gap-2.5 text-sm tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                <Users className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                 <span>{s.playersConfig.length}</span>
               </span>
 
-              <span className="inline-flex items-center gap-1" title={s.playersConfig.map((p) => p.name).join(', ')}>
+              <span
+                className="inline-flex items-center gap-1"
+                title={s.playersConfig.map((p) => p.name).join(', ')}
+              >
                 {s.playersConfig.slice(0, 6).map((p, idx) => (
                   <span
                     key={idx}
-                    className="w-2.5 h-2.5 rounded-full inline-block ring-1 ring-black/40"
+                    className="w-2.5 h-2.5 rounded-full inline-block ring-1 ring-black/25"
                     style={{ backgroundColor: getPlatformColorMeta(p.color).hex }}
                   />
                 ))}
               </span>
 
-              <span className="text-slate-500">•</span>
+              <span className="play-text-muted">•</span>
               <span>{s.moveHistory.length} moves</span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-400">
+              <span className="play-text-muted">•</span>
+              <span className="play-text-muted">
                 {new Date(s.updatedAt).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
@@ -155,13 +157,12 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
           </div>
         </div>
 
-        {/* Anchored Fixed-Width Action Group */}
         <div className="flex items-center justify-end gap-2 shrink-0">
           {!activeRoomContext && (
             <button
               type="button"
               onClick={() => onResumeLocal(s)}
-              className="w-28 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+              className="w-28 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" />
               <span>Resume</span>
@@ -179,7 +180,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 <span>Load Here</span>
               </button>
             ) : (
-              <span className="text-sm text-slate-400 px-2 whitespace-nowrap">
+              <span className="play-text-muted text-sm px-2 whitespace-nowrap">
                 {activeRoomContext.isHost
                   ? `Needs ${activeRoomContext.connectedCount}+ seats`
                   : 'Host only'}
@@ -193,7 +194,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               setDraftName(s.name);
             }}
             title="Rename"
-            className="w-9 h-9 rounded-xl bg-white/8 hover:bg-white/15 text-slate-300 hover:text-white border border-white/12 flex items-center justify-center shrink-0"
+            className="play-chip w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
           >
             <Edit3 className="w-4 h-4" />
           </button>
@@ -202,7 +203,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
             type="button"
             onClick={() => void onDelete(s.id)}
             title="Delete"
-            className="w-9 h-9 rounded-xl bg-white/8 hover:bg-rose-500/25 text-slate-300 hover:text-rose-200 border border-white/12 flex items-center justify-center shrink-0"
+            className="play-chip w-9 h-9 rounded-xl hover:text-rose-400 flex items-center justify-center shrink-0"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -213,23 +214,23 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
         className="play-glass max-w-3xl w-full max-h-[86dvh] rounded-3xl p-5 sm:p-6 flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3">
+        <div className="flex items-center justify-between gap-3 border-b play-divider pb-3">
           <div className="flex items-center gap-2.5">
-            <FolderOpen className="w-5 h-5 text-amber-300" />
-            <h2 className="text-xl font-medium text-white">Saved Games</h2>
+            <FolderOpen className="w-5 h-5 text-amber-500" />
+            <h2 className="play-text text-xl font-medium">Saved Games</h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/18 text-slate-200 border border-white/15 flex items-center justify-center shrink-0"
+            className="play-chip w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -243,7 +244,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
                 gameFilter === 'all'
                   ? 'bg-orange-400 text-zinc-950 border-orange-300'
-                  : 'bg-zinc-950/70 text-zinc-200 border-white/15 hover:border-white/30'
+                  : 'play-chip'
               }`}
             >
               All
@@ -256,7 +257,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
                   gameFilter === m.id
                     ? 'bg-orange-400 text-zinc-950 border-orange-300'
-                    : 'bg-zinc-950/70 text-zinc-200 border-white/15 hover:border-white/30'
+                    : 'play-chip'
                 }`}
               >
                 {m.title}
@@ -267,14 +268,14 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
         <div className="overflow-y-auto space-y-5 pr-1 flex-1">
           {filtered.length === 0 ? (
-            <div className="text-center py-12 text-indigo-200/70 text-base">
+            <div className="play-text-muted text-center py-12 text-base">
               No saved games yet.
             </div>
           ) : (
             <>
               {autosaves.length > 0 && (
                 <section className="space-y-2">
-                  <h3 className="text-sm font-medium text-emerald-300 uppercase tracking-wider">
+                  <h3 className="text-sm font-medium text-emerald-500 uppercase tracking-wider">
                     Autosaves ({autosaves.length})
                   </h3>
                   <div className="space-y-2">{autosaves.map(renderCard)}</div>
@@ -283,7 +284,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
               {manuals.length > 0 && (
                 <section className="space-y-2">
-                  <h3 className="text-sm font-medium text-amber-300 uppercase tracking-wider">
+                  <h3 className="text-sm font-medium text-amber-500 uppercase tracking-wider">
                     Manual Saves ({manuals.length})
                   </h3>
                   <div className="space-y-2">{manuals.map(renderCard)}</div>

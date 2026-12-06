@@ -32,7 +32,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onCancel}
     >
       <div
@@ -40,28 +40,28 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-amber-200">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-            <h3 className="text-lg font-medium text-white">Active Match In Progress</h3>
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
+            <h3 className="play-text text-lg font-medium">Active Match In Progress</h3>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0"
+            className="play-chip w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="bg-zinc-950/75 border border-white/12 rounded-2xl p-3 flex items-center gap-3">
+        <div className="play-surface rounded-2xl p-3 flex items-center gap-3">
           <GameIcon gameId={existingAutosave.gameId} className="w-10 h-10 rounded-xl shrink-0" />
           <div className="min-w-0 text-sm space-y-0.5">
-            <div className="text-white font-medium truncate">
+            <div className="play-text font-medium truncate">
               {existingAutosave.playersConfig.map((p) => p.name).join(', ')}
             </div>
-            <div className="text-zinc-400 flex items-center gap-2 tabular-nums">
+            <div className="play-text-muted flex items-center gap-2 tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-orange-300" />
+                <Users className="w-3.5 h-3.5 text-orange-500" />
                 {existingAutosave.playersConfig.length}
               </span>
               <span>•</span>
@@ -69,7 +69,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
               {existingAutosave.roomCode && (
                 <>
                   <span>•</span>
-                  <span className="font-mono text-orange-300">{existingAutosave.roomCode}</span>
+                  <span className="play-code-text font-mono">{existingAutosave.roomCode}</span>
                 </>
               )}
             </div>
@@ -77,14 +77,14 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-sm text-zinc-300 font-medium">
+          <label className="play-text-secondary block text-sm font-medium">
             Save slot name if archiving
           </label>
           <input
             type="text"
             value={manualName}
             onChange={(e) => setManualName(e.target.value)}
-            className="w-full bg-zinc-950/75 border border-white/15 rounded-xl px-3 h-10 text-sm sm:text-base text-white focus:outline-none focus:border-orange-400"
+            className="play-input w-full rounded-xl px-3 h-10 text-sm sm:text-base"
           />
         </div>
 
@@ -92,7 +92,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
           <button
             type="button"
             onClick={() => onSaveToManualAndProceed(manualName)}
-            className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
+            className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
             <Archive className="w-4 h-4 shrink-0" />
             <span>Archive & Start New Match</span>
@@ -101,7 +101,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
           <button
             type="button"
             onClick={onResumeExisting}
-            className="w-full h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
+            className="w-full h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow whitespace-nowrap"
           >
             <Play className="w-4 h-4 fill-current shrink-0" />
             <span>Resume Existing Match</span>
@@ -110,7 +110,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
           <button
             type="button"
             onClick={onOverwriteAndProceed}
-            className="w-full h-10 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-medium text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            className="w-full h-10 px-4 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-500 font-medium text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Trash2 className="w-4 h-4 shrink-0" />
             <span>Overwrite Autosave</span>

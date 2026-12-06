@@ -30,20 +30,20 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
           alt="PLAY"
           width={80}
           height={80}
-          className="w-20 h-20 drop-shadow-[0_10px_28px_rgba(246,129,92,0.35)]"
+          className="w-20 h-20"
         />
 
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
+          <h1 className="play-text text-2xl sm:text-3xl font-medium tracking-tight">
             {pendingRoomCode ? `Join ${pendingRoomCode}` : "Who's playing?"}
           </h1>
-          <p className="text-sm text-zinc-400">
+          <p className="play-text-muted text-sm">
             Choose a nickname visible to other players
           </p>
         </div>
 
         <div className="w-full relative">
-          <User className="w-5 h-5 text-orange-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <User className="w-5 h-5 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             maxLength={24}
@@ -51,7 +51,7 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your nickname"
-            className="w-full bg-zinc-950/75 border border-white/15 focus:border-orange-400 rounded-2xl pl-11 pr-4 py-3 text-base text-white placeholder-zinc-500 focus:outline-none"
+            className="play-input w-full rounded-2xl pl-11 pr-4 py-3 text-base"
           />
         </div>
 

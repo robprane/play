@@ -16,6 +16,7 @@ import {
 } from './platform/SaveRepository';
 import { computeCombinedSeed, computeStartingPlayerIndex } from './platform/SeededRNG';
 import { soundManager } from './platform/SoundManager';
+import { usePlatformTheme } from './platform/theme';
 import { AutosaveConflictModal } from './platform/components/AutosaveConflictModal';
 import { BoardReactionsOverlay } from './platform/components/BoardReactionsOverlay';
 import { GameOptionsStep } from './platform/components/GameOptionsStep';
@@ -110,6 +111,8 @@ function createNeutralDefaultPlayers(
 }
 
 export const App: React.FC = () => {
+  const { preference: themePreference, resolvedTheme, setPreference: setThemePreference } =
+    usePlatformTheme();
   const [profile, setProfile] = useState<UserProfile>(() => authProvider.getProfile());
   const [screen, setScreen] = useState<WizardScreen>(() => parseInitialScreen());
 
@@ -156,7 +159,6 @@ export const App: React.FC = () => {
     nonce: number;
   } | null>(null);
 
-  const shellRef = useRef<HTMLDivElement | null>(null);
   const roomAreaRef = useRef<HTMLDivElement | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const gameBridgeRef = useRef<ActiveGameBridge | null>(null);
@@ -761,26 +763,18 @@ export const App: React.FC = () => {
 
   const unfinishedSaves = saves.filter((s) => !s.isFinished);
 
-  const handleShellPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (insideGameTheme || !shellRef.current) return;
-    shellRef.current.style.setProperty('--spot-x', `${e.clientX}px`);
-    shellRef.current.style.setProperty('--spot-y', `${e.clientY}px`);
-  };
-
   return (
     <>
       {activeSave ? (
         renderActiveGame()
       ) : (
         <div
-          ref={shellRef}
-          onPointerMove={handleShellPointerMove}
           className={`app-dvh w-screen overflow-y-auto overflow-x-hidden flex flex-col relative ${
             insideGameTheme ? selectedManifest.themeClass : 'platform-shell'
           }`}
         >
-          {/* Logo-Driven Animated Background ONLY on Platform Shell */}
-          {!insideGameTheme && <RadialWovenBackground />}
+          {/* Concave Pentagon Looping Drift Background ONLY on Platform Shell */}
+          {!insideGameTheme && <RadialWovenBackground theme={resolvedTheme} />}
 
           {/* Persistent Top Bar */}
           <PlatformTopBar
@@ -789,6 +783,8 @@ export const App: React.FC = () => {
             inRoom={inRoomSetup}
             roomCode={activeRoomCode}
             savesCount={saves.length}
+            themePreference={themePreference}
+            onChangeTheme={setThemePreference}
             canInstallPwa={Boolean(deferredInstallPrompt)}
             onInstallPwa={() => {
               if (!deferredInstallPrompt) return;

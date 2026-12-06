@@ -43,6 +43,7 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
         </div>
         <div className="flex items-center gap-2">
           <button
+            data-reaction-target="rules-btn"
             type="button"
             onClick={() => setShowRules(true)}
             className="h-9 px-3 rounded-lg game-control game-accent-text text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -50,7 +51,10 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
             <BookOpen className="w-4 h-4 game-accent-text" />
             <span>{t('setup.rules')}</span>
           </button>
-          <span className="h-9 px-3 rounded-lg game-accent-badge text-sm font-medium inline-flex items-center tabular-nums whitespace-nowrap">
+          <span
+            data-reaction-target="f4-summary-badge"
+            className="h-9 px-3 rounded-lg game-accent-badge text-sm font-medium inline-flex items-center tabular-nums whitespace-nowrap"
+          >
             {t('setup.summary', {
               width: safeCfg.width,
               height: safeCfg.height,

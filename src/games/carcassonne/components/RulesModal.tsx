@@ -400,6 +400,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
     return (
       <section
         key={guide.deck}
+        data-reaction-target={`rules:carc:${guide.deck}`}
         className={`rounded-2xl border p-4 sm:p-5 transition ${
           isDisabledSection
             ? 'game-surface opacity-75'
@@ -490,6 +491,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
       onClose={onClose}
     >
           <section
+            data-reaction-target="rules:carc:base"
             className={`rounded-2xl border p-4 sm:p-5 ${
               inGameMode ? 'game-accent-card shadow-lg' : 'game-surface'
             }`}

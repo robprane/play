@@ -198,6 +198,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
 
           {isHost ? (
             <button
+              data-reaction-target="start-match-btn"
               type="button"
               disabled={!canStartMatch}
               onClick={onStartGame}
@@ -484,6 +485,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
         {isHost && players.length < manifest.maxPlayers && (
           <div className="pt-2 border-t game-divider grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
+              data-reaction-target="add-human-btn"
               type="button"
               onClick={() => addPlayerSlot(false)}
               className="h-10 rounded-xl game-control text-sky-700 dark:text-sky-200 border-sky-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
@@ -492,6 +494,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               <span>{t('players.addHuman')}</span>
             </button>
             <button
+              data-reaction-target="add-bot-btn"
               type="button"
               onClick={() => addPlayerSlot(true)}
               className="h-10 rounded-xl game-control text-purple-700 dark:text-purple-200 border-purple-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"

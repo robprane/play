@@ -83,7 +83,14 @@ export interface RoomHistoryEntry {
 }
 
 export type ReactionAnchor =
-  | { scope: 'lobby-card'; targetId: string; x: number; y: number }
+  | {
+      scope: 'lobby-card';
+      targetId: string;
+      fallbackTargetId?: string;
+      contextKey?: 'rules';
+      x: number;
+      y: number;
+    }
   | { scope: 'board-normalized'; x: number; y: number }
   | { scope: 'board-world'; x: number; y: number };
 

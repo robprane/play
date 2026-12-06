@@ -608,3 +608,24 @@ canvas {
   -webkit-user-select: text;
   -webkit-touch-callout: default;
 }
+
+@keyframes reactionTargetPing {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.72);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(249, 115, 22, 0.16);
+  }
+}
+
+[data-reaction-ping="true"] {
+  animation: reactionTargetPing 1.15s ease-in-out infinite;
+  border-color: rgba(249, 115, 22, 0.9) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reaction-ping="true"] {
+    animation: none !important;
+  }
+}

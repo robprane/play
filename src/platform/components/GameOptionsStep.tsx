@@ -53,6 +53,7 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
 
         {isHost ? (
           <button
+            data-reaction-target="options-next-btn"
             type="button"
             onClick={onNext}
             className="h-10 min-w-[8.5rem] px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"

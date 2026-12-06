@@ -1104,6 +1104,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           )}
 
           <button
+            data-reaction-target="menu-btn"
             onClick={() => {
               pushHistoryGuard('settings_modal');
               setShowSettingsModal(true);

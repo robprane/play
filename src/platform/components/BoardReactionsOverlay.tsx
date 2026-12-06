@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { BookOpen, MessageCircle, Send, X } from 'lucide-react';
 import { PlatformMessageKey, useI18n } from '../i18n';
 import { BoardReaction, ReactionAnchor } from '../types';
+
+export const OPEN_REACTION_EVENT = 'play:open-reaction-at';
 
 export interface ReactionScreenPoint {
   x: number;
   y: number;
   visible?: boolean;
+  viaFallback?: boolean;
+  fallbackEl?: HTMLElement | null;
 }
 
 export function resolveDomReactionAnchor(
@@ -25,9 +29,19 @@ export function resolveDomReactionAnchor(
         const tRect = targetEl.getBoundingClientRect();
         const nx = Math.max(0.04, Math.min(0.96, (clientX - tRect.left) / Math.max(1, tRect.width)));
         const ny = Math.max(0.04, Math.min(0.96, (clientY - tRect.top) / Math.max(1, tRect.height)));
+        const fallbackTargetId =
+          targetEl.closest('[data-reaction-fallback-target]')?.getAttribute(
+            'data-reaction-fallback-target'
+          ) || undefined;
+        const rawContext = targetEl
+          .closest('[data-reaction-context]')
+          ?.getAttribute('data-reaction-context');
+        const contextKey = rawContext === 'rules' ? 'rules' : undefined;
         return {
           scope: 'lobby-card',
           targetId,
+          ...(fallbackTargetId ? { fallbackTargetId } : {}),
+          ...(contextKey ? { contextKey } : {}),
           x: nx,
           y: ny,
         };
@@ -49,6 +63,19 @@ function findReactionTargetElement(targetId: string): HTMLElement | null {
     if (el.getAttribute('data-reaction-target') === targetId) {
       return el as HTMLElement;
     }
+  }
+  return null;
+}
+
+function findFallbackTargetElement(fallbackList: string | undefined): HTMLElement | null {
+  if (!fallbackList) return null;
+  const ids = fallbackList
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const id of ids) {
+    const el = findReactionTargetElement(id);
+    if (el) return el;
   }
   return null;
 }
@@ -121,34 +148,61 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   const [customText, setCustomText] = useState('');
   const pickerOpenedAtRef = useRef(0);
   const bubbleNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const badgeNodesRef = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const pingedElementsRef = useRef<Set<HTMLElement>>(new Set());
   const reactionsRef = useRef(reactions);
   reactionsRef.current = reactions;
   const resolveAnchorRef = useRef(resolveAnchorPosition);
   resolveAnchorRef.current = resolveAnchorPosition;
 
-  const computeScreenPoint = useCallback(
+  const computeViewportPoint = useCallback(
     (reaction: BoardReaction, rect: DOMRect): ReactionScreenPoint | null => {
       if (resolveAnchorRef.current) {
         const custom = resolveAnchorRef.current(reaction.anchor, rect);
-        if (custom) return custom;
+        if (custom) {
+          return {
+            x: rect.left + custom.x,
+            y: rect.top + custom.y,
+            visible: custom.visible,
+            viaFallback: false,
+          };
+        }
       }
       if (reaction.anchor.scope === 'lobby-card') {
         const target = findReactionTargetElement(reaction.anchor.targetId);
-        if (!target) {
-          return { x: 0, y: 0, visible: false };
+        if (target) {
+          const tRect = target.getBoundingClientRect();
+          const vx = tRect.left + reaction.anchor.x * tRect.width;
+          const vy = tRect.top + reaction.anchor.y * tRect.height;
+          const clipEl = target.closest('[data-reaction-scroll-clip="true"]');
+          if (clipEl) {
+            const cRect = clipEl.getBoundingClientRect();
+            if (vy < cRect.top - 10 || vy > cRect.bottom + 10) {
+              return { x: vx, y: vy, visible: false, viaFallback: false };
+            }
+          }
+          return { x: vx, y: vy, visible: true, viaFallback: false };
         }
-        const tRect = target.getBoundingClientRect();
-        return {
-          x: tRect.left - rect.left + reaction.anchor.x * tRect.width,
-          y: tRect.top - rect.top + reaction.anchor.y * tRect.height,
-          visible: true,
-        };
+
+        const fallbackEl = findFallbackTargetElement(reaction.anchor.fallbackTargetId);
+        if (fallbackEl) {
+          const fRect = fallbackEl.getBoundingClientRect();
+          return {
+            x: fRect.left + fRect.width * 0.5,
+            y: fRect.top + Math.min(8, fRect.height * 0.15),
+            visible: true,
+            viaFallback: true,
+            fallbackEl,
+          };
+        }
+        return { x: 0, y: 0, visible: false, viaFallback: false };
       }
       if (reaction.anchor.scope === 'board-normalized') {
         return {
-          x: reaction.anchor.x * rect.width,
-          y: reaction.anchor.y * rect.height,
+          x: rect.left + reaction.anchor.x * rect.width,
+          y: rect.top + reaction.anchor.y * rect.height,
           visible: true,
+          viaFallback: false,
         };
       }
       return null;
@@ -156,39 +210,72 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     []
   );
 
+  const clearUnusedPings = useCallback((activeSet: Set<HTMLElement>) => {
+    for (const prevEl of Array.from(pingedElementsRef.current)) {
+      if (!activeSet.has(prevEl)) {
+        prevEl.removeAttribute('data-reaction-ping');
+        pingedElementsRef.current.delete(prevEl);
+      }
+    }
+    for (const nextEl of activeSet) {
+      if (!pingedElementsRef.current.has(nextEl)) {
+        nextEl.setAttribute('data-reaction-ping', 'true');
+        pingedElementsRef.current.add(nextEl);
+      }
+    }
+  }, []);
+
   const syncBubblePositions = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const activeFallbackEls = new Set<HTMLElement>();
+
     for (const r of reactionsRef.current) {
       const node = bubbleNodesRef.current.get(r.id);
+      const badge = badgeNodesRef.current.get(r.id);
+      const pt = computeViewportPoint(r, rect);
+      if (pt?.viaFallback && pt.visible !== false && pt.fallbackEl) {
+        activeFallbackEls.add(pt.fallbackEl);
+      }
+      if (badge) {
+        badge.style.display = pt?.viaFallback ? 'inline-flex' : 'none';
+      }
       if (!node) continue;
-      const pt = computeScreenPoint(r, rect);
       if (!pt || pt.visible === false) {
         node.style.visibility = 'hidden';
       } else {
+        const clampedX = Math.max(24, Math.min(vw - 230, pt.x));
+        const clampedY = Math.max(54, Math.min(vh - 14, pt.y));
         node.style.visibility = 'visible';
-        node.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
+        node.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
       }
     }
-  }, [computeScreenPoint]);
+    clearUnusedPings(activeFallbackEls);
+  }, [computeViewportPoint, clearUnusedPings]);
 
   useLayoutEffect(() => {
-    if (reactions.length > 0) {
-      syncBubblePositions();
-    }
+    syncBubblePositions();
   }, [reactions, syncBubblePositions]);
 
   useEffect(() => {
-    if (reactions.length === 0) return undefined;
+    if (reactions.length === 0) {
+      clearUnusedPings(new Set());
+      return undefined;
+    }
     let rafId = 0;
     const tick = () => {
       syncBubblePositions();
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [reactions.length, syncBubblePositions]);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      clearUnusedPings(new Set());
+    };
+  }, [reactions.length, syncBubblePositions, clearUnusedPings]);
 
   useEffect(() => {
     if (!externalPickerRequest) return;
@@ -211,21 +298,36 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalPickerRequest]);
 
-  const openPickerAtClientPoint = (clientX: number, clientY: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    window.getSelection?.()?.removeAllRanges?.();
-    const rect = el.getBoundingClientRect();
-    const anchor =
-      screenToAnchor?.(clientX, clientY, rect) ??
-      resolveDomReactionAnchor(clientX, clientY, rect);
-    setPickMode(false);
-    pickerOpenedAtRef.current = Date.now();
-    setPickerState({
-      anchor,
-      clientPos: { x: clientX, y: clientY },
-    });
-  };
+  const openPickerAtClientPoint = useCallback(
+    (clientX: number, clientY: number) => {
+      const el = containerRef.current;
+      if (!el) return;
+      window.getSelection?.()?.removeAllRanges?.();
+      const rect = el.getBoundingClientRect();
+      const anchor =
+        screenToAnchor?.(clientX, clientY, rect) ??
+        resolveDomReactionAnchor(clientX, clientY, rect);
+      setPickMode(false);
+      pickerOpenedAtRef.current = Date.now();
+      setPickerState({
+        anchor,
+        clientPos: { x: clientX, y: clientY },
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [screenToAnchor]
+  );
+
+  useEffect(() => {
+    const onOpenEvent = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ clientX: number; clientY: number }>;
+      if (customEv.detail && typeof customEv.detail.clientX === 'number') {
+        openPickerAtClientPoint(customEv.detail.clientX, customEv.detail.clientY);
+      }
+    };
+    window.addEventListener(OPEN_REACTION_EVENT, onOpenEvent);
+    return () => window.removeEventListener(OPEN_REACTION_EVENT, onOpenEvent);
+  }, [openPickerAtClientPoint]);
 
   const handleSend = (kind: 'emoji' | 'phrase' | 'text', content: string) => {
     if (!pickerState) return;
@@ -351,12 +453,109 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     return createPortal(content, document.body);
   })();
 
+  const bubblesLayer = (() => {
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const content = (
+      <div
+        data-reaction-overlay="true"
+        className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
+      >
+        {reactions.map((r) => {
+          const pt = rect ? computeViewportPoint(r, rect) : null;
+          const isVisible = Boolean(pt && pt.visible !== false);
+          const clampedX = pt ? Math.max(24, Math.min(vw - 230, pt.x)) : -9999;
+          const clampedY = pt ? Math.max(54, Math.min(vh - 14, pt.y)) : -9999;
+          const hasRulesContext = r.anchor.scope === 'lobby-card' && r.anchor.contextKey === 'rules';
+
+          return (
+            <div
+              key={r.id}
+              ref={(el) => {
+                if (el) {
+                  bubbleNodesRef.current.set(r.id, el);
+                } else {
+                  bubbleNodesRef.current.delete(r.id);
+                }
+              }}
+              style={{
+                left: 0,
+                top: 0,
+                willChange: 'transform',
+                visibility: isVisible ? 'visible' : 'hidden',
+                transform: pt
+                  ? `translate3d(${clampedX}px, ${clampedY}px, 0)`
+                  : 'translate3d(-9999px, -9999px, 0)',
+              }}
+              className="pointer-events-none fixed"
+            >
+              <div style={{ transform: 'translate(-20px, calc(-100% - 8px))' }}>
+                <div className="animate-reaction-bubble">
+                  <div
+                    className="relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[240px]"
+                    style={{ borderColor: r.colorHex }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: r.colorHex }}
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-sm play-text-muted leading-none truncate">
+                          {r.senderName}
+                        </span>
+                        {hasRulesContext && (
+                          <span
+                            ref={(el) => {
+                              if (el) {
+                                badgeNodesRef.current.set(r.id, el);
+                              } else {
+                                badgeNodesRef.current.delete(r.id);
+                              }
+                            }}
+                            style={{ display: pt?.viaFallback ? 'inline-flex' : 'none' }}
+                            className="items-center gap-1 px-1.5 py-0.5 rounded-md play-accent-pill text-sm font-medium leading-none shrink-0"
+                          >
+                            <BookOpen className="w-3 h-3 shrink-0" />
+                            <span>{t('reactions.context.rules')}</span>
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={`leading-snug mt-0.5 break-words ${
+                          r.kind === 'emoji'
+                            ? 'text-2xl leading-none py-0.5'
+                            : 'text-sm sm:text-base font-medium play-text'
+                        }`}
+                      >
+                        {r.content}
+                      </div>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1.5 left-3.5 w-3 h-3 rotate-45 play-glass border-r-2 border-b-2"
+                      style={{ borderColor: r.colorHex }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+
+    if (typeof document === 'undefined') return null;
+    return createPortal(content, document.body);
+  })();
+
   return (
     <div
       ref={containerRef}
       data-reaction-overlay="true"
-      className={`no-touch-select absolute inset-0 z-25 ${
-        pickMode ? 'pointer-events-auto cursor-crosshair bg-slate-950/25' : 'pointer-events-none'
+      data-reaction-overlay-active="true"
+      className={`no-touch-select fixed inset-0 z-25 pointer-events-none ${
+        pickMode ? '!pointer-events-auto cursor-crosshair bg-slate-950/25' : ''
       }`}
       onClick={(e) => {
         if (!pickMode) return;
@@ -365,7 +564,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
       }}
     >
       {pickMode && (
-        <div className="pointer-events-auto absolute top-3 left-1/2 -translate-x-1/2 play-glass border-cyan-500/60 play-text px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+        <div className="pointer-events-auto fixed top-16 left-1/2 -translate-x-1/2 z-[61] play-glass border-cyan-500/60 play-text px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium whitespace-nowrap shadow-xl">
           <span>{t('reactions.pickHint')}</span>
           <button
             type="button"
@@ -380,59 +579,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
         </div>
       )}
 
-      {reactions.map((r) => {
-        const pt = rect ? computeScreenPoint(r, rect) : null;
-        const isVisible = Boolean(pt && pt.visible !== false);
-
-        return (
-          <div
-            key={r.id}
-            ref={(el) => {
-              if (el) {
-                bubbleNodesRef.current.set(r.id, el);
-              } else {
-                bubbleNodesRef.current.delete(r.id);
-              }
-            }}
-            style={{
-              left: 0,
-              top: 0,
-              willChange: 'transform',
-              visibility: isVisible ? 'visible' : 'hidden',
-              transform: pt
-                ? `translate3d(${pt.x}px, ${pt.y}px, 0)`
-                : 'translate3d(-9999px, -9999px, 0)',
-            }}
-            className="pointer-events-none absolute z-30"
-          >
-            <div className="animate-reaction-bubble">
-              <div
-                className="relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[230px]"
-                style={{ borderColor: r.colorHex }}
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: r.colorHex }}
-                />
-                <div className="min-w-0">
-                  <div className="text-sm play-text-muted leading-none truncate">
-                    {r.senderName}
-                  </div>
-                  <div
-                    className={`leading-snug mt-0.5 break-words ${
-                      r.kind === 'emoji'
-                        ? 'text-2xl leading-none py-0.5'
-                        : 'text-sm sm:text-base font-medium play-text'
-                    }`}
-                  >
-                    {r.content}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      {bubblesLayer}
 
       {pickerModal}
 

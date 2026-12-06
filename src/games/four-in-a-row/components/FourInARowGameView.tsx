@@ -519,6 +519,7 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
           )}
 
           <button
+            data-reaction-target="menu-btn"
             type="button"
             onClick={() => setShowSettingsModal(true)}
             className="cursor-pointer relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl game-control text-sm font-medium transition"

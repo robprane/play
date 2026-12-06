@@ -2,6 +2,7 @@
 @custom-variant hover (&:hover);
 
 @layer base {
+
   b,
   strong,
   th,
@@ -142,6 +143,7 @@ canvas {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -153,10 +155,13 @@ canvas {
 
 @keyframes pentagonDrift {
   0% {
-    background-position: 0px 0px;
+    mask-position: 0px 0px;
+    -webkit-mask-position: 0px 0px;
   }
+
   100% {
-    background-position: -180px 0px;
+    mask-position: calc(var(--pentagon-tile-w, 64px) * -3) calc(var(--pentagon-tile-h, 110.85px) * -2);
+    -webkit-mask-position: calc(var(--pentagon-tile-w, 64px) * -3) calc(var(--pentagon-tile-h, 110.85px) * -2);
   }
 }
 
@@ -299,14 +304,17 @@ canvas {
     opacity: 0;
     transform: translate(-50%, -85%) scale(0.65);
   }
+
   18% {
     opacity: 1;
     transform: translate(-50%, -110%) scale(1.06);
   }
+
   80% {
     opacity: 1;
     transform: translate(-50%, -122%) scale(1);
   }
+
   100% {
     opacity: 0;
     transform: translate(-50%, -145%) scale(0.92);

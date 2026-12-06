@@ -63,7 +63,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
     >
       {/* Room Code + Copy Link */}
       <div className="flex items-center gap-2.5 flex-wrap">
-        <div className="px-3 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 inline-flex items-center font-mono text-sm font-medium text-cyan-200 tracking-wide">
+        <div className="px-3 h-9 rounded-xl bg-orange-400/15 border border-orange-400/40 inline-flex items-center font-mono text-sm font-medium text-orange-200 tracking-wide">
           {roomCode}
         </div>
         <button
@@ -71,8 +71,8 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
           onClick={handleCopy}
           className={`w-32 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
             copied
-              ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-              : 'bg-white/10 hover:bg-white/16 border-white/20 text-white'
+              ? 'bg-emerald-500 border-emerald-400 text-zinc-950'
+              : 'bg-white/10 hover:bg-white/16 border-white/18 text-white'
           }`}
         >
           {copied ? <Check className="w-4 h-4 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
@@ -90,7 +90,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
               className={`h-8 px-2.5 rounded-lg border text-sm font-medium inline-flex items-center gap-1.5 ${
                 peerIsHost
                   ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
-                  : 'bg-white/8 border-white/15 text-slate-200'
+                  : 'bg-white/8 border-white/14 text-zinc-200'
               }`}
             >
               {peerIsHost && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
@@ -103,7 +103,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
                   type="button"
                   onClick={() => onTransferHost(peer.peerId)}
                   title="Make Host"
-                  className="ml-0.5 p-0.5 rounded hover:bg-amber-500/30 text-slate-400 hover:text-amber-300"
+                  className="ml-0.5 p-0.5 rounded hover:bg-amber-500/30 text-zinc-400 hover:text-amber-300"
                 >
                   <Crown className="w-3.5 h-3.5" />
                 </button>
@@ -121,8 +121,8 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
           title="Place a reaction bubble anywhere (or right-click / long-press)"
           className={`w-28 h-9 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
             reactionPickMode
-              ? 'bg-amber-400 border-amber-300 text-slate-950'
-              : 'bg-white/10 hover:bg-white/16 border-white/20 text-white'
+              ? 'bg-amber-400 border-amber-300 text-zinc-950'
+              : 'bg-white/10 hover:bg-white/16 border-white/18 text-white'
           }`}
         >
           {reactionPickMode ? (
@@ -132,7 +132,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
             </>
           ) : (
             <>
-              <MessageCircle className="w-4 h-4 text-cyan-300 shrink-0" />
+              <MessageCircle className="w-4 h-4 text-orange-300 shrink-0" />
               <span>React</span>
             </>
           )}

@@ -38,15 +38,15 @@ export const ModeStep: React.FC<ModeStepProps> = ({
             className="play-card rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 group"
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 flex items-center justify-center shadow-lg shrink-0">
                 <Monitor className="w-7 h-7" />
               </div>
-              <ArrowRight className="w-5 h-5 text-indigo-300 group-hover:text-cyan-300 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-5 h-5 text-zinc-400 group-hover:text-orange-300 group-hover:translate-x-1 transition-transform" />
             </div>
 
             <div className="space-y-1.5">
               <h2 className="text-2xl font-medium text-white">Local Play</h2>
-              <p className="text-sm sm:text-base text-indigo-200/80">
+              <p className="text-sm sm:text-base text-zinc-400">
                 Solo vs AI or pass-and-play on one device
               </p>
             </div>
@@ -59,25 +59,24 @@ export const ModeStep: React.FC<ModeStepProps> = ({
             className="play-card rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 group"
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 text-zinc-950 flex items-center justify-center shadow-lg shrink-0">
                 <Globe className="w-7 h-7" />
               </div>
-              <ArrowRight className="w-5 h-5 text-indigo-300 group-hover:text-cyan-300 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-5 h-5 text-zinc-400 group-hover:text-rose-300 group-hover:translate-x-1 transition-transform" />
             </div>
 
             <div className="space-y-1.5">
               <h2 className="text-2xl font-medium text-white">Online Room</h2>
-              <p className="text-sm sm:text-base text-indigo-200/80">
+              <p className="text-sm sm:text-base text-zinc-400">
                 Create or join a live lobby with friends
               </p>
             </div>
           </button>
         </div>
 
-        {/* Compact Continue Strip (NO duplicate Saves button) */}
         {recentUnfinished.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-base font-medium text-indigo-200 px-1">
+            <h2 className="text-base font-medium text-zinc-300 px-1">
               Resume Recent
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -93,9 +92,9 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                       <div className="text-base font-medium text-white truncate">
                         {manifest?.title || s.gameId}
                       </div>
-                      <div className="text-sm text-indigo-200/75 flex items-center gap-2 truncate tabular-nums">
+                      <div className="text-sm text-zinc-400 flex items-center gap-2 truncate tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                          <Users className="w-3.5 h-3.5 text-orange-300 shrink-0" />
                           {s.playersConfig.length}
                         </span>
                         <span>•</span>
@@ -103,7 +102,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                         {s.roomCode && (
                           <>
                             <span>•</span>
-                            <span className="text-cyan-300 font-mono truncate">{s.roomCode}</span>
+                            <span className="text-orange-300 font-mono truncate">{s.roomCode}</span>
                           </>
                         )}
                       </div>
@@ -113,7 +112,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                         type="button"
                         onClick={() => onResumeSave(s)}
                         title="Resume"
-                        className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0"
+                        className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
                       >
                         <Play className="w-4 h-4 fill-current" />
                       </button>
@@ -121,7 +120,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                         type="button"
                         onClick={() => onDeleteSave(s.id)}
                         title="Delete"
-                        className="w-9 h-9 rounded-xl bg-white/8 hover:bg-rose-500/30 text-slate-300 hover:text-rose-200 border border-white/10 flex items-center justify-center shrink-0"
+                        className="w-9 h-9 rounded-xl bg-white/8 hover:bg-rose-500/30 text-zinc-300 hover:text-rose-200 border border-white/10 flex items-center justify-center shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -24,6 +24,7 @@ import { IdentityStep } from './platform/components/IdentityStep';
 import { ModeStep } from './platform/components/ModeStep';
 import { PlatformTopBar } from './platform/components/PlatformTopBar';
 import { GameAIPreset, PlayersStep } from './platform/components/PlayersStep';
+import { RadialWovenBackground } from './platform/components/RadialWovenBackground';
 import { RoomBanner } from './platform/components/RoomBanner';
 import { RoomEntryStep } from './platform/components/RoomEntryStep';
 import { SaveManagerModal } from './platform/components/SaveManagerModal';
@@ -778,22 +779,8 @@ export const App: React.FC = () => {
             insideGameTheme ? selectedManifest.themeClass : 'platform-shell'
           }`}
         >
-          {/* Bright Animated Background Layers ONLY on Platform Shell */}
-          {!insideGameTheme && (
-            <>
-              <div className="platform-bg-pattern" aria-hidden="true" />
-              <div className="platform-bg-spotlight" aria-hidden="true" />
-              <div
-                className="platform-bg-orb w-80 h-80 -top-24 -left-20 bg-indigo-500/20"
-                aria-hidden="true"
-              />
-              <div
-                className="platform-bg-orb w-96 h-96 -bottom-32 -right-24 bg-fuchsia-500/15"
-                style={{ animationDelay: '-7s' }}
-                aria-hidden="true"
-              />
-            </>
-          )}
+          {/* Logo-Driven Animated Background ONLY on Platform Shell */}
+          {!insideGameTheme && <RadialWovenBackground />}
 
           {/* Persistent Top Bar */}
           <PlatformTopBar

@@ -30,7 +30,7 @@ body,
   padding: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background-color: #0e0c24;
+  background-color: #141518;
   color: #f8fafc;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
@@ -55,7 +55,7 @@ select:not(:disabled) {
 
 button:not(:disabled):hover,
 [role="button"]:not(:disabled):hover {
-  filter: brightness(1.09);
+  filter: brightness(1.08);
 }
 
 button:not(:disabled):active,
@@ -91,97 +91,87 @@ canvas {
 }
 
 /* ============================================================================
-   PLATFORM SHELL — Bright Animated Arcade Theme (Hyperplexed-inspired)
+   PLATFORM SHELL — Dark Studio & Warm Sunset Woven Logo Aesthetic
    ============================================================================ */
 
-@keyframes playBgPan {
+@keyframes wovenPatternPan {
   0% {
     background-position: 0px 0px;
   }
   100% {
-    background-position: -144px -144px;
+    background-position: -288px -288px;
   }
 }
 
-@keyframes playOrbFloat {
+@keyframes wovenSlowSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes wovenOrbFloat {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(28px, -18px, 0) scale(1.07);
+    transform: translate3d(28px, -18px, 0) scale(1.08);
   }
 }
 
 .platform-shell {
   position: relative;
   background:
-    radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.42) 0%, transparent 45%),
-    radial-gradient(circle at 86% 22%, rgba(236, 72, 153, 0.28) 0%, transparent 46%),
-    radial-gradient(circle at 55% 88%, rgba(6, 182, 212, 0.28) 0%, transparent 50%),
-    linear-gradient(140deg, #0d0b22 0%, #191442 50%, #241046 100%);
+    radial-gradient(circle at 18% 15%, rgba(254, 161, 69, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(233, 93, 119, 0.09) 0%, transparent 48%),
+    linear-gradient(155deg, #111216 0%, #15161b 52%, #1a151c 100%);
   color: #f8fafc;
 }
 
-.platform-bg-pattern {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.22;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cg fill='none' stroke='%23c4b5fd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 16c1.5 9 6.5 14 15.5 15.5-9 1.5-14 6.5-15.5 15.5-1.5-9-6.5-14-15.5-15.5 9-1.5 14-6.5 15.5-15.5z'/%3E%3Ccircle cx='104' cy='32' r='11' stroke='%2367e8f9'/%3E%3Cpolygon points='32,90 48,118 16,118' stroke='%23f472b6'/%3E%3Crect x='92' y='88' width='24' height='24' rx='6' transform='rotate(15 104 100)' stroke='%23fde047'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 144px 144px;
-  animation: playBgPan 26s linear infinite;
-  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%);
+.woven-pattern-pan {
+  animation: wovenPatternPan 40s linear infinite;
 }
 
-.platform-bg-spotlight {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    520px circle at var(--spot-x, 50vw) var(--spot-y, 35vh),
-    rgba(56, 189, 248, 0.16),
-    rgba(168, 85, 247, 0.08) 42%,
-    transparent 74%
-  );
+.woven-slow-spin {
+  animation: wovenSlowSpin 96s linear infinite;
 }
 
-.platform-bg-orb {
+.woven-orb {
   position: fixed;
   border-radius: 9999px;
   pointer-events: none;
-  z-index: 0;
-  filter: blur(72px);
-  animation: playOrbFloat 16s ease-in-out infinite;
+  filter: blur(76px);
+  animation: wovenOrbFloat 18s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .platform-bg-pattern,
-  .platform-bg-orb {
+  .woven-pattern-pan,
+  .woven-slow-spin,
+  .woven-orb {
     animation: none;
   }
 }
 
 .play-glass {
-  background: rgba(20, 17, 50, 0.72);
-  border: 1px solid rgba(165, 180, 252, 0.22);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(24, 25, 31, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 20px 50px -15px rgba(5, 4, 18, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 20px 50px -15px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .play-card {
   position: relative;
-  background: rgba(24, 21, 60, 0.76);
-  border: 1px solid rgba(165, 180, 252, 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 16px 38px -14px rgba(4, 3, 15, 0.65);
+  background: rgba(26, 27, 34, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.65);
   transition:
     transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease,
@@ -189,26 +179,27 @@ canvas {
     box-shadow 220ms ease;
 }
 
-.play-card:hover {
+.play-card:hover:not(:disabled) {
   transform: translateY(-3px);
-  border-color: rgba(103, 232, 249, 0.58);
-  background: rgba(31, 27, 76, 0.88);
+  border-color: rgba(246, 129, 92, 0.65);
+  background: rgba(34, 35, 44, 0.92);
   box-shadow:
-    0 24px 48px -14px rgba(79, 70, 229, 0.42),
-    0 0 0 1px rgba(103, 232, 249, 0.24);
+    0 24px 48px -14px rgba(233, 93, 119, 0.28),
+    0 0 0 1px rgba(254, 161, 69, 0.22);
 }
 
 .play-gradient-btn {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
+  background: linear-gradient(135deg, #FEA145 0%, #F6815C 52%, #E95D77 100%);
+  color: #141518;
   box-shadow:
-    0 10px 26px -6px rgba(124, 58, 237, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    0 10px 26px -6px rgba(246, 129, 92, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .play-gradient-btn:hover:not(:disabled) {
   box-shadow:
-    0 14px 32px -6px rgba(236, 72, 153, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    0 14px 32px -6px rgba(233, 93, 119, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 /* Reaction bubble pop animation */

@@ -21,7 +21,6 @@ interface PlatformTopBarProps {
   onGoHome: () => void;
   onEditIdentity: () => void;
   onOpenSaveManager: () => void;
-  /** True when currently viewing a game's own themed setup steps (options/players) */
   insideGameTheme?: boolean;
 }
 
@@ -57,22 +56,22 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
       className={`w-full border-b backdrop-blur-md z-20 shrink-0 ${
         insideGameTheme
           ? 'bg-stone-950/85 border-amber-700/35'
-          : 'bg-indigo-950/55 border-indigo-300/15'
+          : 'bg-zinc-950/70 border-white/10'
       }`}
     >
       <div className="max-w-5xl mx-auto h-16 px-4 grid grid-cols-[auto_1fr_auto] items-center gap-3">
-        {/* Left: Unified Brand */}
+        {/* Left: Circular Woven Radial Brand */}
         <button
           type="button"
           onClick={onGoHome}
-          className="flex items-center gap-2.5 text-left shrink-0 rounded-xl pr-2 py-1 hover:bg-white/5"
+          className="flex items-center gap-2.5 text-left shrink-0 rounded-full pr-3 py-1 hover:bg-white/5"
         >
           <img
             src="/icons/icon.svg"
             alt="PLAY"
             width={36}
             height={36}
-            className="w-9 h-9 rounded-xl shadow-md shrink-0"
+            className="w-9 h-9 shrink-0 drop-shadow-[0_2px_10px_rgba(246,129,92,0.3)]"
           />
           <span className="text-lg font-medium tracking-wide text-white hidden sm:inline">
             PLAY
@@ -96,18 +95,18 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
                       isCurrent
                         ? insideGameTheme
                           ? 'bg-amber-500/20 border-amber-400/70 text-amber-100'
-                          : 'bg-cyan-400/20 border-cyan-300/60 text-white'
+                          : 'bg-orange-400/18 border-orange-400/60 text-orange-100'
                         : isPast
                           ? insideGameTheme
                             ? 'bg-stone-900/70 border-stone-700 text-amber-300'
-                            : 'bg-indigo-900/50 border-indigo-400/30 text-cyan-200'
-                          : 'bg-transparent border-transparent text-slate-400'
+                            : 'bg-white/6 border-white/15 text-orange-200'
+                          : 'bg-transparent border-transparent text-zinc-500'
                     }`}
                   >
                     {st.label}
                   </span>
                   {idx < steps.length - 1 && (
-                    <span className="text-slate-500 text-sm select-none">/</span>
+                    <span className="text-zinc-600 text-sm select-none">/</span>
                   )}
                 </React.Fragment>
               );
@@ -122,7 +121,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
               type="button"
               onClick={onInstallPwa}
               title="Install App"
-              className="h-9 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3 rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/45 text-emerald-200 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Install</span>
@@ -133,16 +132,16 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
             type="button"
             onClick={onEditIdentity}
             title="Edit player name"
-            className="h-9 min-w-[6.5rem] max-w-[10rem] px-3 rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 text-slate-100 text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0"
+            className="h-9 min-w-[6.5rem] max-w-[10rem] px-3 rounded-xl bg-white/7 hover:bg-white/12 border border-white/14 text-zinc-100 text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0"
           >
-            <User className="w-4 h-4 text-cyan-300 shrink-0" />
+            <User className="w-4 h-4 text-orange-300 shrink-0" />
             <span className="truncate">{profile.displayName}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenSaveManager}
-            className="h-9 min-w-[6.75rem] px-3 rounded-xl bg-white/10 hover:bg-white/16 border border-white/20 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shrink-0"
+            className="h-9 min-w-[6.75rem] px-3 rounded-xl bg-white/10 hover:bg-white/16 border border-white/18 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shrink-0"
           >
             <FolderOpen className="w-4 h-4 text-amber-300 shrink-0" />
             <span>Saves ({savesCount})</span>

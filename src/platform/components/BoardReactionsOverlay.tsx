@@ -202,17 +202,17 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
               left: `${Math.max(16, Math.min((rect?.width ?? 400) - 310, pickerState.screenPos.x - 140))}px`,
               top: `${Math.max(16, Math.min((rect?.height ?? 500) - 240, pickerState.screenPos.y - 110))}px`,
             }}
-            className="absolute w-76 max-w-[calc(100vw-2rem)] bg-slate-900/95 border-2 border-cyan-400/70 rounded-2xl p-3 shadow-2xl space-y-2.5 backdrop-blur-md"
+            className="absolute w-76 max-w-[calc(100vw-2rem)] bg-zinc-900/95 border-2 border-orange-400/70 rounded-2xl p-3 shadow-2xl space-y-2.5 backdrop-blur-md"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-cyan-200 flex items-center gap-1.5">
-                <MessageCircle className="w-4 h-4 text-cyan-300" />
+              <span className="text-sm font-medium text-orange-200 flex items-center gap-1.5">
+                <MessageCircle className="w-4 h-4 text-orange-300" />
                 Quick Reaction
               </span>
               <button
                 type="button"
                 onClick={() => setPickerState(null)}
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center"
+                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -224,7 +224,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                   key={em}
                   type="button"
                   onClick={() => handleSend('emoji', em)}
-                  className="h-9 rounded-lg bg-slate-950/90 hover:bg-indigo-900 border border-white/10 hover:border-cyan-400 text-xl flex items-center justify-center"
+                  className="h-9 rounded-lg bg-zinc-950/90 hover:bg-orange-500/20 border border-white/10 hover:border-orange-400 text-xl flex items-center justify-center"
                 >
                   {em}
                 </button>
@@ -237,7 +237,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                   key={ph}
                   type="button"
                   onClick={() => handleSend('phrase', ph)}
-                  className="px-2.5 h-8 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-white border border-white/15 text-sm font-medium"
+                  className="px-2.5 h-8 rounded-lg bg-white/10 hover:bg-orange-400 hover:text-zinc-950 text-white border border-white/15 text-sm font-medium"
                 >
                   {ph}
                 </button>
@@ -257,12 +257,12 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 value={customText}
                 onChange={(e) => setCustomText(e.target.value)}
                 placeholder="Custom message (60 chars)"
-                className="flex-1 min-w-0 bg-slate-950 border border-white/15 rounded-lg px-2.5 h-9 text-sm text-white focus:outline-none focus:border-cyan-400"
+                className="flex-1 min-w-0 bg-zinc-950 border border-white/15 rounded-lg px-2.5 h-9 text-sm text-white focus:outline-none focus:border-orange-400"
               />
               <button
                 type="submit"
                 disabled={!customText.trim()}
-                className="w-10 h-9 rounded-lg bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-medium text-sm flex items-center justify-center shrink-0"
+                className="w-10 h-9 rounded-lg bg-orange-400 hover:bg-orange-300 disabled:opacity-40 text-zinc-950 font-medium text-sm flex items-center justify-center shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -285,8 +285,8 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             title="Place a reaction bubble (or right-click / long-press)"
             className={`w-28 h-10 rounded-2xl border-2 shadow-2xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
               pickMode
-                ? 'bg-amber-400 border-amber-300 text-slate-950'
-                : 'bg-slate-950/90 hover:bg-slate-900 border-cyan-400/60 hover:border-cyan-300 text-cyan-200'
+                ? 'bg-amber-400 border-amber-300 text-zinc-950'
+                : 'bg-zinc-950/90 hover:bg-zinc-900 border-orange-400/60 hover:border-orange-300 text-orange-200'
             }`}
           >
             {pickMode ? (

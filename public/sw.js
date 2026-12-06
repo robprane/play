@@ -1,10 +1,11 @@
-const CACHE_NAME = 'play-oreki-v2';
+const CACHE_NAME = 'play-oreki-v3';
 const CORE_SHELL = [
   '/',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
 ];
 

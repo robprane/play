@@ -1,33 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="playBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4338ca"/>
-      <stop offset="52%" stop-color="#7c3aed"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+    <linearGradient id="warm-sunset" gradientUnits="userSpaceOnUse" x1="256" y1="0" x2="256" y2="512">
+      <stop offset="0%" stop-color="#FEA145"/>
+      <stop offset="50%" stop-color="#F6815C"/>
+      <stop offset="100%" stop-color="#E95D77"/>
     </linearGradient>
-    <radialGradient id="topGlow" cx="25%" cy="18%" r="65%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#67e8f9"/>
-      <stop offset="100%" stop-color="#fde047"/>
-    </linearGradient>
+    <clipPath id="outer-circle"><circle cx="256" cy="256" r="256"/></clipPath>
+    <clipPath id="corner-0"><circle cx="444.09" cy="-2.89" r="176.58"/></clipPath>
+    <clipPath id="corner-1"><circle cx="560.34" cy="354.89" r="176.58"/></clipPath>
+    <clipPath id="corner-2"><circle cx="256" cy="576" r="176.58"/></clipPath>
+    <clipPath id="corner-3"><circle cx="-48.34" cy="354.89" r="176.58"/></clipPath>
+    <clipPath id="corner-4"><circle cx="67.91" cy="-2.89" r="176.58"/></clipPath>
+    <mask id="mask-main-0" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="560.34" cy="354.89" r="254.04" fill="none" stroke="#000000" stroke-width="51.64"/>
+    </mask>
+    <mask id="mask-main-1" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="256" cy="576" r="254.04" fill="none" stroke="#000000" stroke-width="51.64"/>
+    </mask>
+    <mask id="mask-main-2" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="-48.34" cy="354.89" r="254.04" fill="none" stroke="#000000" stroke-width="51.64"/>
+    </mask>
+    <mask id="mask-main-3" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="67.91" cy="-2.89" r="254.04" fill="none" stroke="#000000" stroke-width="51.64"/>
+    </mask>
+    <mask id="mask-main-4" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="444.09" cy="-2.89" r="254.04" fill="none" stroke="#000000" stroke-width="51.64"/>
+    </mask>
+    <mask id="mask-wedge-0" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="67.91" cy="-2.89" r="176.58" fill="#FFFFFF"/>
+      <circle cx="-48.34" cy="354.89" r="357.5" fill="#000000"/>
+    </mask>
+    <mask id="mask-wedge-1" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="444.09" cy="-2.89" r="176.58" fill="#FFFFFF"/>
+      <circle cx="67.91" cy="-2.89" r="357.5" fill="#000000"/>
+    </mask>
+    <mask id="mask-wedge-2" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="560.34" cy="354.89" r="176.58" fill="#FFFFFF"/>
+      <circle cx="444.09" cy="-2.89" r="357.5" fill="#000000"/>
+    </mask>
+    <mask id="mask-wedge-3" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="256" cy="576" r="176.58" fill="#FFFFFF"/>
+      <circle cx="560.34" cy="354.89" r="357.5" fill="#000000"/>
+    </mask>
+    <mask id="mask-wedge-4" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="-48.34" cy="354.89" r="176.58" fill="#FFFFFF"/>
+      <circle cx="256" cy="576" r="357.5" fill="#000000"/>
+    </mask>
   </defs>
-
-  <rect width="512" height="512" rx="120" fill="url(#playBg)"/>
-  <rect width="512" height="512" rx="120" fill="url(#topGlow)"/>
-  <rect x="12" y="12" width="488" height="488" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="8"/>
-
-  <!-- Geometric rounded Play glyph -->
-  <path
-    d="M174 148c0-20.5 22.4-33.1 40-22.5l184 108c17.1 10 17.1 35 0 45l-184 108c-17.6 10.6-40-2-40-22.5V148z"
-    fill="#ffffff"
-  />
-
-  <!-- Crisp 4-point spark accent -->
-  <path
-    d="M362 92c3.2 26 14 36.8 40 40-26 3.2-36.8 14-40 40-3.2-26-14-36.8-40-40 26-3.2 36.8-14 40-40z"
-    fill="url(#sparkGrad)"
-  />
+  <g clip-path="url(#outer-circle)" fill="none" stroke="url(#warm-sunset)" stroke-width="52.02">
+    <circle cx="444.09" cy="-2.89" r="228.22" mask="url(#mask-main-0)"/>
+    <circle cx="444.09" cy="-2.89" r="305.87" clip-path="url(#corner-1)"/>
+    <circle cx="444.09" cy="-2.89" r="305.87" mask="url(#mask-wedge-0)"/>
+    <circle cx="560.34" cy="354.89" r="228.22" mask="url(#mask-main-1)"/>
+    <circle cx="560.34" cy="354.89" r="305.87" clip-path="url(#corner-2)"/>
+    <circle cx="560.34" cy="354.89" r="305.87" mask="url(#mask-wedge-1)"/>
+    <circle cx="256" cy="576" r="228.22" mask="url(#mask-main-2)"/>
+    <circle cx="256" cy="576" r="305.87" clip-path="url(#corner-3)"/>
+    <circle cx="256" cy="576" r="305.87" mask="url(#mask-wedge-2)"/>
+    <circle cx="-48.34" cy="354.89" r="228.22" mask="url(#mask-main-3)"/>
+    <circle cx="-48.34" cy="354.89" r="305.87" clip-path="url(#corner-4)"/>
+    <circle cx="-48.34" cy="354.89" r="305.87" mask="url(#mask-wedge-3)"/>
+    <circle cx="67.91" cy="-2.89" r="228.22" mask="url(#mask-main-4)"/>
+    <circle cx="67.91" cy="-2.89" r="305.87" clip-path="url(#corner-0)"/>
+    <circle cx="67.91" cy="-2.89" r="305.87" mask="url(#mask-wedge-4)"/>
+  </g>
 </svg>

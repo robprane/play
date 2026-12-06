@@ -53,15 +53,15 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
           </button>
         </div>
 
-        <div className="bg-slate-950/75 border border-white/12 rounded-2xl p-3 flex items-center gap-3">
+        <div className="bg-zinc-950/75 border border-white/12 rounded-2xl p-3 flex items-center gap-3">
           <GameIcon gameId={existingAutosave.gameId} className="w-10 h-10 rounded-xl shrink-0" />
           <div className="min-w-0 text-sm space-y-0.5">
             <div className="text-white font-medium truncate">
               {existingAutosave.playersConfig.map((p) => p.name).join(', ')}
             </div>
-            <div className="text-slate-400 flex items-center gap-2 tabular-nums">
+            <div className="text-zinc-400 flex items-center gap-2 tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-cyan-300" />
+                <Users className="w-3.5 h-3.5 text-orange-300" />
                 {existingAutosave.playersConfig.length}
               </span>
               <span>•</span>
@@ -69,7 +69,7 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
               {existingAutosave.roomCode && (
                 <>
                   <span>•</span>
-                  <span className="font-mono text-cyan-300">{existingAutosave.roomCode}</span>
+                  <span className="font-mono text-orange-300">{existingAutosave.roomCode}</span>
                 </>
               )}
             </div>
@@ -77,14 +77,14 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-sm text-indigo-100/80 font-medium">
+          <label className="block text-sm text-zinc-300 font-medium">
             Save slot name if archiving
           </label>
           <input
             type="text"
             value={manualName}
             onChange={(e) => setManualName(e.target.value)}
-            className="w-full bg-slate-950/75 border border-white/15 rounded-xl px-3 h-10 text-sm sm:text-base text-white focus:outline-none focus:border-cyan-400"
+            className="w-full bg-zinc-950/75 border border-white/15 rounded-xl px-3 h-10 text-sm sm:text-base text-white focus:outline-none focus:border-orange-400"
           />
         </div>
 

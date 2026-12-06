@@ -24,7 +24,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-slate-100 text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
+            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/16 border border-white/14 text-zinc-100 text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
@@ -41,7 +41,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
       </div>
 
       {!canSelect && (
-        <div className="text-center text-sm text-cyan-200">
+        <div className="text-center text-sm text-orange-200">
           Waiting for the room host to pick a game…
         </div>
       )}
@@ -62,7 +62,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
               disabled={!canSelect}
               onClick={() => onSelectGame(game.id)}
               className={`play-card rounded-3xl p-6 text-left flex flex-col justify-between gap-5 group ${
-                isSelected ? 'ring-2 ring-cyan-400/70' : ''
+                isSelected ? 'ring-2 ring-orange-400/70' : ''
               } ${!canSelect ? 'opacity-85 cursor-default' : ''}`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -72,24 +72,24 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
                     <h2 className="text-xl font-medium text-white truncate">
                       {game.title}
                     </h2>
-                    <div className="text-sm text-indigo-200/80 truncate">
+                    <div className="text-sm text-zinc-400 truncate">
                       {game.subtitle}
                     </div>
                   </div>
                 </div>
 
                 {canSelect && (
-                  <ArrowRight className="w-5 h-5 text-indigo-300 group-hover:text-cyan-300 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
+                  <ArrowRight className="w-5 h-5 text-zinc-400 group-hover:text-orange-300 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
                 )}
               </div>
 
-              <p className="text-sm text-indigo-100/80 leading-relaxed">
+              <p className="text-sm text-zinc-300 leading-relaxed">
                 {game.shortDescription}
               </p>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-200">
-                  <Users className="w-4 h-4 shrink-0" />
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-200">
+                  <Users className="w-4 h-4 text-orange-300 shrink-0" />
                   <span>
                     {game.minPlayers === game.maxPlayers
                       ? `${game.minPlayers} Players`
@@ -97,7 +97,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
                   </span>
                 </span>
 
-                <span className="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/40 text-cyan-200 text-sm font-medium">
+                <span className="px-3.5 py-1 rounded-full bg-orange-400/18 border border-orange-400/45 text-orange-200 text-sm font-medium">
                   Play
                 </span>
               </div>

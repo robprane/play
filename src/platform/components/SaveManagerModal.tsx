@@ -66,7 +66,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     return (
       <div
         key={s.id}
-        className="bg-slate-950/75 border border-white/12 hover:border-cyan-400/40 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3 transition"
+        className="bg-zinc-950/75 border border-white/12 hover:border-orange-400/45 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3 transition"
       >
         <div className="grid grid-cols-[auto_1fr] items-center gap-3 min-w-0">
           <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
@@ -87,7 +87,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                       setEditingId(null);
                     }
                   }}
-                  className="flex-1 min-w-0 bg-slate-900 border border-cyan-400 rounded-lg px-2.5 h-8 text-sm text-white focus:outline-none"
+                  className="flex-1 min-w-0 bg-zinc-900 border border-orange-400 rounded-lg px-2.5 h-8 text-sm text-white focus:outline-none"
                 />
                 <button
                   type="button"
@@ -107,11 +107,11 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 <span className="text-base font-medium text-white truncate">
                   {s.name}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-white/8 border border-white/12 text-sm text-indigo-100 inline-flex items-center gap-1 shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-white/8 border border-white/12 text-sm text-zinc-100 inline-flex items-center gap-1 shrink-0">
                   {s.mode === 'webrtc' ? (
                     <>
-                      <Globe className="w-3.5 h-3.5 text-cyan-300" />
-                      <span className="font-mono text-cyan-200">{s.roomCode || 'Online'}</span>
+                      <Globe className="w-3.5 h-3.5 text-orange-300" />
+                      <span className="font-mono text-orange-200">{s.roomCode || 'Online'}</span>
                     </>
                   ) : (
                     <>
@@ -173,7 +173,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               <button
                 type="button"
                 onClick={() => onResumeInRoom?.(s)}
-                className="w-32 h-9 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+                className="w-32 h-9 rounded-xl bg-orange-400 hover:bg-orange-300 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" />
                 <span>Load Here</span>
@@ -242,8 +242,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
               onClick={() => setGameFilter('all')}
               className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
                 gameFilter === 'all'
-                  ? 'bg-cyan-400 text-slate-950 border-cyan-300'
-                  : 'bg-slate-950/70 text-slate-200 border-white/15 hover:border-white/30'
+                  ? 'bg-orange-400 text-zinc-950 border-orange-300'
+                  : 'bg-zinc-950/70 text-zinc-200 border-white/15 hover:border-white/30'
               }`}
             >
               All
@@ -255,8 +255,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 onClick={() => setGameFilter(m.id)}
                 className={`h-8 px-3 rounded-lg text-sm font-medium border transition ${
                   gameFilter === m.id
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-300'
-                    : 'bg-slate-950/70 text-slate-200 border-white/15 hover:border-white/30'
+                    ? 'bg-orange-400 text-zinc-950 border-orange-300'
+                    : 'bg-zinc-950/70 text-zinc-200 border-white/15 hover:border-white/30'
                 }`}
               >
                 {m.title}

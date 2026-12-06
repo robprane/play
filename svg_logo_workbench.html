@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radial Woven Logo — SVG Workbench</title>
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --bg-hover: #eef0f3;
+      --border: #e2e5ea;
+      --border-strong: #cfd4dc;
+      --text-primary: #111318;
+      --text-secondary: #555c68;
+      --text-muted: #848c99;
+      --accent: #e95d77;
+      --accent-soft: rgba(233, 93, 119, 0.12);
+      --accent-hover: #d84b66;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Main two-column workbench layout */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left stage column */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      background: var(--bg-app);
+      overflow-y: auto;
+    }
+
+    /* Top toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    /* Background swatches */
+    .swatch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--accent);
+    }
+
+    .swatch-light { background: #f7f7f5; }
+    .swatch-white { background: #ffffff; }
+    .swatch-dark { background: #141518; border-color: rgba(255, 255, 255, 0.2); }
+    .swatch-checker {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #d8dce3 25%, transparent 25%),
+        linear-gradient(-45deg, #d8dce3 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d8dce3 75%),
+        linear-gradient(-45deg, transparent 75%, #d8dce3 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .toggle-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .toggle-pill.active .toggle-dot {
+      background: var(--accent);
+    }
+
+    /* Canvas Preview Area */
+    .canvas-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      min-height: 360px;
+      transition: background-color 0.2s ease;
+      position: relative;
+    }
+
+    .canvas-stage.bg-light { background: #f7f7f5; color: #111318; }
+    .canvas-stage.bg-white { background: #ffffff; color: #111318; }
+    .canvas-stage.bg-dark { background: #141518; color: #f5f6f8; }
+    .canvas-stage.bg-checker {
+      background-color: #ffffff;
+      color: #111318;
+      background-image:
+        linear-gradient(45deg, #e7e9ee 25%, transparent 25%),
+        linear-gradient(-45deg, #e7e9ee 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7e9ee 75%),
+        linear-gradient(-45deg, transparent 75%, #e7e9ee 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .preview-frame {
+      position: relative;
+      width: min(460px, 100%, 56vh);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-slot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-slot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .guides-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+    }
+
+    .guides-overlay.visible {
+      display: block;
+    }
+
+    /* Bottom Stage Bar */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 20px;
+      padding: 12px 20px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .scale-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .scale-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: 4px;
+      background: #f7f7f5;
+      color: #111318;
+      transition: background-color 0.2s ease;
+    }
+
+    .scale-box.bg-light { background: #f7f7f5; color: #111318; }
+    .scale-box.bg-white { background: #ffffff; color: #111318; }
+    .scale-box.bg-dark { background: #141518; color: #f5f6f8; border-color: #2c2f36; }
+    .scale-box.bg-checker {
+      background-color: #ffffff;
+      color: #111318;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .scale-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .metric-badge strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Right Inspector Sidebar */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .inspector-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-panel);
+      z-index: 5;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .inspector-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Slider Control Row */
+    .control-row {
+      margin-bottom: 12px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .control-label code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .num-input {
+      width: 68px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      text-align: right;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .unit-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 14px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      border-color: var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    /* Checkbox toggles */
+    .checkbox-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Color pickers */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .color-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+
+    .color-card-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 5px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 4px;
+    }
+
+    .hex-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .mono-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    /* Export Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary, .btn-secondary {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      border: 1px solid var(--text-primary);
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #272b35;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    /* Collapsible SVG Code Block */
+    details.code-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    details.code-details summary {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.code-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.code-details summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    details.code-details[open] summary::after {
+      content: "−";
+    }
+
+    .code-output {
+      margin: 0;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: #141518;
+      color: #e5e7eb;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111318;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive stacking for tablet/mobile */
+    @media (max-width: 900px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+
+      .stage-column {
+        height: auto;
+        overflow: visible;
+      }
+
+      .inspector {
+        height: auto;
+        overflow: visible;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .preview-frame {
+        width: min(380px, 88vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workbench">
+    <!-- Left Main Stage -->
+    <main class="stage-column">
+      <!-- Top Toolbar -->
+      <header class="toolbar">
+        <div class="toolbar-group" role="group" aria-label="Geometry Presets">
+          <span class="toolbar-label">Presets</span>
+          <button type="button" class="pill-btn active" data-preset="p4">4 Pairs (16)</button>
+          <button type="button" class="pill-btn" data-preset="p6">6 Pairs (24)</button>
+          <button type="button" class="pill-btn" data-preset="p5">5 Pairs (20)</button>
+          <button type="button" class="pill-btn" data-preset="p8">8 Pairs (32)</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="swatch-group" role="group" aria-label="Canvas Background">
+            <button type="button" class="swatch-btn swatch-light active" data-bg="bg-light" title="Light Neutral (#F7F7F5)" aria-label="Light background"></button>
+            <button type="button" class="swatch-btn swatch-white" data-bg="bg-white" title="Pure White (#FFFFFF)" aria-label="White background"></button>
+            <button type="button" class="swatch-btn swatch-dark" data-bg="bg-dark" title="Dark Studio (#141518)" aria-label="Dark background"></button>
+            <button type="button" class="swatch-btn swatch-checker" data-bg="bg-checker" title="Transparency Checkerboard" aria-label="Checkerboard background"></button>
+          </div>
+
+          <button type="button" id="toggle-guides" class="toggle-pill" aria-pressed="false">
+            <span class="toggle-dot"></span>
+            Show Guides
+          </button>
+        </div>
+      </header>
+
+      <!-- Centered Main Canvas -->
+      <section id="canvas-stage" class="canvas-stage bg-light" aria-label="Live SVG Logo Preview">
+        <div class="preview-frame">
+          <div id="preview-main" class="preview-slot"></div>
+          <!-- Non-exported geometric guide overlay -->
+          <svg id="guides-overlay" class="guides-overlay" viewBox="0 0 512 512" aria-hidden="true">
+            <circle id="guide-outer" cx="256" cy="256" r="256" fill="none" stroke="#3b82f6" stroke-width="1.25" stroke-dasharray="6 5" opacity="0.75" />
+            <line x1="256" y1="0" x2="256" y2="512" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4 4" opacity="0.45" />
+            <line x1="0" y1="256" x2="512" y2="256" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4 4" opacity="0.45" />
+            <circle id="guide-center-r" cx="256" cy="256" r="0" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85" />
+            <circle cx="256" cy="256" r="3" fill="#3b82f6" opacity="0.85" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- Bottom Stage Bar: Scale Previews & Metrics -->
+      <footer class="stage-footer">
+        <div class="scale-strip" aria-label="Scale Previews">
+          <div class="scale-item">
+            <div class="scale-box bg-light" style="width: 74px; height: 74px;">
+              <div id="preview-64" style="width: 64px; height: 64px;"></div>
+            </div>
+            <span class="scale-label">64px</span>
+          </div>
+          <div class="scale-item">
+            <div class="scale-box bg-light" style="width: 42px; height: 42px;">
+              <div id="preview-32" style="width: 32px; height: 32px;"></div>
+            </div>
+            <span class="scale-label">32px</span>
+          </div>
+          <div class="scale-item">
+            <div class="scale-box bg-light" style="width: 26px; height: 26px;">
+              <div id="preview-16" style="width: 16px; height: 16px;"></div>
+            </div>
+            <span class="scale-label">16px</span>
+          </div>
+        </div>
+
+        <div class="metrics-bar" aria-label="Derived Geometry Metrics">
+          <span class="metric-badge">rNear <strong id="m-rNear">0</strong></span>
+          <span class="metric-badge">rFar <strong id="m-rFar">0</strong></span>
+          <span class="metric-badge">sw <strong id="m-sw">0</strong></span>
+          <span class="metric-badge">gap <strong id="m-gap">0</strong></span>
+          <span class="metric-badge">centerR <strong id="m-centerR">0</strong></span>
+          <span class="metric-badge">lines <strong id="m-lines">16</strong></span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Right Inspector Sidebar -->
+    <aside class="inspector" aria-label="Logo Inspector Controls">
+      <div class="inspector-header">
+        <h1 class="inspector-title">SVG Logo Workbench</h1>
+        <span class="inspector-subtitle">512 × 512</span>
+      </div>
+
+      <!-- Geometry Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Geometry</h2>
+          <button type="button" id="btn-auto-angles" class="mini-btn" title="Set evenly spaced inner and outer half-angles for current n">Auto Angles</button>
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-n">Pairs <code>n</code></label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-n" class="num-input" min="3" max="12" step="1" />
+              <span class="unit-tag"></span>
+            </div>
+          </div>
+          <input type="range" id="range-n" min="3" max="12" step="1" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-d">Center Distance <code>d</code></label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-d" class="num-input" min="120" max="1200" step="1" />
+              <span class="unit-tag">px</span>
+            </div>
+          </div>
+          <input type="range" id="range-d" min="120" max="1200" step="1" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-dtNear">Inner Half-Angle <code>dtNear</code></label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-dtNear" class="num-input" min="10" max="85" step="0.25" />
+              <span class="unit-tag">°</span>
+            </div>
+          </div>
+          <input type="range" id="range-dtNear" min="10" max="85" step="0.25" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-dtFar">Outer Half-Angle <code>dtFar</code></label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-dtFar" class="num-input" min="15" max="89" step="0.25" />
+              <span class="unit-tag">°</span>
+            </div>
+          </div>
+          <input type="range" id="range-dtFar" min="15" max="89" step="0.25" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-swRatio">Stroke Ratio <code>swRatio</code></label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-swRatio" class="num-input" min="0.20" max="0.90" step="0.01" />
+              <span class="unit-tag"></span>
+            </div>
+          </div>
+          <input type="range" id="range-swRatio" min="0.20" max="0.90" step="0.01" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-gapMult">Gap Multiplier</label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-gapMult" class="num-input" min="0.00" max="2.00" step="0.05" />
+              <span class="unit-tag">×</span>
+            </div>
+          </div>
+          <input type="range" id="range-gapMult" min="0.00" max="2.00" step="0.05" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-rotOffset">Rotation Offset</label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-rotOffset" class="num-input" min="-180" max="180" step="0.5" />
+              <span class="unit-tag">°</span>
+            </div>
+          </div>
+          <input type="range" id="range-rotOffset" min="-180" max="180" step="0.5" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <label class="control-label" for="range-padding">Padding</label>
+            <div class="num-input-wrap">
+              <input type="number" id="num-padding" class="num-input" min="0" max="64" step="1" />
+              <span class="unit-tag">px</span>
+            </div>
+          </div>
+          <input type="range" id="range-padding" min="0" max="64" step="1" />
+        </div>
+
+        <div class="checkbox-stack">
+          <label class="checkbox-row">
+            <span>Merge V-Junctions (<code>mergeV</code>)</span>
+            <input type="checkbox" id="chk-mergeV" />
+          </label>
+          <label class="checkbox-row">
+            <span>Show Corner Wedges (<code>showWedge</code>)</span>
+            <input type="checkbox" id="chk-showWedge" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Appearance Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Appearance</h2>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Color Mode">
+          <button type="button" id="mode-gradient" class="seg-btn active" role="tab" aria-selected="true">Gradient</button>
+          <button type="button" id="mode-solid" class="seg-btn" role="tab" aria-selected="false">Monochrome</button>
+        </div>
+
+        <!-- Gradient Controls -->
+        <div id="gradient-controls">
+          <div class="color-grid">
+            <label class="color-card">
+              <span class="color-card-label">Top</span>
+              <div class="color-picker-wrap">
+                <input type="color" id="color-c0" value="#FEA145" />
+                <span id="hex-c0" class="hex-code">#FEA145</span>
+              </div>
+            </label>
+            <label class="color-card">
+              <span class="color-card-label">Mid</span>
+              <div class="color-picker-wrap">
+                <input type="color" id="color-c1" value="#F6815C" />
+                <span id="hex-c1" class="hex-code">#F6815C</span>
+              </div>
+            </label>
+            <label class="color-card">
+              <span class="color-card-label">Bottom</span>
+              <div class="color-picker-wrap">
+                <input type="color" id="color-c2" value="#E95D77" />
+                <span id="hex-c2" class="hex-code">#E95D77</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <label class="control-label" for="range-gradAngle">Gradient Angle</label>
+              <div class="num-input-wrap">
+                <input type="number" id="num-gradAngle" class="num-input" min="0" max="360" step="1" />
+                <span class="unit-tag">°</span>
+              </div>
+            </div>
+            <input type="range" id="range-gradAngle" min="0" max="360" step="1" />
+          </div>
+        </div>
+
+        <!-- Monochrome Controls -->
+        <div id="solid-controls" class="hidden">
+          <div class="mono-row">
+            <label class="control-label" for="color-solid">Stroke Color</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="color-solid" value="#111111" />
+              <span id="hex-solid" class="hex-code">#111111</span>
+            </div>
+          </div>
+
+          <div class="chip-row" aria-label="Quick Stroke Color Chips">
+            <button type="button" class="chip-btn" data-solid="#000000">#000000</button>
+            <button type="button" class="chip-btn" data-solid="#FFFFFF">#FFFFFF</button>
+            <button type="button" class="chip-btn" data-solid="currentColor">currentColor</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Export & Code Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Export &amp; Code</h2>
+        </div>
+
+        <div class="btn-grid">
+          <button type="button" id="btn-copy-svg" class="btn-primary">Copy SVG</button>
+          <button type="button" id="btn-download-svg" class="btn-secondary">Download .svg</button>
+        </div>
+        <button type="button" id="btn-copy-json" class="btn-secondary btn-full">Copy Config JSON</button>
+
+        <details class="code-details">
+          <summary>Live SVG Output</summary>
+          <pre id="svg-code-output" class="code-output"></pre>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Toast feedback banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Core SVG Generation Algorithm (preserved exact math).
+       */
+      function generateNodeSvg({
+        n = 4,
+        d = 420,
+        dtNear = 56.25,
+        dtFar = 78.75,
+        swRatio = 0.68,
+        gapMult = 1.0,
+        rotOffset = 0,
+        padding = 0,
+        mergeV = true,
+        showWedge = true,
+        colorMode = 'gradient', // 'gradient' | 'solid'
+        solidColor = '#111111',
+        c0 = '#FEA145',
+        c1 = '#F6815C',
+        c2 = '#E95D77',
+        gradAngle = 180,
+        size = 512,
+      } = {}) {
+        const half = size / 2;
+        const r = Math.max(64, half - padding);
+        const rad = (deg) => (deg * Math.PI) / 180;
+        const fmt = (v) => Number(v.toFixed(2)).toString();
+
+        const rNear = Math.sqrt(r * r + d * d - 2 * r * d * Math.cos(rad(dtNear)));
+        const rFar = Math.sqrt(r * r + d * d - 2 * r * d * Math.cos(rad(dtFar)));
+        const pitch = Math.max(2, rFar - rNear);
+        const sw = pitch * swRatio;
+        const gap = Math.max(0, (pitch - sw) * gapMult);
+
+        const cutW = mergeV ? (sw / 2 + gap) : (sw + 2 * gap);
+        const rCutMid = mergeV ? (rNear + cutW / 2) : rNear;
+        const rLim = Math.max(1, rNear - sw / 2 - gap);
+        const rWedgeCut = rFar + sw / 2 + gap;
+        const centerR = d - (rNear + sw / 2);
+
+        const step = 360 / n;
+        const offset = -90 + step / 2 + rotOffset;
+        const centers = Array.from({ length: n }, (_, i) => {
+          const a = rad(offset + i * step);
+          return [half + d * Math.cos(a), half + d * Math.sin(a)];
+        });
+
+        const gRad = rad(gradAngle - 90);
+        const gx1 = half - r * Math.cos(gRad);
+        const gy1 = half - r * Math.sin(gRad);
+        const gx2 = half + r * Math.cos(gRad);
+        const gy2 = half + r * Math.sin(gRad);
+
+        const strokeAttr = colorMode === 'gradient' ? 'url(#warm-sunset)' : solidColor;
+        const gradientDef = colorMode === 'gradient'
+          ? `    <linearGradient id="warm-sunset" gradientUnits="userSpaceOnUse" x1="${fmt(gx1)}" y1="${fmt(gy1)}" x2="${fmt(gx2)}" y2="${fmt(gy2)}">
+      <stop offset="0%" stop-color="${c0}"/>
+      <stop offset="50%" stop-color="${c1}"/>
+      <stop offset="100%" stop-color="${c2}"/>
+    </linearGradient>\n`
+          : '';
+
+        const clips = centers
+          .map(([cx, cy], i) => `    <clipPath id="corner-${i}"><circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(rLim)}"/></clipPath>`)
+          .join('\n');
+
+        const mainMasks = centers
+          .map((_, i) => {
+            const [nx, ny] = centers[(i + 1) % n];
+            return `    <mask id="mask-main-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}">
+      <rect width="${size}" height="${size}" fill="#FFFFFF"/>
+      <circle cx="${fmt(nx)}" cy="${fmt(ny)}" r="${fmt(rCutMid)}" fill="none" stroke="#000000" stroke-width="${fmt(cutW)}"/>
+    </mask>`;
+          })
+          .join('\n');
+
+        const wedgeMasks = showWedge
+          ? '\n' + centers
+              .map((_, i) => {
+                const [px, py] = centers[(i + n - 1) % n];
+                const [ox, oy] = centers[(i + n - 2) % n];
+                return `    <mask id="mask-wedge-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}">
+      <rect width="${size}" height="${size}" fill="#000000"/>
+      <circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rLim)}" fill="#FFFFFF"/>
+      <circle cx="${fmt(ox)}" cy="${fmt(oy)}" r="${fmt(rWedgeCut)}" fill="#000000"/>
+    </mask>`;
+              })
+              .join('\n')
+          : '';
+
+        const circles = centers
+          .map(([cx, cy], i) => {
+            const cw = (i + 1) % n;
+            const wedgeLine = showWedge
+              ? `\n    <circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(rFar)}" mask="url(#mask-wedge-${i})"/>`
+              : '';
+            return `    <circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(rNear)}" mask="url(#mask-main-${i})"/>
+    <circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(rFar)}" clip-path="url(#corner-${cw})"/>${wedgeLine}`;
+          })
+          .join('\n');
+
+        const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+  <defs>
+${gradientDef}    <clipPath id="outer-circle"><circle cx="${fmt(half)}" cy="${fmt(half)}" r="${fmt(r)}"/></clipPath>
+${clips}
+${mainMasks}${wedgeMasks}
+  </defs>
+  <g clip-path="url(#outer-circle)" fill="none" stroke="${strokeAttr}" stroke-width="${fmt(sw)}">
+${circles}
+  </g>
+</svg>`;
+
+        return { svg, metrics: { rNear, rFar, pitch, sw, gap, centerR } };
+      }
+
+      /**
+       * Prefixes all <defs> IDs and url(#...) references so multiple inline SVG
+       * previews on the same document never collide.
+       */
+      function prefixSvgIds(svgMarkup, prefix) {
+        const stripped = svgMarkup.replace(/^<\?xml[^>]*\?>\s*/i, '');
+        return stripped
+          .replace(/id="([^"]+)"/g, `id="${prefix}-$1"`)
+          .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`);
+      }
+
+      /**
+       * Presets dictionary.
+       */
+      const PRESETS = {
+        p4: { n: 4, d: 420, dtNear: 56.25, dtFar: 78.75, swRatio: 0.68, gapMult: 1, rotOffset: 0, padding: 0, mergeV: true, showWedge: true },
+        p6: { n: 6, d: 255, dtNear: 37.5, dtFar: 52.5, swRatio: 0.67, gapMult: 1, rotOffset: 0, padding: 0, mergeV: true, showWedge: true },
+        p5: { n: 5, d: 320, dtNear: 45, dtFar: 63, swRatio: 0.67, gapMult: 1, rotOffset: 0, padding: 0, mergeV: true, showWedge: true },
+        p8: { n: 8, d: 215, dtNear: 28.125, dtFar: 39.375, swRatio: 0.65, gapMult: 1, rotOffset: 0, padding: 0, mergeV: true, showWedge: true },
+      };
+
+      /**
+       * Application state.
+       */
+      const state = {
+        ...PRESETS.p4,
+        colorMode: 'gradient',
+        solidColor: '#111111',
+        c0: '#FEA145',
+        c1: '#F6815C',
+        c2: '#E95D77',
+        gradAngle: 180,
+        size: 512,
+      };
+
+      let latestCleanSvg = '';
+      let showGuides = false;
+      let toastTimer = null;
+
+      /* DOM references */
+      const el = {
+        canvasStage: document.getElementById('canvas-stage'),
+        previewMain: document.getElementById('preview-main'),
+        preview64: document.getElementById('preview-64'),
+        preview32: document.getElementById('preview-32'),
+        preview16: document.getElementById('preview-16'),
+        guidesOverlay: document.getElementById('guides-overlay'),
+        guideOuter: document.getElementById('guide-outer'),
+        guideCenterR: document.getElementById('guide-center-r'),
+        toggleGuides: document.getElementById('toggle-guides'),
+        scaleBoxes: document.querySelectorAll('.scale-box'),
+        presetBtns: document.querySelectorAll('[data-preset]'),
+        swatchBtns: document.querySelectorAll('[data-bg]'),
+        mRNear: document.getElementById('m-rNear'),
+        mRFar: document.getElementById('m-rFar'),
+        mSw: document.getElementById('m-sw'),
+        mGap: document.getElementById('m-gap'),
+        mCenterR: document.getElementById('m-centerR'),
+        mLines: document.getElementById('m-lines'),
+        btnAutoAngles: document.getElementById('btn-auto-angles'),
+        chkMergeV: document.getElementById('chk-mergeV'),
+        chkShowWedge: document.getElementById('chk-showWedge'),
+        modeGradient: document.getElementById('mode-gradient'),
+        modeSolid: document.getElementById('mode-solid'),
+        gradientControls: document.getElementById('gradient-controls'),
+        solidControls: document.getElementById('solid-controls'),
+        colorC0: document.getElementById('color-c0'),
+        colorC1: document.getElementById('color-c1'),
+        colorC2: document.getElementById('color-c2'),
+        hexC0: document.getElementById('hex-c0'),
+        hexC1: document.getElementById('hex-c1'),
+        hexC2: document.getElementById('hex-c2'),
+        colorSolid: document.getElementById('color-solid'),
+        hexSolid: document.getElementById('hex-solid'),
+        chipBtns: document.querySelectorAll('[data-solid]'),
+        btnCopySvg: document.getElementById('btn-copy-svg'),
+        btnDownloadSvg: document.getElementById('btn-download-svg'),
+        btnCopyJson: document.getElementById('btn-copy-json'),
+        svgCodeOutput: document.getElementById('svg-code-output'),
+        toast: document.getElementById('toast'),
+      };
+
+      const numericKeys = ['n', 'd', 'dtNear', 'dtFar', 'swRatio', 'gapMult', 'rotOffset', 'padding', 'gradAngle'];
+
+      /**
+       * Show brief toast notification.
+       */
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 1800);
+      }
+
+      /**
+       * Copy text to clipboard using a reliable textarea fallback.
+       */
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Copy failed');
+        }
+      }
+
+      /**
+       * Synchronize all UI controls from state.
+       */
+      function syncControlsFromState() {
+        numericKeys.forEach((key) => {
+          const rangeEl = document.getElementById(`range-${key}`);
+          const numEl = document.getElementById(`num-${key}`);
+          if (rangeEl) rangeEl.value = state[key];
+          if (numEl) numEl.value = state[key];
+        });
+
+        el.chkMergeV.checked = state.mergeV;
+        el.chkShowWedge.checked = state.showWedge;
+
+        const isGrad = state.colorMode === 'gradient';
+        el.modeGradient.classList.toggle('active', isGrad);
+        el.modeGradient.setAttribute('aria-selected', String(isGrad));
+        el.modeSolid.classList.toggle('active', !isGrad);
+        el.modeSolid.setAttribute('aria-selected', String(!isGrad));
+        el.gradientControls.classList.toggle('hidden', !isGrad);
+        el.solidControls.classList.toggle('hidden', isGrad);
+
+        el.colorC0.value = state.c0;
+        el.colorC1.value = state.c1;
+        el.colorC2.value = state.c2;
+        el.hexC0.textContent = state.c0.toUpperCase();
+        el.hexC1.textContent = state.c1.toUpperCase();
+        el.hexC2.textContent = state.c2.toUpperCase();
+
+        if (state.solidColor.startsWith('#')) {
+          el.colorSolid.value = state.solidColor;
+        }
+        el.hexSolid.textContent = state.solidColor === 'currentColor' ? 'currentColor' : state.solidColor.toUpperCase();
+
+        el.chipBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.solid.toLowerCase() === state.solidColor.toLowerCase());
+        });
+      }
+
+      /**
+       * Render all previews, guides, metrics, and code output.
+       */
+      function render() {
+        const { svg, metrics } = generateNodeSvg(state);
+        latestCleanSvg = svg;
+
+        el.previewMain.innerHTML = prefixSvgIds(svg, 'main');
+        el.preview64.innerHTML = prefixSvgIds(svg, 's64');
+        el.preview32.innerHTML = prefixSvgIds(svg, 's32');
+        el.preview16.innerHTML = prefixSvgIds(svg, 's16');
+
+        // Update derived metrics
+        el.mRNear.textContent = metrics.rNear.toFixed(1);
+        el.mRFar.textContent = metrics.rFar.toFixed(1);
+        el.mSw.textContent = metrics.sw.toFixed(1);
+        el.mGap.textContent = metrics.gap.toFixed(1);
+        el.mCenterR.textContent = metrics.centerR.toFixed(1);
+        el.mLines.textContent = String(4 * state.n);
+
+        // Update guide overlay circles
+        const outerR = Math.max(64, state.size / 2 - state.padding);
+        el.guideOuter.setAttribute('r', outerR.toFixed(2));
+        if (metrics.centerR > 0) {
+          el.guideCenterR.setAttribute('r', metrics.centerR.toFixed(2));
+          el.guideCenterR.style.display = 'block';
+        } else {
+          el.guideCenterR.style.display = 'none';
+        }
+
+        // Update clean SVG code block
+        el.svgCodeOutput.textContent = svg;
+      }
+
+      /**
+       * Clear active preset pill when user manually adjusts geometry.
+       */
+      function clearActivePreset() {
+        el.presetBtns.forEach((btn) => btn.classList.remove('active'));
+      }
+
+      /**
+       * Bind slider and number input pairs with smooth dtFar >= dtNear + 2 enforcement.
+       */
+      numericKeys.forEach((key) => {
+        const rangeEl = document.getElementById(`range-${key}`);
+        const numEl = document.getElementById(`num-${key}`);
+
+        function handleUpdate(rawVal) {
+          let val = parseFloat(rawVal);
+          if (Number.isNaN(val)) return;
+
+          const min = parseFloat(rangeEl.min);
+          const max = parseFloat(rangeEl.max);
+          val = Math.min(max, Math.max(min, val));
+          if (key === 'n') val = Math.round(val);
+
+          state[key] = val;
+
+          // Enforce dtFar >= dtNear + 2 smoothly
+          if (key === 'dtNear' && state.dtFar < state.dtNear + 2) {
+            state.dtFar = Math.min(89, Number((state.dtNear + 2).toFixed(2)));
+            if (state.dtFar - state.dtNear < 2) {
+              state.dtNear = Number((state.dtFar - 2).toFixed(2));
+            }
+          } else if (key === 'dtFar' && state.dtFar < state.dtNear + 2) {
+            state.dtNear = Math.max(10, Number((state.dtFar - 2).toFixed(2)));
+            if (state.dtFar - state.dtNear < 2) {
+              state.dtFar = Number((state.dtNear + 2).toFixed(2));
+            }
+          }
+
+          if (key !== 'gradAngle') clearActivePreset();
+          syncControlsFromState();
+          render();
+        }
+
+        rangeEl.addEventListener('input', (e) => handleUpdate(e.target.value));
+        numEl.addEventListener('input', (e) => handleUpdate(e.target.value));
+      });
+
+      /* Auto Angles button */
+      el.btnAutoAngles.addEventListener('click', () => {
+        const step = 360 / state.n;
+        state.dtNear = Number(((step * 5) / 8).toFixed(3));
+        state.dtFar = Number(((step * 7) / 8).toFixed(3));
+        if (state.dtFar < state.dtNear + 2) {
+          state.dtFar = Math.min(89, state.dtNear + 2);
+        }
+        clearActivePreset();
+        syncControlsFromState();
+        render();
+        showToast(`Auto angles applied for n = ${state.n}`);
+      });
+
+      /* Checkboxes */
+      el.chkMergeV.addEventListener('change', (e) => {
+        state.mergeV = e.target.checked;
+        clearActivePreset();
+        render();
+      });
+
+      el.chkShowWedge.addEventListener('change', (e) => {
+        state.showWedge = e.target.checked;
+        clearActivePreset();
+        render();
+      });
+
+      /* Presets */
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          Object.assign(state, preset);
+          el.presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          syncControlsFromState();
+          render();
+        });
+      });
+
+      /* Canvas background swatches */
+      el.swatchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bgClass = btn.dataset.bg;
+          el.swatchBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          el.canvasStage.className = `canvas-stage ${bgClass}`;
+          el.scaleBoxes.forEach((box) => {
+            box.className = `scale-box ${bgClass}`;
+          });
+        });
+      });
+
+      /* Show Guides toggle */
+      el.toggleGuides.addEventListener('click', () => {
+        showGuides = !showGuides;
+        el.toggleGuides.classList.toggle('active', showGuides);
+        el.toggleGuides.setAttribute('aria-pressed', String(showGuides));
+        el.guidesOverlay.classList.toggle('visible', showGuides);
+      });
+
+      /* Color Mode segmented toggle */
+      el.modeGradient.addEventListener('click', () => {
+        state.colorMode = 'gradient';
+        syncControlsFromState();
+        render();
+      });
+
+      el.modeSolid.addEventListener('click', () => {
+        state.colorMode = 'solid';
+        syncControlsFromState();
+        render();
+      });
+
+      /* Gradient color pickers */
+      el.colorC0.addEventListener('input', (e) => {
+        state.c0 = e.target.value;
+        el.hexC0.textContent = state.c0.toUpperCase();
+        render();
+      });
+      el.colorC1.addEventListener('input', (e) => {
+        state.c1 = e.target.value;
+        el.hexC1.textContent = state.c1.toUpperCase();
+        render();
+      });
+      el.colorC2.addEventListener('input', (e) => {
+        state.c2 = e.target.value;
+        el.hexC2.textContent = state.c2.toUpperCase();
+        render();
+      });
+
+      /* Monochrome color picker & quick chips */
+      el.colorSolid.addEventListener('input', (e) => {
+        state.solidColor = e.target.value;
+        syncControlsFromState();
+        render();
+      });
+
+      el.chipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.solidColor = btn.dataset.solid;
+          syncControlsFromState();
+          render();
+        });
+      });
+
+      /* Export actions */
+      el.btnCopySvg.addEventListener('click', () => {
+        copyToClipboard(latestCleanSvg, 'SVG copied to clipboard');
+      });
+
+      el.btnDownloadSvg.addEventListener('click', () => {
+        const blob = new Blob([latestCleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `radial-woven-logo-${state.n}p.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded .svg file');
+      });
+
+      el.btnCopyJson.addEventListener('click', () => {
+        const json = JSON.stringify(state, null, 2);
+        copyToClipboard(json, 'Config JSON copied to clipboard');
+      });
+
+      /* Initial mount */
+      syncControlsFromState();
+      render();
+    })();
+  </script>
+</body>
+</html>

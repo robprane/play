@@ -226,48 +226,76 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
       count: 0,
     });
 
-    const [stageSize, setStageSize] = useState<{ w: number; h: number }>({
-      w: typeof window !== 'undefined' ? window.innerWidth : 960,
-      h: typeof window !== 'undefined' ? Math.max(360, window.innerHeight - 140) : 640,
+    const [stageSize, setStageSize] = useState<{
+      w: number;
+      h: number;
+      outerW: number;
+      outerH: number;
+    }>(() => {
+      const initW = typeof window !== 'undefined' ? window.innerWidth : 960;
+      const initH = typeof window !== 'undefined' ? Math.max(360, window.innerHeight - 140) : 640;
+      return {
+        w: Math.max(220, initW - 24),
+        h: Math.max(220, initH - 80),
+        outerW: initW,
+        outerH: initH,
+      };
     });
+
+    const isPortrait = stageSize.outerH > stageSize.outerW * 1.05;
+
+    const measureStage = useCallback(() => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const cs = window.getComputedStyle(el);
+      const pt = parseFloat(cs.paddingTop) || 0;
+      const pb = parseFloat(cs.paddingBottom) || 0;
+      const pl = parseFloat(cs.paddingLeft) || 0;
+      const pr = parseFloat(cs.paddingRight) || 0;
+      const innerW = Math.max(180, rect.width - pl - pr);
+      const innerH = Math.max(180, rect.height - pt - pb);
+      setStageSize((prev) =>
+        Math.abs(prev.w - innerW) < 1 &&
+        Math.abs(prev.h - innerH) < 1 &&
+        Math.abs(prev.outerW - rect.width) < 1 &&
+        Math.abs(prev.outerH - rect.height) < 1
+          ? prev
+          : { w: innerW, h: innerH, outerW: rect.width, outerH: rect.height }
+      );
+    }, []);
 
     useEffect(() => {
       const el = stageRef.current;
       if (!el || typeof ResizeObserver === 'undefined') return;
-      const measure = () => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        setStageSize((prev) =>
-          Math.abs(prev.w - rect.width) < 1 && Math.abs(prev.h - rect.height) < 1
-            ? prev
-            : { w: rect.width, h: rect.height }
-        );
-      };
-      measure();
-      const ro = new ResizeObserver(measure);
+      measureStage();
+      const ro = new ResizeObserver(measureStage);
       ro.observe(el);
       return () => ro.disconnect();
-    }, []);
+    }, [measureStage]);
 
-    const isPortrait = stageSize.h > stageSize.w * 1.05;
+    useLayoutEffect(() => {
+      measureStage();
+    }, [isPortrait, measureStage]);
 
     useEffect(() => {
       onOrientationChange?.(isPortrait);
     }, [isPortrait, onOrientationChange]);
 
-    // Compute exact 4:1 / 1:4 neumorphic board dimensions that always fit cleanly in the viewport
+    // Compute exact 4:1 / 1:4 neumorphic board dimensions inside padded stage area
     const { boardW, boardH } = useMemo(() => {
       const gap = 8;
-      const availW = Math.max(240, stageSize.w - 20);
-      const availH = Math.max(240, stageSize.h - 68);
+      const availW = Math.max(220, stageSize.w);
+      const availH = Math.max(220, stageSize.h - 64);
       if (!isPortrait) {
         const maxWByH = (availH - gap) * 4 + 7 * gap;
-        const w = Math.max(280, Math.min(availW, maxWByH, 980));
+        const w = Math.max(260, Math.min(availW, maxWByH, 980));
         const h = (w - 7 * gap) / 4 + gap;
         return { boardW: Math.round(w), boardH: Math.round(h) };
       }
       const maxHByW = (availW - gap) * 4 + 7 * gap;
-      const h = Math.max(320, Math.min(availH, maxHByW, 860));
+      const h = Math.max(260, Math.min(availH, maxHByW, 840));
       const w = (h - 7 * gap) / 4 + gap;
       return { boardW: Math.round(w), boardH: Math.round(h) };
     }, [stageSize.w, stageSize.h, isPortrait]);
@@ -561,7 +589,15 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
     return (
       <div
         ref={stageRef}
-        className="w-full h-full flex flex-col items-center justify-center gap-2 p-2 sm:p-4 select-none"
+        style={{
+          paddingTop: isPortrait ? '1rem' : '0.75rem',
+          paddingBottom: isPortrait
+            ? 'calc(4rem + env(safe-area-inset-bottom, 0px))'
+            : 'calc(3.5rem + env(safe-area-inset-bottom, 0px))',
+          paddingLeft: '0.75rem',
+          paddingRight: '0.75rem',
+        }}
+        className="w-full h-full flex flex-col items-center justify-center gap-2 select-none"
       >
         {/* Top Side Ownership Label (Player 1) */}
         <div className="flex items-center justify-center gap-2 text-sm font-medium shrink-0">

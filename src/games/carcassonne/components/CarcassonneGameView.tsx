@@ -218,7 +218,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   const sessionKey = `${save.id}:${save.combinedSeed}:${save.createdAt}`;
   useEffect(() => {
     if (!deckData) return;
-    const verification = verifyAndReconstructCarcassonneSession(deckData, save);
+    const latestSave = activeSaveRef.current;
+    const verification = verifyAndReconstructCarcassonneSession(deckData, latestSave);
     if (!verification.valid || !verification.engine) {
       setLoadError(verification.error || 'Failed to initialize Carcassonne session.');
       return;
@@ -238,7 +239,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     setEndGameStepIndex(0);
     setEndGameSequenceDone(eng.turnPhase === 'GAME_OVER');
     setEngine(eng);
-    mpManager.setActiveSessionMeta(save.id, save.moveHistory.length);
+    mpManager.setActiveSessionMeta(latestSave.id, latestSave.moveHistory.length);
     bumpVersion();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckData, sessionKey]);
@@ -324,19 +325,25 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       },
       onSyncRequested: (sessionId) => {
         const currSave = activeSaveRef.current;
-        if (currSave.mode === 'webrtc' && currSave.id === sessionId) {
+        if (currSave.mode === 'webrtc' && (sessionId === '*' || currSave.id === sessionId)) {
           mpManager.sendSyncResponse(currSave);
         }
       },
       onSyncResponseReceived: (remoteRaw) => {
         const currentDeck = deckDataRef.current;
         const currSave = activeSaveRef.current;
-        if (!currentDeck || currSave.mode !== 'webrtc') return;
+        if (currSave.mode !== 'webrtc') return;
         const remoteSave = remoteRaw as UniversalSaveRecord<
           CarcassonneMoveAction,
           CarcassonneGameConfig
         >;
         if (remoteSave.moveHistory.length < currSave.moveHistory.length) return;
+        if (!currentDeck) {
+          activeSaveRef.current = remoteSave;
+          onPersistSave(remoteSave);
+          mpManager.setActiveSessionMeta(remoteSave.id, remoteSave.moveHistory.length);
+          return;
+        }
 
         const ownersDiffer = remoteSave.playersConfig.some((p, idx) => {
           const curr = currSave.playersConfig[idx];

@@ -18,19 +18,120 @@ export function generatePeerSeed(): string {
   return res;
 }
 
+let cachedLocalPeerId: string | null = null;
+let primaryLeaseStarted = false;
+
+function startPrimaryPeerLease(tabToken: string): void {
+  if (primaryLeaseStarted || typeof window === 'undefined') return;
+  primaryLeaseStarted = true;
+  const leaseKey = 'play_oreki_primary_peer_lease_v1';
+  const writeLease = () => {
+    try {
+      localStorage.setItem(leaseKey, JSON.stringify({ tabToken, ts: Date.now() }));
+    } catch {
+      // ignore
+    }
+  };
+  const releaseLease = () => {
+    try {
+      const raw = localStorage.getItem(leaseKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { tabToken?: string };
+      if (parsed?.tabToken === tabToken) {
+        localStorage.removeItem(leaseKey);
+      }
+    } catch {
+      // ignore
+    }
+  };
+  writeLease();
+  window.setInterval(writeLease, 2000);
+  window.addEventListener('pagehide', releaseLease);
+  window.addEventListener('beforeunload', releaseLease);
+}
+
 /**
- * Generates or loads a tab-scoped peer ID persisted in sessionStorage.
+ * Loads or creates the device's persistent peer ID for standalone PWAs and primary browser tabs,
+ * while issuing isolated tab peer IDs only if another tab on the same browser holds an active lease.
  */
 export function getOrCreateLocalPeerId(): string {
-  const key = 'play_oreki_local_peer_id';
+  if (cachedLocalPeerId) return cachedLocalPeerId;
+
+  const sessionKey = 'play_oreki_local_peer_id';
+  const primaryKey = 'play_oreki_primary_peer_id_v1';
+  const leaseKey = 'play_oreki_primary_peer_lease_v1';
+  const LEASE_TTL_MS = 6000;
+
   try {
-    const existing = sessionStorage.getItem(key);
-    if (existing && existing.length >= 8) return existing;
-    const created = 'peer_' + generatePeerSeed().slice(0, 12);
-    sessionStorage.setItem(key, created);
-    return created;
+    const existingSession =
+      typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(sessionKey) : null;
+    let primaryId =
+      typeof localStorage !== 'undefined' ? localStorage.getItem(primaryKey) : null;
+
+    if (!primaryId || primaryId.length < 8) {
+      primaryId =
+        existingSession && existingSession.length >= 8
+          ? existingSession
+          : 'peer_' + generatePeerSeed().slice(0, 12);
+      localStorage.setItem(primaryKey, primaryId);
+    }
+
+    const isStandalone =
+      typeof window !== 'undefined' &&
+      (Boolean(window.matchMedia?.('(display-mode: standalone)').matches) ||
+        Boolean((navigator as { standalone?: boolean }).standalone === true));
+
+    if (isStandalone) {
+      try {
+        sessionStorage.setItem(sessionKey, primaryId);
+      } catch {
+        // ignore
+      }
+      cachedLocalPeerId = primaryId;
+      return cachedLocalPeerId;
+    }
+
+    const tabToken = 'tab_' + generatePeerSeed().slice(0, 8);
+    let leaseHeldByOther = false;
+    try {
+      const rawLease = localStorage.getItem(leaseKey);
+      if (rawLease) {
+        const parsed = JSON.parse(rawLease) as { tabToken?: string; ts?: number };
+        if (parsed && typeof parsed.ts === 'number' && Date.now() - parsed.ts <= LEASE_TTL_MS) {
+          leaseHeldByOther = existingSession !== primaryId;
+        }
+      }
+    } catch {
+      // ignore malformed lease
+    }
+
+    if (!leaseHeldByOther) {
+      startPrimaryPeerLease(tabToken);
+      try {
+        sessionStorage.setItem(sessionKey, primaryId);
+      } catch {
+        // ignore
+      }
+      cachedLocalPeerId = primaryId;
+      return cachedLocalPeerId;
+    }
+
+    if (existingSession && existingSession.length >= 8 && existingSession !== primaryId) {
+      cachedLocalPeerId = existingSession;
+      return cachedLocalPeerId;
+    }
+
+    const secondaryId = 'peer_' + generatePeerSeed().slice(0, 12);
+    try {
+      sessionStorage.setItem(sessionKey, secondaryId);
+    } catch {
+      // ignore
+    }
+    cachedLocalPeerId = secondaryId;
+    return cachedLocalPeerId;
   } catch {
-    return 'peer_' + generatePeerSeed().slice(0, 12);
+    cachedLocalPeerId = 'peer_' + generatePeerSeed().slice(0, 12);
+    return cachedLocalPeerId;
   }
 }
 

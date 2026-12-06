@@ -303,7 +303,7 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
       },
       onSyncRequested: (sessionId) => {
         const currSave = activeSaveRef.current;
-        if (currSave.id === sessionId) {
+        if (sessionId === '*' || currSave.id === sessionId) {
           mpManager.sendSyncResponse(currSave);
         }
       },

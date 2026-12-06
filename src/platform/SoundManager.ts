@@ -73,6 +73,10 @@ class SoundService {
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private loadingBuffers: Map<string, Promise<AudioBuffer | null>> = new Map();
   private unlocked = false;
+  private isAppActive =
+    typeof document === 'undefined'
+      ? true
+      : !document.hidden && (typeof document.hasFocus === 'function' ? document.hasFocus() : true);
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -84,19 +88,51 @@ class SoundService {
       window.addEventListener('click', handleFirstGesture, { passive: true });
       window.addEventListener('keydown', handleFirstGesture, { passive: true });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && this.audioCtx && this.audioCtx.state !== 'running') {
-          this.audioCtx
-            .resume()
-            .then(() => {
-              if (this.musicEnabled) {
-                this.syncMusicPlayback();
-              }
-            })
-            .catch(() => {});
-        } else if (!document.hidden && this.musicEnabled) {
-          this.syncMusicPlayback();
+        if (document.hidden) {
+          this.handleAppBackgrounded();
+        } else if (typeof document.hasFocus !== 'function' || document.hasFocus()) {
+          this.handleAppForegrounded();
         }
       });
+      window.addEventListener('blur', () => this.handleAppBackgrounded());
+      window.addEventListener('pagehide', () => this.handleAppBackgrounded());
+      document.addEventListener('freeze', () => this.handleAppBackgrounded());
+      window.addEventListener('focus', () => this.handleAppForegrounded());
+      window.addEventListener('pageshow', () => this.handleAppForegrounded());
+    }
+  }
+
+  private handleAppBackgrounded(): void {
+    this.isAppActive = false;
+    this.stopSynthMusic();
+    if (this.musicAudio && !this.musicAudio.paused) {
+      this.musicAudio.pause();
+    }
+    if (this.audioCtx && this.audioCtx.state === 'running') {
+      this.audioCtx.suspend().catch(() => {});
+    }
+    this.pendingMusicResume = this.musicEnabled;
+  }
+
+  private handleAppForegrounded(): void {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    this.isAppActive = true;
+    if (this.audioCtx && this.audioCtx.state !== 'running') {
+      this.audioCtx
+        .resume()
+        .then(() => {
+          if (
+            this.isAppActive &&
+            (typeof document === 'undefined' || !document.hidden) &&
+            this.musicEnabled
+          ) {
+            this.syncMusicPlayback();
+          }
+        })
+        .catch(() => {});
+    }
+    if (this.musicEnabled) {
+      this.syncMusicPlayback();
     }
   }
 
@@ -121,6 +157,10 @@ class SoundService {
    * 'playback' AudioSession (iOS 17+) so SFX play even when the silent bell toggle is on.
    */
   public unlock(): void {
+    if (typeof document === 'undefined' || !document.hidden) {
+      this.isAppActive = true;
+    }
+
     try {
       const nav = navigator as unknown as { audioSession?: { type: string } };
       if (nav.audioSession && nav.audioSession.type !== 'playback') {
@@ -136,7 +176,11 @@ class SoundService {
         ctx
           .resume()
           .then(() => {
-            if (this.musicEnabled) {
+            if (
+              this.musicEnabled &&
+              this.isAppActive &&
+              (typeof document === 'undefined' || !document.hidden)
+            ) {
               this.syncMusicPlayback();
             }
           })
@@ -157,7 +201,11 @@ class SoundService {
       }
     }
 
-    if (this.musicEnabled) {
+    if (
+      this.musicEnabled &&
+      this.isAppActive &&
+      (typeof document === 'undefined' || !document.hidden)
+    ) {
       this.syncMusicPlayback();
     }
   }
@@ -304,7 +352,12 @@ class SoundService {
       ctx
         .resume()
         .then(() => {
-          if (this.musicEnabled && this.musicTrackUrl === `synth:${presetKey}`) {
+          if (
+            this.isAppActive &&
+            (typeof document === 'undefined' || !document.hidden) &&
+            this.musicEnabled &&
+            this.musicTrackUrl === `synth:${presetKey}`
+          ) {
             this.syncMusicPlayback();
           }
         })
@@ -341,7 +394,13 @@ class SoundService {
     const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
     this.scheduleSynthBar(ctx, filter, presetKey);
     this.synthTimer = window.setInterval(() => {
-      if (!this.musicEnabled || this.synthActivePreset !== presetKey || !this.audioCtx) {
+      if (
+        !this.isAppActive ||
+        (typeof document !== 'undefined' && document.hidden) ||
+        !this.musicEnabled ||
+        this.synthActivePreset !== presetKey ||
+        !this.audioCtx
+      ) {
         return;
       }
       if (this.audioCtx.state === 'running') {
@@ -351,12 +410,17 @@ class SoundService {
   }
 
   private syncMusicPlayback(): void {
-    if (!this.musicEnabled || !this.musicTrackUrl) {
+    if (
+      !this.musicEnabled ||
+      !this.musicTrackUrl ||
+      !this.isAppActive ||
+      (typeof document !== 'undefined' && document.hidden)
+    ) {
       this.stopSynthMusic();
       if (this.musicAudio) {
         this.musicAudio.pause();
       }
-      this.pendingMusicResume = false;
+      this.pendingMusicResume = this.musicEnabled && Boolean(this.musicTrackUrl);
       return;
     }
 

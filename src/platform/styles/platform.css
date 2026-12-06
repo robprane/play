@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant hover (&:hover);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
 
@@ -45,6 +46,33 @@
   --play-modal-backdrop: rgba(9, 10, 14, 0.75);
   --play-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.72);
   --play-card-hover-shadow: 0 22px 44px -14px rgba(233, 93, 119, 0.25);
+
+  /* Universal Game Tokens (inherited by all games; overridable per game theme) */
+  --game-bg-solid: #18100a;
+  --game-header-bg: rgba(12, 10, 9, 0.84);
+  --game-panel-bg: rgba(28, 25, 23, 0.9);
+  --game-panel-solid: #1c1917;
+  --game-surface-bg: rgba(12, 10, 9, 0.78);
+  --game-surface-hover: rgba(41, 37, 36, 0.9);
+  --game-control-bg: rgba(41, 37, 36, 0.88);
+  --game-control-hover: #44403c;
+  --game-input-bg: #1c1917;
+  --game-border: rgba(217, 119, 6, 0.38);
+  --game-border-subtle: #292524;
+  --game-border-strong: #44403c;
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #fef3c7;
+  --game-text-primary: #f5f5f4;
+  --game-text-secondary: #d6d3d1;
+  --game-text-muted: #a8a29e;
+  --game-accent: #f59e0b;
+  --game-accent-text: #fcd34d;
+  --game-accent-soft: rgba(120, 53, 15, 0.45);
+  --game-accent-soft-hover: rgba(146, 64, 14, 0.62);
+  --game-accent-border: rgba(245, 158, 11, 0.62);
+  --game-modal-backdrop: rgba(0, 0, 0, 0.75);
+  --game-header-grad: linear-gradient(90deg, rgba(69, 26, 3, 0.55) 0%, #1c1917 50%, rgba(69, 26, 3, 0.55) 100%);
+  --game-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.78);
 }
 
 :root[data-theme="light"] {
@@ -71,6 +99,33 @@
   --play-modal-backdrop: rgba(20, 21, 24, 0.45);
   --play-shadow: 0 20px 45px -18px rgba(45, 26, 18, 0.18);
   --play-card-hover-shadow: 0 22px 44px -16px rgba(233, 93, 119, 0.22);
+
+  /* Universal Game Tokens — Warm Sunlit Parchment Light Theme */
+  --game-bg-solid: #f4ece1;
+  --game-header-bg: rgba(255, 252, 247, 0.86);
+  --game-panel-bg: rgba(255, 252, 247, 0.92);
+  --game-panel-solid: #fffcf7;
+  --game-surface-bg: rgba(245, 237, 224, 0.88);
+  --game-surface-hover: rgba(238, 226, 207, 0.96);
+  --game-control-bg: rgba(240, 231, 218, 0.92);
+  --game-control-hover: #e7dbc7;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(180, 83, 9, 0.3);
+  --game-border-subtle: rgba(120, 90, 50, 0.16);
+  --game-border-strong: rgba(120, 90, 50, 0.28);
+  --game-divider: rgba(120, 90, 50, 0.14);
+  --game-text: #3f220d;
+  --game-text-primary: #1c1917;
+  --game-text-secondary: #44403c;
+  --game-text-muted: #78716c;
+  --game-accent: #d97706;
+  --game-accent-text: #9a3412;
+  --game-accent-soft: rgba(245, 158, 11, 0.15);
+  --game-accent-soft-hover: rgba(245, 158, 11, 0.26);
+  --game-accent-border: rgba(217, 119, 6, 0.62);
+  --game-modal-backdrop: rgba(28, 25, 23, 0.45);
+  --game-header-grad: linear-gradient(90deg, #fef3c7 0%, #fffcf7 50%, #fef3c7 100%);
+  --game-shadow: 0 20px 45px -18px rgba(45, 26, 18, 0.2);
 }
 
 html {
@@ -177,8 +232,104 @@ canvas {
 
 .platform-shell {
   position: relative;
-  background: var(--play-bg);
   color: var(--play-text);
+  transition:
+    color 450ms ease,
+    background-color 450ms ease;
+}
+
+.platform-shell-backdrop {
+  background: var(--play-bg);
+  transition: background-color 450ms ease;
+}
+
+/* Smooth page, modal, and game entrance transitions */
+@keyframes playStepForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0) scale(0.992);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes playStepBack {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0) scale(0.992);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes playModalBackdropIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes playModalPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes playGameEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.play-step-forward {
+  animation: playStepForward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.play-step-back {
+  animation: playStepBack 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.play-modal-backdrop-enter {
+  animation: playModalBackdropIn 200ms ease-out both;
+}
+
+.play-modal-enter {
+  animation: playModalPopIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.play-game-enter {
+  animation: playGameEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-step-forward,
+  .play-step-back,
+  .play-modal-backdrop-enter,
+  .play-modal-enter,
+  .play-game-enter {
+    animation: none;
+  }
 }
 
 .play-header {
@@ -323,4 +474,241 @@ canvas {
 
 .animate-reaction-bubble {
   animation: reactionBubbleIn 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ============================================================================
+   UNIVERSAL GAME THEME UTILITIES (Reused by all game modules)
+   ============================================================================ */
+
+.game-header {
+  background: var(--game-header-bg);
+  border-bottom: 1px solid var(--game-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--game-text-primary);
+}
+
+.game-panel {
+  background: var(--game-panel-bg);
+  border: 1px solid var(--game-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--game-shadow);
+  color: var(--game-text-primary);
+}
+
+.game-modal-backdrop {
+  background: var(--game-modal-backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.game-modal {
+  background: var(--game-panel-solid);
+  border: 2px solid var(--game-accent-border);
+  box-shadow: var(--game-shadow);
+  color: var(--game-text-primary);
+}
+
+.game-modal-header {
+  background: var(--game-header-grad);
+  border-bottom: 1px solid var(--game-border);
+}
+
+.game-surface {
+  background: var(--game-surface-bg);
+  border: 1px solid var(--game-border-subtle);
+  color: var(--game-text-primary);
+}
+
+.game-surface-interactive {
+  background: var(--game-surface-bg);
+  border: 1px solid var(--game-border-subtle);
+  color: var(--game-text-primary);
+}
+
+.game-surface-interactive:hover:not(:disabled) {
+  background: var(--game-surface-hover);
+  border-color: var(--game-border-strong);
+}
+
+.game-control {
+  background: var(--game-control-bg);
+  border: 1px solid var(--game-border-strong);
+  color: var(--game-text-primary);
+}
+
+.game-control:hover:not(:disabled) {
+  background: var(--game-control-hover);
+  border-color: var(--game-accent-border);
+}
+
+.game-input {
+  background: var(--game-input-bg);
+  border: 1px solid var(--game-border-strong);
+  color: var(--game-text-primary);
+}
+
+.game-input:focus {
+  outline: none;
+  border-color: var(--game-accent);
+}
+
+.game-accent-card {
+  background: var(--game-accent-soft);
+  border: 1px solid var(--game-accent-border);
+  color: var(--game-text);
+}
+
+.game-accent-card:hover:not(:disabled) {
+  background: var(--game-accent-soft-hover);
+}
+
+.game-accent-badge {
+  background: var(--game-accent-soft);
+  border: 1px solid var(--game-accent-border);
+  color: var(--game-accent-text);
+}
+
+.game-text {
+  color: var(--game-text);
+}
+
+.game-text-primary {
+  color: var(--game-text-primary);
+}
+
+.game-text-secondary {
+  color: var(--game-text-secondary);
+}
+
+.game-text-muted {
+  color: var(--game-text-muted);
+}
+
+.game-accent-text {
+  color: var(--game-accent-text);
+}
+
+.game-divider {
+  border-color: var(--game-divider);
+}
+
+
+/* ============================================================================
+   UNIVERSAL GAME THEME UTILITIES (Reused by all game modules)
+   ============================================================================ */
+
+.game-header {
+  background: var(--game-header-bg);
+  border-bottom: 1px solid var(--game-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--game-text-primary);
+}
+
+.game-panel {
+  background: var(--game-panel-bg);
+  border: 1px solid var(--game-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--game-shadow);
+  color: var(--game-text-primary);
+}
+
+.game-modal-backdrop {
+  background: var(--game-modal-backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.game-modal {
+  background: var(--game-panel-solid);
+  border: 2px solid var(--game-accent-border);
+  box-shadow: var(--game-shadow);
+  color: var(--game-text-primary);
+}
+
+.game-modal-header {
+  background: var(--game-header-grad);
+  border-bottom: 1px solid var(--game-border);
+}
+
+.game-surface {
+  background: var(--game-surface-bg);
+  border: 1px solid var(--game-border-subtle);
+  color: var(--game-text-primary);
+}
+
+.game-surface-interactive {
+  background: var(--game-surface-bg);
+  border: 1px solid var(--game-border-subtle);
+  color: var(--game-text-primary);
+}
+
+.game-surface-interactive:hover:not(:disabled) {
+  background: var(--game-surface-hover);
+  border-color: var(--game-border-strong);
+}
+
+.game-control {
+  background: var(--game-control-bg);
+  border: 1px solid var(--game-border-strong);
+  color: var(--game-text-primary);
+}
+
+.game-control:hover:not(:disabled) {
+  background: var(--game-control-hover);
+  border-color: var(--game-accent-border);
+}
+
+.game-input {
+  background: var(--game-input-bg);
+  border: 1px solid var(--game-border-strong);
+  color: var(--game-text-primary);
+}
+
+.game-input:focus {
+  outline: none;
+  border-color: var(--game-accent);
+}
+
+.game-accent-card {
+  background: var(--game-accent-soft);
+  border: 1px solid var(--game-accent-border);
+  color: var(--game-text);
+}
+
+.game-accent-card:hover:not(:disabled) {
+  background: var(--game-accent-soft-hover);
+}
+
+.game-accent-badge {
+  background: var(--game-accent-soft);
+  border: 1px solid var(--game-accent-border);
+  color: var(--game-accent-text);
+}
+
+.game-text {
+  color: var(--game-text);
+}
+
+.game-text-primary {
+  color: var(--game-text-primary);
+}
+
+.game-text-secondary {
+  color: var(--game-text-secondary);
+}
+
+.game-text-muted {
+  color: var(--game-text-muted);
+}
+
+.game-accent-text {
+  color: var(--game-accent-text);
+}
+
+.game-divider {
+  border-color: var(--game-divider);
 }

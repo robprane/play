@@ -164,7 +164,7 @@ export async function loadDeckSpecifications(): Promise<ParsedDeckData> {
   if (cachedDeckData) {
     return cachedDeckData;
   }
-  const resp = await fetch('/assets/xml/DeckSpecifications.xml');
+  const resp = await fetch('/game-assets/carcassonne/xml/DeckSpecifications.xml');
   const xmlText = await resp.text();
   return parseDeckSpecificationsXml(xmlText);
 }

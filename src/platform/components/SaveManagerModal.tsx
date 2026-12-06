@@ -214,11 +214,11 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
 
   return (
     <div
-      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 play-modal-backdrop-enter"
       onClick={onClose}
     >
       <div
-        className="play-glass max-w-3xl w-full max-h-[86dvh] rounded-3xl p-5 sm:p-6 flex flex-col gap-4"
+        className="play-glass max-w-3xl w-full max-h-[86dvh] rounded-3xl p-5 sm:p-6 flex flex-col gap-4 play-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b play-divider pb-3">

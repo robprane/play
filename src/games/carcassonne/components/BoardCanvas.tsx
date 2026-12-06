@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { RotateCw, Check, Undo2, SkipForward } from 'lucide-react';
+import { ResolvedTheme, useResolvedTheme } from '../../../platform/theme';
 import {
   BorderSlot,
   CarcassonneEngine,
@@ -47,6 +48,7 @@ interface BoardCanvasProps {
   onCropCircleSelectFollower: (followerId: string) => void;
   showBrokenSlots: boolean;
   animationsEnabled?: boolean;
+  resolvedTheme?: ResolvedTheme;
   onRequestReactionAtWorld?: (
     worldPos: { x: number; y: number },
     screenPos: { x: number; y: number }
@@ -197,9 +199,12 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   onCropCircleSelectFollower,
   showBrokenSlots,
   animationsEnabled = true,
+  resolvedTheme,
   onRequestReactionAtWorld,
   cameraTransformRef,
 }) => {
+  const contextTheme = useResolvedTheme();
+  const activeTheme = resolvedTheme ?? contextTheme;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [camera, setCamera] = useState<{ x: number; y: number; zoom: number }>({
     x: 0,
@@ -356,11 +361,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   // Preload all UI textures, player follower sprites (single, double/big, builder, pig), outlines, and upcoming deck tiles
   useEffect(() => {
     const coreUrls = [
-      '/assets/ui/table0.png',
-      '/assets/Content/Images/cards_xl/cardsplaces_xpak/00_placer.png',
-      '/assets/Content/Images/cards_xl/cardsplaces_xpak/01_broken.png',
-      '/assets/Content/Images/cards_xl/cardsplaces_xpak/02_rotator.png',
-      '/assets/Content/Images/cards_xl/followers_animated_xpak/PlacementMarker.png',
+      '/game-assets/carcassonne/ui/table0.png',
+      '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/00_placer.png',
+      '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/01_broken.png',
+      '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/02_rotator.png',
+      '/game-assets/carcassonne/Content/Images/cards_xl/followers_animated_xpak/PlacementMarker.png',
       getFollowerOutlineUrl('normal', SegmentType.CITY),
       getFollowerOutlineUrl('normal', SegmentType.FIELD),
       getFollowerOutlineUrl('big', SegmentType.CITY),
@@ -723,7 +728,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     if (width === 0 || height === 0) return;
 
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#1e1610';
+    ctx.fillStyle = activeTheme === 'light' ? '#ddd4c4' : '#1e1610';
     ctx.fillRect(0, 0, width, height);
 
     ctx.save();
@@ -739,7 +744,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     const isLowLod = camera.zoom < 0.55;
 
     // 1. Draw table background aligned with the world tile grid (cached CanvasPattern)
-    const tableImg = getCachedImage('/assets/ui/table0.png', triggerRepaint);
+    const tableImg = getCachedImage('/game-assets/carcassonne/ui/table0.png', triggerRepaint);
     if (tableImg) {
       if (!tablePatternRef.current || tablePatternRef.current.img !== tableImg) {
         const created = ctx.createPattern(tableImg, 'repeat');
@@ -769,6 +774,18 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         ctx.restore();
       }
     }
+
+    // Apply subtle sunlit / twilight table wash matching the global Light/Dark theme
+    ctx.save();
+    ctx.fillStyle =
+      activeTheme === 'light' ? 'rgba(255, 248, 236, 0.28)' : 'rgba(16, 11, 7, 0.44)';
+    ctx.fillRect(
+      visLeft - TILE_SIZE,
+      visTop - TILE_SIZE,
+      width / camera.zoom + TILE_SIZE * 2,
+      height / camera.zoom + TILE_SIZE * 2
+    );
+    ctx.restore();
 
     const currentPlayer = engine.getCurrentPlayer();
     const isHumanTurn = Boolean(currentPlayer && !currentPlayer.isAI && canInteract);
@@ -1005,11 +1022,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     if (engine.turnPhase === 'PLACE_TILE' && isHumanTurn && engine.currentTile) {
       const borderSlots: BorderSlot[] = engine.getBorderSlots();
       const placerImg = getCachedImage(
-        '/assets/Content/Images/cards_xl/cardsplaces_xpak/00_placer.png',
+        '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/00_placer.png',
         triggerRepaint
       );
       const brokenImg = getCachedImage(
-        '/assets/Content/Images/cards_xl/cardsplaces_xpak/01_broken.png',
+        '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/01_broken.png',
         triggerRepaint
       );
 
@@ -1096,7 +1113,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         const slot = borderSlots.find((s) => placesEqual(s.place, pendingPlacement.place));
         if (slot && slot.validRotations.length > 1) {
           const rotImg = getCachedImage(
-            '/assets/Content/Images/cards_xl/cardsplaces_xpak/02_rotator.png',
+            '/game-assets/carcassonne/Content/Images/cards_xl/cardsplaces_xpak/02_rotator.png',
             triggerRepaint
           );
           if (rotImg) {
@@ -1364,7 +1381,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     ) {
       const options = engine.getFollowerPlacementOptions();
       const markerImg = getCachedImage(
-        '/assets/Content/Images/cards_xl/followers_animated_xpak/PlacementMarker.png',
+        '/game-assets/carcassonne/Content/Images/cards_xl/followers_animated_xpak/PlacementMarker.png',
         triggerRepaint
       );
 
@@ -1515,6 +1532,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     highlightedPlayerData,
     renderTick,
     triggerRepaint,
+    activeTheme,
   ]);
 
   // Redraw whenever dependencies or renderTick change
@@ -1968,7 +1986,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
             left: `${pendingScreenPos.sx}px`,
             top: `${pendingScreenPos.sy}px`,
           }}
-          className="absolute z-10 -translate-x-1/2 w-max max-w-[calc(100%-16px)] flex flex-wrap items-center justify-center gap-1.5 bg-stone-950/95 border border-amber-500/80 rounded-xl p-1 shadow-2xl whitespace-nowrap"
+          className="absolute z-10 -translate-x-1/2 w-max max-w-[calc(100%-16px)] flex flex-wrap items-center justify-center gap-1.5 game-panel border-amber-500/80 rounded-xl p-1 whitespace-nowrap"
         >
           {pendingSlotValidRotations.length > 1 && (
             <button
@@ -1980,7 +1998,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   pendingSlotValidRotations[(idx + 1) % pendingSlotValidRotations.length];
                 onSelectSlot(pendingPlacement.place, nextRot);
               }}
-              className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 hover:border-amber-400/70 border border-stone-700 text-amber-200 hover:text-amber-100 text-sm font-medium transition"
+              className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg game-control game-accent-text text-sm font-medium transition"
             >
               <RotateCw className="w-4 h-4 shrink-0" />
               <span>Rotate</span>
@@ -2007,7 +2025,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
             left: `${followerScreenPos.sx}px`,
             top: `${followerScreenPos.sy}px`,
           }}
-          className="absolute z-10 -translate-x-1/2 w-max max-w-[calc(100%-16px)] flex flex-wrap items-center justify-center gap-1.5 bg-stone-950/95 border border-amber-500/80 rounded-xl p-1 shadow-2xl whitespace-nowrap"
+          className="absolute z-10 -translate-x-1/2 w-max max-w-[calc(100%-16px)] flex flex-wrap items-center justify-center gap-1.5 game-panel border-amber-500/80 rounded-xl p-1 whitespace-nowrap"
         >
           <button
             type="button"
@@ -2016,7 +2034,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
               onUndoTilePlacement();
             }}
             title="Go back and move/rotate tile"
-            className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 hover:border-amber-400/70 border border-stone-700 text-amber-300 hover:text-amber-100 text-sm font-medium transition"
+            className="cursor-pointer shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg game-control game-accent-text text-sm font-medium transition"
           >
             <Undo2 className="w-4 h-4 shrink-0" />
             <span>Back</span>
@@ -2024,7 +2042,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
 
           {/* Compact follower type selector right inside the floating pill */}
           {hasFollowerChoices && (
-            <div className="shrink-0 flex items-center gap-1 bg-stone-900 px-1 py-0.5 rounded-lg border border-stone-800">
+            <div className="shrink-0 flex items-center gap-1 game-surface px-1 py-0.5 rounded-lg">
               {allowedFollowerKinds.has('normal') && (
                 <button
                   type="button"
@@ -2035,8 +2053,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   title="Follower (Meeple)"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'normal'
-                      ? 'bg-amber-500/25 border-amber-400 text-amber-100 shadow-inner hover:bg-amber-500/35'
-                      : 'border-transparent text-stone-300 hover:bg-stone-700/80 hover:border-stone-500'
+                      ? 'bg-amber-500/25 border-amber-500 dark:border-amber-400 game-text shadow-inner hover:bg-amber-500/35'
+                      : 'border-transparent game-text-secondary hover:bg-amber-500/15 hover:border-amber-500/40'
                   }`}
                 >
                   <img
@@ -2064,8 +2082,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   title="Large Follower (x2)"
                   className={`cursor-pointer shrink-0 min-h-8 flex items-center gap-1 px-1.5 py-1 rounded border text-sm font-medium transition ${
                     !festivalReturnMode && selectedFollowerKind === 'big'
-                      ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-inner hover:bg-amber-500/35'
-                      : 'border-transparent text-amber-300 hover:bg-stone-700/80 hover:border-stone-500'
+                      ? 'bg-amber-500/25 border-amber-500 dark:border-amber-400 game-accent-text shadow-inner hover:bg-amber-500/35'
+                      : 'border-transparent game-accent-text hover:bg-amber-500/15 hover:border-amber-500/40'
                   }`}
                 >
                   <img
@@ -2094,8 +2112,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   title="Builder"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'builder'
-                      ? 'bg-sky-500/25 border-sky-400 text-sky-100 shadow-inner hover:bg-sky-500/35'
-                      : 'border-transparent hover:bg-stone-700/80 hover:border-stone-500'
+                      ? 'bg-sky-500/25 border-sky-500 dark:border-sky-400 text-sky-800 dark:text-sky-100 shadow-inner hover:bg-sky-500/35'
+                      : 'border-transparent hover:bg-sky-500/15 hover:border-sky-500/40'
                   }`}
                 >
                   <img
@@ -2123,8 +2141,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   title="Pig"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center p-1 rounded border transition ${
                     !festivalReturnMode && selectedFollowerKind === 'pig'
-                      ? 'bg-pink-500/25 border-pink-400 text-pink-100 shadow-inner hover:bg-pink-500/35'
-                      : 'border-transparent hover:bg-stone-700/80 hover:border-stone-500'
+                      ? 'bg-pink-500/25 border-pink-500 dark:border-pink-400 text-pink-800 dark:text-pink-100 shadow-inner hover:bg-pink-500/35'
+                      : 'border-transparent hover:bg-pink-500/15 hover:border-pink-500/40'
                   }`}
                 >
                   <img
@@ -2152,8 +2170,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
                   title="Festival: return one of your followers"
                   className={`cursor-pointer shrink-0 min-w-8 min-h-8 flex items-center justify-center px-1.5 py-0.5 rounded border text-sm font-medium transition ${
                     festivalReturnMode
-                      ? 'bg-purple-500/30 border-purple-400 text-purple-100 hover:bg-purple-500/40'
-                      : 'border-transparent text-purple-300 hover:bg-stone-700/80 hover:border-stone-500'
+                      ? 'bg-purple-500/30 border-purple-500 dark:border-purple-400 text-purple-900 dark:text-purple-100 hover:bg-purple-500/40'
+                      : 'border-transparent text-purple-700 dark:text-purple-300 hover:bg-purple-500/15 hover:border-purple-500/40'
                   }`}
                 >
                   🎪
@@ -2179,8 +2197,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
 
       {/* Hovered Follower Marker Tooltip */}
       {hoveredFollowerOption && (
-        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 bg-amber-950/95 border border-amber-500/60 text-amber-100 px-4 py-1.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 game-panel game-accent-badge px-4 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
           <span>{segmentTypeLabel(hoveredFollowerOption.segmentType)}</span>
         </div>
       )}

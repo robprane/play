@@ -1,6 +1,15 @@
 class SoundService {
-  private sfxEnabled = true;
+  private sfxEnabled = (() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const saved = window.localStorage.getItem('play_oreki_sfx_v1');
+      return saved === 'false' ? false : true;
+    } catch {
+      return true;
+    }
+  })();
   private musicEnabled = false;
+  private musicTrackUrl: string | null = null;
   private musicAudio: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
   private bufferCache: Map<string, AudioBuffer> = new Map();
@@ -81,27 +90,72 @@ class SoundService {
 
   public setSfxEnabled(val: boolean): void {
     this.sfxEnabled = val;
+    try {
+      window.localStorage.setItem('play_oreki_sfx_v1', String(val));
+    } catch {
+      // ignore storage restrictions
+    }
     if (val) {
       this.unlock();
     }
+  }
+
+  public toggleSfx(): boolean {
+    const next = !this.sfxEnabled;
+    this.setSfxEnabled(next);
+    return next;
   }
 
   public isMusicEnabled(): boolean {
     return this.musicEnabled;
   }
 
+  public setMusicTrack(url: string | null): void {
+    const normalized = url || null;
+    if (this.musicTrackUrl === normalized) return;
+    this.musicTrackUrl = normalized;
+
+    if (!normalized) {
+      if (this.musicAudio) {
+        this.musicAudio.pause();
+      }
+      return;
+    }
+
+    if (this.musicAudio) {
+      this.musicAudio.src = normalized;
+      if (this.musicEnabled) {
+        this.musicAudio.play().catch(() => {});
+      }
+    } else if (this.musicEnabled) {
+      const audio = new Audio();
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.25;
+      audio.setAttribute('playsinline', '');
+      audio.src = normalized;
+      this.musicAudio = audio;
+      this.musicAudio.play().catch(() => {});
+    }
+  }
+
   public toggleMusic(): boolean {
     this.unlock();
     this.musicEnabled = !this.musicEnabled;
     if (this.musicEnabled) {
+      if (!this.musicTrackUrl) {
+        return this.musicEnabled;
+      }
       if (!this.musicAudio) {
         const audio = new Audio();
         audio.loop = true;
         audio.preload = 'auto';
         audio.volume = 0.25;
         audio.setAttribute('playsinline', '');
-        audio.src = '/assets/audio/music4_ingame-music1.mp3';
+        audio.src = this.musicTrackUrl;
         this.musicAudio = audio;
+      } else if (!this.musicAudio.src || this.musicAudio.src !== new URL(this.musicTrackUrl, window.location.href).href) {
+        this.musicAudio.src = this.musicTrackUrl;
       }
       this.musicAudio.play().catch(() => {});
     } else if (this.musicAudio) {
@@ -162,9 +216,10 @@ class SoundService {
     }
   }
 
-  public play(soundName: string, volume = 0.5): void {
+  public play(soundName: string, volume = 0.5, basePath = '/audio'): void {
     if (!this.sfxEnabled) return;
-    const url = `/assets/audio/${soundName}.wav`;
+    const cleanBase = basePath.replace(/\/+$/, '');
+    const url = `${cleanBase}/${soundName}.wav`;
     const ctx = this.getAudioContext();
 
     if (ctx) {

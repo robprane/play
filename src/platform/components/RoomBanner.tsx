@@ -55,19 +55,15 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
 
   return (
     <div
-      className={`rounded-2xl p-3.5 grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] items-center gap-3 ${
-        insideGameTheme
-          ? 'bg-stone-900/90 border border-amber-700/40'
-          : 'play-glass'
+      className={`rounded-2xl p-3.5 grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] items-center gap-3 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        insideGameTheme ? 'game-panel' : 'play-glass'
       }`}
     >
       {/* Room Code + Copy Link */}
       <div className="flex items-center gap-2.5 flex-wrap">
         <div
           className={`px-3 h-9 rounded-xl inline-flex items-center font-mono text-sm font-medium tracking-wide border ${
-            insideGameTheme
-              ? 'bg-orange-400/15 border-orange-400/40 text-orange-200'
-              : 'play-accent-pill'
+            insideGameTheme ? 'game-accent-badge' : 'play-accent-pill'
           }`}
         >
           {roomCode}
@@ -79,7 +75,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
             copied
               ? 'bg-emerald-500 border-emerald-400 text-zinc-950'
               : insideGameTheme
-                ? 'bg-white/10 hover:bg-white/16 border-white/18 text-white'
+                ? 'game-control'
                 : 'play-chip'
           }`}
         >
@@ -97,13 +93,15 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
               key={peer.peerId}
               className={`h-8 px-2.5 rounded-lg border text-sm font-medium inline-flex items-center gap-1.5 ${
                 peerIsHost
-                  ? 'bg-amber-500/15 border-amber-500/50 text-amber-500'
+                  ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400'
                   : insideGameTheme
-                    ? 'bg-white/8 border-white/14 text-stone-200'
+                    ? 'game-surface game-text-secondary'
                     : 'play-surface play-text-secondary'
               }`}
             >
-              {peerIsHost && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+              {peerIsHost && (
+                <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              )}
               <span className="truncate max-w-[9rem]">
                 {peer.name}
                 {peer.isLocal ? ' (You)' : ''}
@@ -133,7 +131,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
             reactionPickMode
               ? 'bg-amber-400 border-amber-300 text-zinc-950'
               : insideGameTheme
-                ? 'bg-white/10 hover:bg-white/16 border-white/18 text-white'
+                ? 'game-control'
                 : 'play-chip'
           }`}
         >
@@ -153,7 +151,7 @@ export const RoomBanner: React.FC<RoomBannerProps> = ({
         <button
           type="button"
           onClick={onLeaveRoom}
-          className="w-24 h-9 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-500 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+          className="w-24 h-9 rounded-xl bg-rose-500/18 hover:bg-rose-500/30 border border-rose-500/45 text-rose-600 dark:text-rose-400 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span>Leave</span>

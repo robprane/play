@@ -127,5 +127,28 @@ export interface GameManifest<TConfig = unknown> {
   coverImage?: string;
   accentHex: string;
   themeClass: string;
+  shellThemeClass?: string;
+  backdropClass?: string;
+  musicUrl?: string;
   defaultConfig: TConfig;
+}
+
+export interface GameAIPreset {
+  id: number;
+  name: string;
+  title: string;
+  difficulty: AIDifficulty;
+  aggro: number;
+  portraitSmall: string;
+}
+
+export interface ActiveGameBridge {
+  onMoveReceived: (
+    sessionId: string,
+    move: UniversalRecordedMove<unknown>
+  ) => void;
+  onSyncRequested: (sessionId: string) => void;
+  onSyncResponseReceived: (remoteSave: UniversalSaveRecord<unknown, unknown>) => void;
+  onRollbackExecuted: (targetMoveCount: number) => void;
+  handleBackNavigation?: () => boolean;
 }

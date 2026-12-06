@@ -1,19 +1,57 @@
 /* Isolated styles scoped specifically to the Carcassonne game module */
 @font-face {
   font-family: 'Clarendon';
-  src: url('/assets/fonts/Clarendon.ttf') format('truetype');
+  src: url('/game-assets/carcassonne/fonts/Clarendon.ttf') format('truetype');
   font-weight: 400 500;
   font-style: normal;
+  font-display: swap;
+}
+
+.game-backdrop-carcassonne {
+  background-color: var(--game-bg-solid, #18100a);
+  background-image:
+    linear-gradient(rgba(18, 12, 7, 0.84), rgba(10, 7, 4, 0.94)),
+    url('/game-assets/carcassonne/ui/table2.png');
+  background-repeat: repeat;
+}
+
+:root[data-theme="light"] .game-backdrop-carcassonne {
+  background-color: var(--game-bg-solid, #f4ece1);
+  background-image:
+    linear-gradient(rgba(252, 247, 239, 0.86), rgba(242, 231, 214, 0.92)),
+    url('/game-assets/carcassonne/ui/table2.png');
+}
+
+.game-theme-carcassonne-shell {
+  --carc-accent: var(--game-accent, #f59e0b);
+  --carc-surface: var(--game-panel-bg, rgba(24, 16, 10, 0.94));
+  color: var(--game-text-primary, #f5f5f4);
+  transition: color 450ms ease;
+}
+
+.game-theme-carcassonne-shell h1,
+.game-theme-carcassonne-shell .carc-display {
+  font-family: 'Clarendon', Georgia, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 .game-theme-carcassonne {
-  --carc-accent: #f59e0b;
-  --carc-surface: rgba(24, 16, 10, 0.94);
+  --carc-accent: var(--game-accent, #f59e0b);
+  --carc-surface: var(--game-panel-bg, rgba(24, 16, 10, 0.94));
   font-family: 'Clarendon', Georgia, system-ui, -apple-system, sans-serif;
-  background-color: #18100a;
+  background-color: var(--game-bg-solid, #18100a);
   background-image:
     linear-gradient(rgba(18, 12, 7, 0.85), rgba(10, 7, 4, 0.95)),
-    url('/assets/ui/table2.png');
+    url('/game-assets/carcassonne/ui/table2.png');
   background-repeat: repeat;
-  color: #f5f5f4;
+  color: var(--game-text-primary, #f5f5f4);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+:root[data-theme="light"] .game-theme-carcassonne {
+  background-color: var(--game-bg-solid, #f4ece1);
+  background-image:
+    linear-gradient(rgba(252, 247, 239, 0.86), rgba(242, 231, 214, 0.92)),
+    url('/game-assets/carcassonne/ui/table2.png');
 }

@@ -32,11 +32,11 @@ export const AutosaveConflictModal: React.FC<AutosaveConflictModalProps> = ({
 
   return (
     <div
-      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="play-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 play-modal-backdrop-enter"
       onClick={onCancel}
     >
       <div
-        className="play-glass max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-4"
+        className="play-glass max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-4 play-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

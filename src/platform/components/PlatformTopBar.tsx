@@ -1,6 +1,5 @@
 import React from 'react';
-import { Download, FolderOpen, Monitor, Moon, Sun, User } from 'lucide-react';
-import { ThemePreference } from '../theme';
+import { Settings, User } from 'lucide-react';
 import { UserProfile } from '../types';
 
 export type WizardBreadcrumbKey =
@@ -13,44 +12,23 @@ export type WizardBreadcrumbKey =
 
 interface PlatformTopBarProps {
   profile: UserProfile;
-  currentStep: WizardBreadcrumbKey;
-  inRoom: boolean;
+  currentStep?: WizardBreadcrumbKey;
+  inRoom?: boolean;
   roomCode?: string | null;
-  savesCount: number;
-  themePreference: ThemePreference;
-  onChangeTheme: (next: ThemePreference) => void;
-  canInstallPwa: boolean;
-  onInstallPwa: () => void;
   onGoHome: () => void;
   onEditIdentity: () => void;
-  onOpenSaveManager: () => void;
+  onOpenQuickSettings: () => void;
   insideGameTheme?: boolean;
 }
 
-const THEME_OPTIONS: {
-  id: ThemePreference;
-  label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: 'system', label: 'System theme', Icon: Monitor },
-  { id: 'light', label: 'Light theme', Icon: Sun },
-  { id: 'dark', label: 'Dark theme', Icon: Moon },
-];
-
 export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
   profile,
-  currentStep,
-  inRoom,
-  savesCount,
-  themePreference,
-  onChangeTheme,
-  canInstallPwa,
-  onInstallPwa,
   onGoHome,
   onEditIdentity,
-  onOpenSaveManager,
+  onOpenQuickSettings,
   insideGameTheme = false,
 }) => {
+  /*
   const steps: { key: WizardBreadcrumbKey; label: string }[] = inRoom
     ? [
         { key: 'game', label: 'Game' },
@@ -65,13 +43,12 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
       ];
 
   const activeIdx = steps.findIndex((s) => s.key === currentStep);
+  */
 
   return (
     <header
-      className={`w-full z-20 shrink-0 ${
-        insideGameTheme
-          ? 'bg-stone-950/85 border-b border-amber-700/35 backdrop-blur-md'
-          : 'play-header'
+      className={`w-full z-20 shrink-0 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        insideGameTheme ? 'game-header' : 'play-header'
       }`}
     >
       <div className="max-w-5xl mx-auto h-16 px-4 grid grid-cols-[auto_1fr_auto] items-center gap-3">
@@ -79,7 +56,9 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
         <button
           type="button"
           onClick={onGoHome}
-          className="flex items-center gap-2.5 text-left shrink-0 rounded-full pr-3 py-1 hover:opacity-90"
+          aria-label="Home"
+          title="Home"
+          className="flex items-center shrink-0 rounded-full p-1 hover:opacity-90"
         >
           <img
             src="/icons/icon.svg?v=3"
@@ -88,16 +67,9 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
             height={36}
             className="w-9 h-9 shrink-0"
           />
-          <span
-            className={`text-lg font-medium tracking-wide hidden sm:inline ${
-              insideGameTheme ? 'text-white' : 'play-text'
-            }`}
-          >
-            PLAY
-          </span>
         </button>
 
-        {/* Center: Step Progress */}
+        {/* Center: Step Progress (hidden for now)
         <nav
           aria-label="Setup steps"
           className="hidden md:flex items-center justify-center gap-1.5 min-w-0"
@@ -133,77 +105,42 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
               );
             })}
         </nav>
-        <div className="md:hidden" />
+        */}
+        <div />
 
-        {/* Right: Theme Segmented Switcher + optional Install + Profile + SINGLE Saves */}
+        {/* Right: Profile + Unified Quick Settings Menu */}
         <div className="flex items-center justify-end gap-2 shrink-0">
-          {/* Theme Switcher: System / Light / Dark */}
-          {!insideGameTheme && (
-            <div
-              role="group"
-              aria-label="Theme"
-              className="play-surface h-9 p-1 rounded-xl inline-flex items-center gap-0.5 shrink-0"
-            >
-              {THEME_OPTIONS.map(({ id, label, Icon }) => {
-                const active = themePreference === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onChangeTheme(id)}
-                    title={label}
-                    aria-label={label}
-                    aria-pressed={active}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                      active
-                        ? 'play-gradient-btn shadow-sm'
-                        : 'play-text-muted hover:opacity-90'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {canInstallPwa && (
-            <button
-              type="button"
-              onClick={onInstallPwa}
-              title="Install App"
-              className="h-9 px-3 rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-500/45 text-emerald-500 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <Download className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Install</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={onEditIdentity}
             title="Edit player name"
-            className={`h-9 min-w-[6rem] max-w-[9.5rem] px-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0 ${
-              insideGameTheme
-                ? 'bg-white/8 hover:bg-white/14 border border-white/14 text-stone-100'
-                : 'play-chip'
+            className={`h-9 min-w-[5.5rem] max-w-[9.5rem] px-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors duration-500 ${
+              insideGameTheme ? 'game-control' : 'play-chip'
             }`}
           >
-            <User className="w-4 h-4 text-orange-500 shrink-0" />
+            <User
+              className={`w-4 h-4 shrink-0 transition-colors duration-500 ${
+                insideGameTheme ? 'game-accent-text' : 'text-orange-500'
+              }`}
+            />
             <span className="truncate">{profile.displayName}</span>
           </button>
 
           <button
             type="button"
-            onClick={onOpenSaveManager}
-            className={`h-9 min-w-[6.75rem] px-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shrink-0 ${
-              insideGameTheme
-                ? 'bg-white/10 hover:bg-white/16 border border-white/18 text-white'
-                : 'play-chip'
+            onClick={onOpenQuickSettings}
+            title="Quick Settings"
+            aria-label="Quick Settings"
+            className={`h-9 px-3 sm:px-3.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-500 ${
+              insideGameTheme ? 'game-control' : 'play-chip'
             }`}
           >
-            <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Saves ({savesCount})</span>
+            <Settings
+              className={`w-4 h-4 shrink-0 transition-colors duration-500 ${
+                insideGameTheme ? 'game-accent-text' : 'text-orange-500'
+              }`}
+            />
+            <span className="hidden sm:inline">Menu</span>
           </button>
         </div>
       </div>

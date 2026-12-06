@@ -73,13 +73,13 @@ export function deterministicHashHex(input: string): string {
  */
 export function computeCombinedSeed(peerSeeds: PeerSeedEntry[]): string {
   if (peerSeeds.length === 0) {
-    return deterministicHashHex('default_carcassonne_seed');
+    return deterministicHashHex('play_platform_default_seed');
   }
   const canonical = [...peerSeeds]
     .sort((a, b) => a.peerId.localeCompare(b.peerId))
     .map((p) => `${p.peerId}:${p.seed.trim()}`)
     .join('|');
-  return deterministicHashHex(`carcassonne_v2_seed|${canonical}`);
+  return deterministicHashHex(`play_platform_v2_seed|${canonical}`);
 }
 
 /**

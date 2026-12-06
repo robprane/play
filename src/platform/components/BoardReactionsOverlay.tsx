@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { BoardReaction, ReactionAnchor } from '../types';
 
@@ -65,13 +65,62 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     screenPos: { x: number; y: number };
   } | null>(null);
   const [customText, setCustomText] = useState('');
-  const [, setTick] = useState(0);
+  const bubbleNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const reactionsRef = useRef(reactions);
+  reactionsRef.current = reactions;
+  const resolveAnchorRef = useRef(resolveAnchorPosition);
+  resolveAnchorRef.current = resolveAnchorPosition;
+
+  const computeScreenPoint = useCallback(
+    (reaction: BoardReaction, rect: DOMRect): ReactionScreenPoint | null => {
+      if (resolveAnchorRef.current) {
+        return resolveAnchorRef.current(reaction.anchor, rect);
+      }
+      if (reaction.anchor.scope === 'board-normalized') {
+        return {
+          x: reaction.anchor.x * rect.width,
+          y: reaction.anchor.y * rect.height,
+          visible: true,
+        };
+      }
+      return null;
+    },
+    []
+  );
+
+  const syncBubblePositions = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    for (const r of reactionsRef.current) {
+      const node = bubbleNodesRef.current.get(r.id);
+      if (!node) continue;
+      const pt = computeScreenPoint(r, rect);
+      if (!pt || pt.visible === false) {
+        node.style.visibility = 'hidden';
+      } else {
+        node.style.visibility = 'visible';
+        node.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
+      }
+    }
+  }, [computeScreenPoint]);
+
+  useLayoutEffect(() => {
+    if (reactions.length > 0) {
+      syncBubblePositions();
+    }
+  }, [reactions, syncBubblePositions]);
 
   useEffect(() => {
     if (reactions.length === 0) return undefined;
-    const id = window.setInterval(() => setTick((t) => t + 1), 250);
-    return () => window.clearInterval(id);
-  }, [reactions.length]);
+    let rafId = 0;
+    const tick = () => {
+      syncBubblePositions();
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [reactions.length, syncBubblePositions]);
 
   useEffect(() => {
     if (!externalPickerRequest) return;
@@ -127,7 +176,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
       }}
     >
       {pickMode && (
-        <div className="pointer-events-auto absolute top-3 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-cyan-400 text-white px-4 py-1.5 rounded-full shadow-xl flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+        <div className="pointer-events-auto absolute top-3 left-1/2 -translate-x-1/2 play-glass border-cyan-500/60 play-text px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium whitespace-nowrap">
           <span>Click anywhere to place a reaction</span>
           <button
             type="button"
@@ -135,37 +184,41 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
               e.stopPropagation();
               setPickMode(false);
             }}
-            className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center"
+            className="w-6 h-6 rounded-full play-chip flex items-center justify-center"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {rect &&
-        reactions.map((r) => {
-          let sx: number;
-          let sy: number;
-          if (resolveAnchorPosition) {
-            const pt = resolveAnchorPosition(r.anchor, rect);
-            if (!pt || pt.visible === false) return null;
-            sx = pt.x;
-            sy = pt.y;
-          } else if (r.anchor.scope === 'board-normalized') {
-            sx = r.anchor.x * rect.width;
-            sy = r.anchor.y * rect.height;
-          } else {
-            return null;
-          }
+      {reactions.map((r) => {
+        const pt = rect ? computeScreenPoint(r, rect) : null;
+        const isVisible = Boolean(pt && pt.visible !== false);
 
-          return (
-            <div
-              key={r.id}
-              style={{ left: `${sx}px`, top: `${sy}px` }}
-              className="pointer-events-none absolute z-30 animate-reaction-bubble"
-            >
+        return (
+          <div
+            key={r.id}
+            ref={(el) => {
+              if (el) {
+                bubbleNodesRef.current.set(r.id, el);
+              } else {
+                bubbleNodesRef.current.delete(r.id);
+              }
+            }}
+            style={{
+              left: 0,
+              top: 0,
+              willChange: 'transform',
+              visibility: isVisible ? 'visible' : 'hidden',
+              transform: pt
+                ? `translate3d(${pt.x}px, ${pt.y}px, 0)`
+                : 'translate3d(-9999px, -9999px, 0)',
+            }}
+            className="pointer-events-none absolute z-30"
+          >
+            <div className="animate-reaction-bubble">
               <div
-                className="relative bg-slate-950/95 border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[230px]"
+                className="relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[230px]"
                 style={{ borderColor: r.colorHex }}
               >
                 <span
@@ -173,14 +226,14 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                   style={{ backgroundColor: r.colorHex }}
                 />
                 <div className="min-w-0">
-                  <div className="text-sm text-slate-400 leading-none truncate">
+                  <div className="text-sm play-text-muted leading-none truncate">
                     {r.senderName}
                   </div>
                   <div
                     className={`leading-snug mt-0.5 break-words ${
                       r.kind === 'emoji'
                         ? 'text-2xl leading-none py-0.5'
-                        : 'text-sm sm:text-base font-medium text-white'
+                        : 'text-sm sm:text-base font-medium play-text'
                     }`}
                   >
                     {r.content}
@@ -188,8 +241,9 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 </div>
               </div>
             </div>
-          );
-        })}
+          </div>
+        );
+      })}
 
       {pickerState && (
         <div
@@ -202,17 +256,17 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
               left: `${Math.max(16, Math.min((rect?.width ?? 400) - 310, pickerState.screenPos.x - 140))}px`,
               top: `${Math.max(16, Math.min((rect?.height ?? 500) - 240, pickerState.screenPos.y - 110))}px`,
             }}
-            className="absolute w-76 max-w-[calc(100vw-2rem)] bg-zinc-900/95 border-2 border-orange-400/70 rounded-2xl p-3 shadow-2xl space-y-2.5 backdrop-blur-md"
+            className="absolute w-76 max-w-[calc(100vw-2rem)] play-glass border-2 border-orange-500/70 rounded-2xl p-3 space-y-2.5 play-modal-enter"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-orange-200 flex items-center gap-1.5">
-                <MessageCircle className="w-4 h-4 text-orange-300" />
+              <span className="text-sm font-medium text-orange-600 dark:text-orange-200 flex items-center gap-1.5">
+                <MessageCircle className="w-4 h-4 text-orange-500 dark:text-orange-300" />
                 Quick Reaction
               </span>
               <button
                 type="button"
                 onClick={() => setPickerState(null)}
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 flex items-center justify-center"
+                className="w-7 h-7 rounded-lg play-chip flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -224,7 +278,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                   key={em}
                   type="button"
                   onClick={() => handleSend('emoji', em)}
-                  className="h-9 rounded-lg bg-zinc-950/90 hover:bg-orange-500/20 border border-white/10 hover:border-orange-400 text-xl flex items-center justify-center"
+                  className="h-9 rounded-lg play-surface hover:bg-orange-500/20 hover:border-orange-400 text-xl flex items-center justify-center"
                 >
                   {em}
                 </button>
@@ -237,7 +291,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                   key={ph}
                   type="button"
                   onClick={() => handleSend('phrase', ph)}
-                  className="px-2.5 h-8 rounded-lg bg-white/10 hover:bg-orange-400 hover:text-zinc-950 text-white border border-white/15 text-sm font-medium"
+                  className="px-2.5 h-8 rounded-lg play-chip hover:bg-orange-400 hover:text-zinc-950 text-sm font-medium"
                 >
                   {ph}
                 </button>
@@ -257,7 +311,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 value={customText}
                 onChange={(e) => setCustomText(e.target.value)}
                 placeholder="Custom message (60 chars)"
-                className="flex-1 min-w-0 bg-zinc-950 border border-white/15 rounded-lg px-2.5 h-9 text-sm text-white focus:outline-none focus:border-orange-400"
+                className="flex-1 min-w-0 play-input rounded-lg px-2.5 h-9 text-sm"
               />
               <button
                 type="submit"
@@ -286,7 +340,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
             className={`w-28 h-10 rounded-2xl border-2 shadow-2xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
               pickMode
                 ? 'bg-amber-400 border-amber-300 text-zinc-950'
-                : 'bg-zinc-950/90 hover:bg-zinc-900 border-orange-400/60 hover:border-orange-300 text-orange-200'
+                : 'game-panel border-orange-500/60 hover:border-orange-400 text-orange-600 dark:text-orange-200'
             }`}
           >
             {pickMode ? (

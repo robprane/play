@@ -208,10 +208,12 @@ const server = http.createServer((req, res) => {
     filePath = path.join(filePath, 'index.html');
   }
 
-  // Never fallback missing /assets/ or /icons/ files to index.html
+  // Never fallback missing static assets or PWA metadata to index.html
   if (!fs.existsSync(filePath)) {
     if (
       parsedUrl.pathname.startsWith('/assets/') ||
+      parsedUrl.pathname.startsWith('/game-assets/') ||
+      parsedUrl.pathname.startsWith('/audio/') ||
       parsedUrl.pathname.startsWith('/icons/') ||
       parsedUrl.pathname === '/manifest.webmanifest' ||
       parsedUrl.pathname === '/sw.js'

@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { ArrowRight, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, User } from 'lucide-react';
 
 interface IdentityStepProps {
   initialName: string;
   pendingRoomCode?: string | null;
   onSubmitName: (name: string) => void;
+  onBack?: () => void;
 }
 
 export const IdentityStep: React.FC<IdentityStepProps> = ({
   initialName,
   pendingRoomCode = null,
   onSubmitName,
+  onBack,
 }) => {
   const [name, setName] = useState(initialName === 'Player' ? '' : initialName);
 
@@ -25,6 +27,19 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
         onSubmit={handleSubmit}
         className="play-glass w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-6 text-center"
       >
+        {onBack && (
+          <div className="w-full flex items-center justify-start">
+            <button
+              type="button"
+              onClick={onBack}
+              className="play-chip h-9 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
+            </button>
+          </div>
+        )}
+
         <img
           src="/icons/icon.svg?v=3"
           alt="PLAY"

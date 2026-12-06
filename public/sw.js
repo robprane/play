@@ -1,4 +1,4 @@
-const CACHE_NAME = 'play-oreki-v5';
+const CACHE_NAME = 'play-oreki-v6';
 const CORE_SHELL = [
   '/',
   '/manifest.webmanifest?v=3',
@@ -63,6 +63,8 @@ self.addEventListener('fetch', (event) => {
   // Immutable hashed Vite JS/CSS bundles: Stale-While-Revalidate / Cache-First
   if (
     url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/game-assets/') ||
+    url.pathname.startsWith('/audio/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/manifest.webmanifest'
   ) {

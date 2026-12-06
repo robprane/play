@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
+
+export const PlatformThemeContext = createContext<ResolvedTheme>('dark');
+
+export function useResolvedTheme(): ResolvedTheme {
+  return useContext(PlatformThemeContext);
+}
 
 export const THEME_STORAGE_KEY = 'play_oreki_theme_v1';
 

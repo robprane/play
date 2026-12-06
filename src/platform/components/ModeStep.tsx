@@ -1,23 +1,27 @@
 import React from 'react';
-import { ArrowRight, Globe, Monitor, Play, Trash2, Users } from 'lucide-react';
+import { ArrowRight, FolderOpen, Globe, Monitor, Play, Trash2, Users } from 'lucide-react';
 import { GameIcon } from '../../games/GameIcon';
 import { getGameManifest } from '../../games/manifests';
 import { UniversalSaveRecord } from '../types';
 
 interface ModeStepProps {
   unfinishedSaves: UniversalSaveRecord[];
+  totalSavesCount: number;
   onChooseLocal: () => void;
   onChooseOnline: () => void;
   onResumeSave: (save: UniversalSaveRecord) => void;
   onDeleteSave: (saveId: string) => void;
+  onOpenSaveManager: () => void;
 }
 
 export const ModeStep: React.FC<ModeStepProps> = ({
   unfinishedSaves,
+  totalSavesCount,
   onChooseLocal,
   onChooseOnline,
   onResumeSave,
   onDeleteSave,
+  onOpenSaveManager,
 }) => {
   const recentUnfinished = unfinishedSaves.slice(0, 3);
 
@@ -74,61 +78,86 @@ export const ModeStep: React.FC<ModeStepProps> = ({
           </button>
         </div>
 
-        {recentUnfinished.length > 0 && (
+        {totalSavesCount > 0 && (
           <section className="space-y-3">
-            <h2 className="play-text-secondary text-base font-medium px-1">
-              Resume Recent
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {recentUnfinished.map((s) => {
-                const manifest = getGameManifest(s.gameId);
-                return (
-                  <div
-                    key={s.id}
-                    className="play-glass rounded-2xl p-3.5 grid grid-cols-[auto_1fr_auto] items-center gap-3"
+            {recentUnfinished.length > 0 ? (
+              <>
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <h2 className="play-text-secondary text-base font-medium">
+                    Resume Recent
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={onOpenSaveManager}
+                    className="play-chip h-9 px-3.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shrink-0"
                   >
-                    <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
-                    <div className="min-w-0">
-                      <div className="play-text text-base font-medium truncate">
-                        {manifest?.title || s.gameId}
-                      </div>
-                      <div className="play-text-muted text-sm flex items-center gap-2 truncate tabular-nums">
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                          {s.playersConfig.length}
-                        </span>
-                        <span>•</span>
-                        <span>{s.moveHistory.length}m</span>
-                        {s.roomCode && (
-                          <>
+                    <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>All Saves ({totalSavesCount})</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {recentUnfinished.map((s) => {
+                    const manifest = getGameManifest(s.gameId);
+                    return (
+                      <div
+                        key={s.id}
+                        className="play-glass rounded-2xl p-3.5 grid grid-cols-[auto_1fr_auto] items-center gap-3"
+                      >
+                        <GameIcon gameId={s.gameId} className="w-11 h-11 rounded-xl shrink-0" />
+                        <div className="min-w-0">
+                          <div className="play-text text-base font-medium truncate">
+                            {manifest?.title || s.gameId}
+                          </div>
+                          <div className="play-text-muted text-sm flex items-center gap-2 truncate tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                              {s.playersConfig.length}
+                            </span>
                             <span>•</span>
-                            <span className="play-code-text font-mono truncate">{s.roomCode}</span>
-                          </>
-                        )}
+                            <span>{s.moveHistory.length}m</span>
+                            {s.roomCode && (
+                              <>
+                                <span>•</span>
+                                <span className="play-code-text font-mono truncate">{s.roomCode}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onResumeSave(s)}
+                            title="Resume"
+                            className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
+                          >
+                            <Play className="w-4 h-4 fill-current" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSave(s.id)}
+                            title="Delete"
+                            className="play-chip w-9 h-9 rounded-xl hover:text-rose-400 flex items-center justify-center shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onResumeSave(s)}
-                        title="Resume"
-                        className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteSave(s.id)}
-                        title="Delete"
-                        className="play-chip w-9 h-9 rounded-xl hover:text-rose-400 flex items-center justify-center shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={onOpenSaveManager}
+                  className="play-chip h-10 px-4 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap tabular-nums"
+                >
+                  <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>Saved Games ({totalSavesCount})</span>
+                </button>
+              </div>
+            )}
           </section>
         )}
       </div>

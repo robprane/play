@@ -6,34 +6,29 @@ import {
   Gamepad2,
   Home,
   Layers,
-  Music,
   RotateCcw,
   Settings,
   ShieldCheck,
   SkipForward,
   Sparkles,
   Undo2,
-  Volume2,
-  VolumeX,
   Wifi,
   X,
   Zap,
 } from 'lucide-react';
-import {
-  PlatformMultiplayerManager,
-  RollbackProposal,
-} from '../../../platform/MultiplayerSync';
-import { soundManager } from '../../../platform/SoundManager';
+import { playCarcassonneSound } from '../audio';
 import {
   BoardReactionsOverlay,
   ReactionScreenPoint,
 } from '../../../platform/components/BoardReactionsOverlay';
+import { QuickSettingsModal } from '../../../platform/components/QuickSettingsModal';
 import {
-  BoardReaction,
+  ActiveGameBridge,
   ReactionAnchor,
   UniversalRecordedMove,
   UniversalSaveRecord,
 } from '../../../platform/types';
+import { UniversalGameViewProps } from '../../moduleTypes';
 import { CarcassonneGameConfig } from '../config';
 import { computeAICropCircleDecision, computeBestAIMove } from '../engine/AIPlayer';
 import { ParsedDeckData, loadDeckSpecifications } from '../engine/DeckLoader';
@@ -64,38 +59,11 @@ import { DeckOverviewModal } from './DeckOverviewModal';
 import { GameOverModal } from './GameOverModal';
 import { RulesModal } from './RulesModal';
 
-export interface ActiveGameBridge {
-  onMoveReceived: (
-    sessionId: string,
-    move: UniversalRecordedMove<unknown>
-  ) => void;
-  onSyncRequested: (sessionId: string) => void;
-  onSyncResponseReceived: (remoteSave: UniversalSaveRecord<unknown, unknown>) => void;
-  onRollbackExecuted: (targetMoveCount: number) => void;
-}
-
-export interface CarcassonneGameViewProps {
-  save: UniversalSaveRecord<CarcassonneMoveAction, CarcassonneGameConfig>;
-  mpManager: PlatformMultiplayerManager;
-  connectedPeersCount: number;
-  isRoomHost: boolean;
-  gameBridgeRef: React.MutableRefObject<ActiveGameBridge | null>;
-  onPersistSave: (
-    updated: UniversalSaveRecord<CarcassonneMoveAction, CarcassonneGameConfig>
-  ) => void;
-  onCloneToManualSlot: () => void;
-  onOpenSaveManager: () => void;
-  onPlayAgain: () => void;
-  onReturnToRoom: () => void;
-  onExitToHome: () => void;
-  reactions: BoardReaction[];
-  onSendReaction: (
-    kind: 'emoji' | 'phrase' | 'text',
-    content: string,
-    anchor: ReactionAnchor
-  ) => void;
-  rollbackProposal: RollbackProposal | null;
-}
+export type { ActiveGameBridge };
+export type CarcassonneGameViewProps = UniversalGameViewProps<
+  CarcassonneMoveAction,
+  CarcassonneGameConfig
+>;
 
 function getEndGameTourEvents(eng: CarcassonneEngine): ScoreEvent[] {
   const boardEvents = eng.scoreEvents
@@ -122,6 +90,15 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   reactions,
   onSendReaction,
   rollbackProposal,
+  themePreference,
+  resolvedTheme,
+  onChangeTheme,
+  sfxOn,
+  onToggleSfx,
+  musicOn,
+  onToggleMusic,
+  canInstallPwa = false,
+  onInstallPwa,
 }) => {
   const [deckData, setDeckData] = useState<ParsedDeckData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -155,6 +132,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showDeckModal, setShowDeckModal] = useState(false);
   const [hideGameOverModal, setHideGameOverModal] = useState(false);
+  const modalStateRef = useRef({
+    showSettingsModal: false,
+    showRulesModal: false,
+    showDeckModal: false,
+  });
+  modalStateRef.current = { showSettingsModal, showRulesModal, showDeckModal };
 
   const [autoSkipNoFollowers, setAutoSkipNoFollowers] = useState<boolean>(() => {
     try {
@@ -172,8 +155,6 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       return true;
     }
   });
-  const [sfxOn, setSfxOn] = useState(() => soundManager.isSfxEnabled());
-  const [musicOn, setMusicOn] = useState(() => soundManager.isMusicEnabled());
 
   const cameraTransformRef = useRef<{
     worldToScreen: (wx: number, wy: number) => { x: number; y: number } | null;
@@ -309,7 +290,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         activeSaveRef.current = nextSave;
         onPersistSave(nextSave);
         mpManager.setActiveSessionMeta(nextSave.id, nextSave.moveHistory.length);
-        soundManager.play('tile_placed');
+        playCarcassonneSound('tile_placed');
         setPendingPlacement(null);
         setFestivalReturnMode(false);
         bumpVersion();
@@ -373,9 +354,40 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         setFestivalReturnMode(false);
         setHighlightedPlayerId(null);
         mpManager.setActiveSessionMeta(truncated.id, truncated.moveHistory.length);
-        soundManager.play('tile_dropped');
+        playCarcassonneSound('tile_dropped');
         showTemporaryNotice(`Move undone (Turn ${verification.engine.turnNumber}).`);
         bumpVersion();
+      },
+      handleBackNavigation: () => {
+        if (modalStateRef.current.showRulesModal) {
+          setShowRulesModal(false);
+          return true;
+        }
+        if (modalStateRef.current.showDeckModal) {
+          setShowDeckModal(false);
+          return true;
+        }
+        if (modalStateRef.current.showSettingsModal) {
+          setShowSettingsModal(false);
+          return true;
+        }
+        const currEngine = engineRef.current;
+        if (
+          currEngine &&
+          currEngine.turnPhase === 'PLACE_FOLLOWER' &&
+          uncommittedTileMoveRef.current
+        ) {
+          const restored = currEngine.undoTilePlacement();
+          if (restored) {
+            playCarcassonneSound('tile_dropped');
+            uncommittedTileMoveRef.current = null;
+            setPendingPlacement(restored);
+            setFestivalReturnMode(false);
+            bumpVersion();
+            return true;
+          }
+        }
+        return false;
       },
     };
     return () => {
@@ -451,17 +463,17 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           : 0;
         const latest = mid[mid.length - 1];
         if (latest.segmentType === SegmentType.CITY) {
-          soundManager.play(
+          playCarcassonneSound(
             latest.hasCathedral
               ? 'city_with_cathedrale_complete_scored'
               : 'city_complete_scored'
           );
         } else if (latest.segmentType === SegmentType.ROAD) {
-          soundManager.play('road_complete_scored');
+          playCarcassonneSound('road_complete_scored');
         } else if (latest.segmentType === SegmentType.CLOISTER) {
-          soundManager.play('cloister_complete_scored');
+          playCarcassonneSound('cloister_complete_scored');
         } else if (latest.segmentType === SegmentType.FIELD) {
-          soundManager.play(
+          playCarcassonneSound(
             latest.hasPig ? 'field_with_piggery_complete_scored' : 'field_complete_scored'
           );
         }
@@ -504,15 +516,15 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
     const currentEv = tourEvents[endGameStepIndex];
     if (currentEv.segmentType === SegmentType.FIELD) {
-      soundManager.play(
+      playCarcassonneSound(
         currentEv.hasPig ? 'field_with_piggery_complete_scored' : 'field_complete_scored'
       );
     } else if (currentEv.segmentType === SegmentType.CITY) {
-      soundManager.play('city_complete_scored');
+      playCarcassonneSound('city_complete_scored');
     } else if (currentEv.segmentType === SegmentType.ROAD) {
-      soundManager.play('road_complete_scored');
+      playCarcassonneSound('road_complete_scored');
     } else if (currentEv.segmentType === SegmentType.CLOISTER) {
-      soundManager.play('cloister_complete_scored');
+      playCarcassonneSound('cloister_complete_scored');
     }
 
     const timer = window.setTimeout(() => {
@@ -545,7 +557,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     if (!engine || !canLocalUserControlPlayer(engine.getCurrentPlayer())) return;
     const restored = engine.undoTilePlacement();
     if (restored) {
-      soundManager.play('tile_dropped');
+      playCarcassonneSound('tile_dropped');
       uncommittedTileMoveRef.current = null;
       setPendingPlacement(restored);
       setFestivalReturnMode(false);
@@ -594,7 +606,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               targetFollowerId: decision.targetFollowerId ?? null,
             });
           }
-          soundManager.play('crop_circle_action_triggered');
+          playCarcassonneSound('crop_circle_action_triggered');
           bumpVersion();
         }, animationsEnabled ? 900 : 0);
         return () => window.clearTimeout(timer);
@@ -628,7 +640,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             action: { type: 'PLACE_TILE', place: move.place, rotation: move.rotation },
             stateHash: computeCarcassonneStateHash(engine),
           };
-          soundManager.play('tile_placed');
+          playCarcassonneSound('tile_placed');
           bumpVersion();
         }
       }, delay);
@@ -661,7 +673,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               connectorIndex: cachedMove.followerAction.connectorIndex,
               kind: cachedMove.followerAction.kind,
             });
-            soundManager.play(
+            playCarcassonneSound(
               cachedMove.followerAction.kind === 'big'
                 ? 'big_follower_placed'
                 : cachedMove.followerAction.kind === 'builder'
@@ -672,7 +684,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             );
           } else if (engine.skipFollower()) {
             commitPendingTileAndFollowerMoves(aiId, turnBefore, { type: 'SKIP_FOLLOWER' });
-            soundManager.play('turn_finished');
+            playCarcassonneSound('turn_finished');
           }
         } else if (cachedMove && cachedMove.followerAction.type === 'FESTIVAL_RETURN') {
           if (engine.returnOwnFollowerForFestival(cachedMove.followerAction.followerId)) {
@@ -680,14 +692,14 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               type: 'FESTIVAL_RETURN',
               followerId: cachedMove.followerAction.followerId,
             });
-            soundManager.play('festival_action_triggered');
+            playCarcassonneSound('festival_action_triggered');
           } else if (engine.skipFollower()) {
             commitPendingTileAndFollowerMoves(aiId, turnBefore, { type: 'SKIP_FOLLOWER' });
-            soundManager.play('turn_finished');
+            playCarcassonneSound('turn_finished');
           }
         } else if (engine.skipFollower()) {
           commitPendingTileAndFollowerMoves(aiId, turnBefore, { type: 'SKIP_FOLLOWER' });
-          soundManager.play('turn_finished');
+          playCarcassonneSound('turn_finished');
         }
         bumpVersion();
       }, animationsEnabled ? 1100 : 0);
@@ -726,14 +738,14 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
       if (shouldAutoSkip && engine.skipFollower()) {
         commitPendingTileAndFollowerMoves(playerId, turnBefore, { type: 'SKIP_FOLLOWER' });
-        soundManager.play('tile_placed');
+        playCarcassonneSound('tile_placed');
         setPendingPlacement(null);
         bumpVersion();
         return;
       }
 
       pushHistoryGuard('place_tile');
-      soundManager.play('tile_placed');
+      playCarcassonneSound('tile_placed');
       setPendingPlacement(null);
       bumpVersion();
     }
@@ -781,7 +793,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           const tb = engine.turnNumber;
           if (engine.skipFollower()) {
             commitPendingTileAndFollowerMoves(pid, tb, { type: 'SKIP_FOLLOWER' });
-            soundManager.play('turn_finished');
+            playCarcassonneSound('turn_finished');
             bumpVersion();
           }
         } else if (e.key === 'Escape' || e.key === 'Backspace') {
@@ -796,7 +808,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
   if (loadError) {
     return (
-      <div className="app-dvh flex flex-col items-center justify-center bg-stone-950 text-rose-300 p-6 gap-4 text-center">
+      <div className="game-theme-carcassonne app-dvh flex flex-col items-center justify-center text-rose-600 dark:text-rose-300 p-6 gap-4 text-center">
         <div className="text-lg font-medium">Error: {loadError}</div>
         <button
           type="button"
@@ -811,7 +823,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
   if (!deckData || !engine) {
     return (
-      <div className="app-dvh flex flex-col items-center justify-center bg-stone-950 text-amber-200 gap-3">
+      <div className="game-theme-carcassonne app-dvh flex flex-col items-center justify-center game-text gap-3">
         <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
         <p className="text-lg font-medium">Loading Carcassonne…</p>
       </div>
@@ -861,9 +873,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       : 0;
 
   return (
-    <div className="game-theme-carcassonne relative w-screen app-dvh overflow-hidden flex flex-col bg-stone-950">
+    <div className="game-theme-carcassonne play-game-enter relative w-screen app-dvh overflow-hidden flex flex-col">
       {/* Header */}
-      <header className="z-20 bg-stone-950/90 backdrop-blur-md border-b border-amber-700/40 px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
+      <header className="z-20 game-header px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
         <div className="flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 px-0.5">
           {engine.players.map((pl, idx) => {
             const isCurrent =
@@ -910,10 +922,10 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 }
                 className={`cursor-pointer text-left flex items-center gap-2 px-2.5 py-1 rounded-xl border transition shrink-0 ${
                   isHighlighted
-                    ? 'bg-stone-800/95 opacity-100 shadow-lg'
+                    ? 'game-panel opacity-100 shadow-lg'
                     : isCurrent
-                      ? 'bg-amber-950/85 hover:bg-amber-950 border-amber-400 ring-1 ring-amber-400/60 shadow-md'
-                      : 'bg-stone-900/80 hover:bg-stone-800/90 border-stone-800 hover:border-amber-400/70 opacity-85 hover:opacity-100'
+                      ? 'game-accent-card ring-1 ring-amber-500/60 shadow-md'
+                      : 'game-surface-interactive opacity-85 hover:opacity-100'
                 }`}
               >
                 <div className="relative">
@@ -933,25 +945,27 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
                 <div className="text-sm leading-tight">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-medium text-stone-100 max-w-[105px] truncate">
+                    <span className="font-medium game-text-primary max-w-[105px] truncate">
                       {pl.name}
                     </span>
                     {save.mode === 'webrtc' &&
                       !pl.isAI &&
                       pl.ownerPeerId === mpManager.localPeer.peerId && (
-                        <span className="text-sm font-medium text-emerald-300">(You)</span>
+                        <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                          (You)
+                        </span>
                       )}
                     {currentStepDelta > 0 && (
-                      <span className="text-sm font-medium tabular-nums bg-emerald-500/25 border border-emerald-400/70 text-emerald-200 px-1.5 rounded-full">
+                      <span className="text-sm font-medium tabular-nums bg-emerald-500/20 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 px-1.5 rounded-full">
                         +{currentStepDelta}
                       </span>
                     )}
                     {isCurrent && (
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                      <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping" />
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5 mt-0.5 text-sm text-stone-300">
+                  <div className="flex items-center gap-1.5 mt-0.5 text-sm game-text-secondary">
                     <span className="flex items-center gap-0.5 shrink-0">
                       <img
                         src={getFollowerSpriteUrl(pl.color, 'normal', SegmentType.CITY)}
@@ -967,8 +981,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                       <span
                         className={`flex items-center gap-0.5 px-1 rounded text-sm font-medium shrink-0 tabular-nums ${
                           pl.bigFollowersLeft > 0
-                            ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40'
-                            : 'text-stone-600 line-through opacity-50'
+                            ? 'game-accent-badge'
+                            : 'game-text-muted line-through opacity-50'
                         }`}
                       >
                         <img
@@ -988,8 +1002,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                           <span
                             className={`flex items-center gap-0.5 shrink-0 tabular-nums ${
                               pl.buildersLeft > 0
-                                ? 'text-sky-300 font-medium'
-                                : 'text-stone-600 opacity-50'
+                                ? 'text-sky-700 dark:text-sky-300 font-medium'
+                                : 'game-text-muted opacity-50'
                             }`}
                           >
                             <img
@@ -1006,8 +1020,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                           <span
                             className={`flex items-center gap-0.5 shrink-0 tabular-nums ${
                               pl.pigsLeft > 0
-                                ? 'text-pink-300 font-medium'
-                                : 'text-stone-600 opacity-50'
+                                ? 'text-pink-700 dark:text-pink-300 font-medium'
+                                : 'game-text-muted opacity-50'
                             }`}
                           >
                             <img
@@ -1020,7 +1034,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                             <span>×{pl.pigsLeft}</span>
                           </span>
                         )}
-                        <span className="text-stone-400">
+                        <span className="game-text-muted">
                           🍷{pl.goods.wine} 🌾{pl.goods.crop} 🧵{pl.goods.cloth}
                         </span>
                       </span>
@@ -1046,7 +1060,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                     setPendingPlacement(null);
                   }
                 }}
-                className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 hover:border-amber-500/70 text-amber-300 border border-stone-700 text-sm font-medium transition"
+                className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl game-control game-accent-text text-sm font-medium transition"
               >
                 <Undo2 className="w-4 h-4" />
                 <span className="hidden sm:inline">Undo</span>
@@ -1058,9 +1072,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               pushHistoryGuard('settings_modal');
               setShowSettingsModal(true);
             }}
-            className="cursor-pointer relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 hover:border-amber-500/70 text-stone-200 border border-stone-700 text-sm font-medium transition"
+            className="cursor-pointer relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl game-control text-sm font-medium transition"
           >
-            <Settings className="w-4 h-4 text-amber-400" />
+            <Settings className="w-4 h-4 game-accent-text" />
             <span className="hidden sm:inline">Menu</span>
             {save.mode === 'webrtc' && connectedPeersCount > 0 && (
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -1089,7 +1103,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           onSelectSlot={(place, rot) => {
             if (!canLocalUserControlPlayer(engine.getCurrentPlayer())) return;
             setPendingPlacement({ place, rotation: rot });
-            soundManager.play('button', 0.25);
+            playCarcassonneSound('button', 0.25);
           }}
           onConfirmTilePlacement={handleConfirmTilePlacement}
           onUndoTilePlacement={handleUndoTilePlacement}
@@ -1103,7 +1117,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 connectorIndex: connIdx,
                 kind,
               });
-              soundManager.play(
+              playCarcassonneSound(
                 kind === 'big'
                   ? 'big_follower_placed'
                   : kind === 'builder'
@@ -1121,7 +1135,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             const tb = engine.turnNumber;
             if (engine.skipFollower()) {
               commitPendingTileAndFollowerMoves(pid, tb, { type: 'SKIP_FOLLOWER' });
-              soundManager.play('turn_finished');
+              playCarcassonneSound('turn_finished');
               bumpVersion();
             }
           }}
@@ -1139,7 +1153,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 type: 'FESTIVAL_RETURN',
                 followerId: fId,
               });
-              soundManager.play('festival_action_triggered');
+              playCarcassonneSound('festival_action_triggered');
               setFestivalReturnMode(false);
               bumpVersion();
             }
@@ -1153,11 +1167,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               type: 'CROP_CIRCLE_ACTION',
               targetFollowerId: fId,
             });
-            soundManager.play('follower_placed_finally');
+            playCarcassonneSound('follower_placed_finally');
             bumpVersion();
           }}
           showBrokenSlots={true}
           animationsEnabled={animationsEnabled}
+          resolvedTheme={resolvedTheme}
           cameraTransformRef={cameraTransformRef}
           onRequestReactionAtWorld={(worldPos, screenPos) => {
             setExternalPickerRequest({
@@ -1221,7 +1236,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 pushHistoryGuard('deck_modal');
                 setShowDeckModal(true);
               }}
-              className="cursor-pointer group relative bg-stone-950/90 hover:bg-stone-900 border-2 border-amber-500/70 hover:border-amber-400 rounded-2xl p-1.5 shadow-2xl transition flex items-center gap-2"
+              className="cursor-pointer group relative game-panel hover:border-amber-400 border-2 border-amber-500/70 rounded-2xl p-1.5 transition flex items-center gap-2"
             >
               {engine.currentTile ? (
                 <img
@@ -1235,12 +1250,12 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   }}
                 />
               ) : (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-stone-900 flex items-center justify-center">
-                  <Layers className="w-6 h-6 text-amber-400" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl game-surface flex items-center justify-center">
+                  <Layers className="w-6 h-6 game-accent-text" />
                 </div>
               )}
 
-              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 text-sm font-medium shadow-md border border-stone-950">
+              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 text-sm font-medium shadow-md">
                 {remainingTilesCount}
               </span>
             </button>
@@ -1251,9 +1266,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {!isLocalHumanTurn && engine.turnPhase !== 'GAME_OVER' && (
           <div
             style={{ bottom: 'calc(0.85rem + env(safe-area-inset-bottom, 0px))' }}
-            className="pointer-events-none absolute right-3 z-20 flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-950/90 border border-stone-700 text-amber-300 text-sm font-medium shadow-xl"
+            className="pointer-events-none absolute right-3 z-20 flex items-center gap-2 px-4 py-2 rounded-xl game-panel game-accent-text text-sm font-medium"
           >
-            <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-amber-500 dark:border-amber-400 border-t-transparent rounded-full animate-spin" />
             <span>
               {currentPlayer?.isAI ? 'AI Thinking: ' : 'Turn: '}
               {currentPlayer?.name}…
@@ -1264,7 +1279,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {/* Active Player Highlight Pill */}
         {highlightedPlayer && (
           <div
-            className={`absolute left-1/2 -translate-x-1/2 z-30 bg-stone-950/95 border border-stone-700 rounded-full px-3.5 py-1.5 shadow-2xl flex items-center gap-2 text-sm font-medium ${
+            className={`absolute left-1/2 -translate-x-1/2 z-30 game-panel rounded-full px-3.5 py-1.5 flex items-center gap-2 text-sm font-medium ${
               syncNotice ? 'top-14' : 'top-3'
             }`}
           >
@@ -1272,9 +1287,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               className="w-3 h-3 rounded-full shrink-0 border border-white/60"
               style={{ backgroundColor: PLAYER_COLORS[highlightedPlayer.color].hex }}
             />
-            <span className="text-stone-100 whitespace-nowrap">
+            <span className="game-text-primary whitespace-nowrap">
               Highlight: {highlightedPlayer.name}{' '}
-              <span className="text-stone-400">
+              <span className="game-text-muted">
                 {highlightedPlayerBoardCount > 0
                   ? `• followers: ${highlightedPlayerBoardCount}`
                   : '• no followers on board'}
@@ -1283,7 +1298,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             <button
               type="button"
               onClick={() => setHighlightedPlayerId(null)}
-              className="cursor-pointer p-1 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300"
+              className="cursor-pointer p-1 rounded-full game-control"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1294,16 +1309,16 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {engine.turnPhase === 'GAME_OVER' && !endGameSequenceDone && activeEndGameScoreEvent && (
           <div
             style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
-            className="absolute left-1/2 -translate-x-1/2 z-30 bg-stone-950/95 border-2 border-amber-500 rounded-2xl px-4 py-3 shadow-2xl max-w-md w-[calc(100%-1.5rem)] flex items-center justify-between gap-3"
+            className="absolute left-1/2 -translate-x-1/2 z-30 game-panel border-2 border-amber-500 rounded-2xl px-4 py-3 max-w-md w-[calc(100%-1.5rem)] flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <div className="text-sm font-medium uppercase tracking-wider text-amber-400">
+              <div className="text-sm font-medium uppercase tracking-wider game-accent-text">
                 Final Scoring ({endGameStepIndex + 1} / {endGameTourEvents.length})
               </div>
-              <div className="text-sm sm:text-base font-medium text-white truncate mt-0.5">
+              <div className="text-sm sm:text-base font-medium game-text-primary truncate mt-0.5">
                 {activeEndGameScoreEvent.description} — +{activeEndGameScoreEvent.points} pts
                 {activeEndGameScoreEvent.playerIds.length > 0 && (
-                  <span className="text-amber-300">
+                  <span className="game-accent-text">
                     {' • '}
                     {activeEndGameScoreEvent.playerIds
                       .map((id) => engine.players.find((p) => p.id === id)?.name)
@@ -1334,7 +1349,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   setEndGameStepIndex(0);
                   setEndGameSequenceDone(false);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/60 text-amber-200 font-medium text-sm shadow-xl"
+                className="px-4 py-2.5 rounded-xl game-panel game-accent-card font-medium text-sm"
               >
                 Replay Scoring
               </button>
@@ -1351,10 +1366,10 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {/* Sync Notice */}
         {syncNotice && (
           <div
-            className={`absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl border text-sm font-medium shadow-xl flex items-center gap-2 ${
+            className={`absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl border text-sm font-medium shadow-xl flex items-center gap-2 game-panel ${
               syncNotice.isError
-                ? 'bg-rose-950/95 border-rose-500 text-rose-200'
-                : 'bg-emerald-950/95 border-emerald-500 text-emerald-200'
+                ? 'border-rose-500 text-rose-700 dark:text-rose-200'
+                : 'border-emerald-500 text-emerald-700 dark:text-emerald-200'
             }`}
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -1364,24 +1379,26 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
         {/* Rollback Voting Banner */}
         {rollbackProposal && save.mode === 'webrtc' && (
-          <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 bg-stone-900/95 border-2 border-amber-500 rounded-2xl p-4 shadow-2xl max-w-md w-full mx-4">
+          <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 game-panel border-2 border-amber-500 rounded-2xl p-4 max-w-md w-full mx-4">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-sm font-medium uppercase tracking-wider text-amber-400">
+              <span className="text-sm font-medium uppercase tracking-wider game-accent-text">
                 Undo Vote
               </span>
-              <span className="text-sm font-mono text-stone-300">
+              <span className="text-sm font-mono game-text-secondary">
                 Yes:{' '}
                 {Object.values(rollbackProposal.votes).filter((v) => v === true).length} /{' '}
                 {rollbackProposal.requiredPeerIds.length}
               </span>
             </div>
-            <p className="text-sm sm:text-base text-stone-200">
-              <strong className="text-amber-200">{rollbackProposal.proposerName}</strong>{' '}
+            <p className="text-sm sm:text-base game-text-primary">
+              <strong className="game-accent-text">{rollbackProposal.proposerName}</strong>{' '}
               requests reverting to step #{rollbackProposal.targetMoveCount} (Turn{' '}
               {rollbackProposal.targetTurnNumber}).
             </p>
             {rollbackProposal.status === 'rejected' ? (
-              <div className="mt-3 text-sm font-medium text-rose-400">Undo request rejected.</div>
+              <div className="mt-3 text-sm font-medium text-rose-600 dark:text-rose-400">
+                Undo request rejected.
+              </div>
             ) : rollbackProposal.votes[mpManager.localPeer.peerId] === undefined ? (
               <div className="mt-3 flex items-center justify-end gap-2">
                 <button
@@ -1398,15 +1415,15 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="mt-2.5 text-sm text-amber-300">Waiting for other players…</div>
+              <div className="mt-2.5 text-sm game-accent-text">Waiting for other players…</div>
             )}
           </div>
         )}
 
         {/* Builder Bonus Turn Banner */}
         {engine.isBuilderBonusTurn && (
-          <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 bg-sky-950/95 border border-sky-400 text-sky-100 px-4 py-1.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-sky-300" />
+          <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 game-panel border-sky-500/70 text-sky-800 dark:text-sky-100 px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-sky-600 dark:text-sky-300" />
             <span>Builder bonus turn ({currentPlayer.name})!</span>
           </div>
         )}
@@ -1425,15 +1442,15 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   onClick={() =>
                     setVisibleToasts((prev) => prev.filter((item) => item.event.id !== ev.id))
                   }
-                  className="cursor-pointer bg-stone-950/90 hover:bg-stone-900 border border-amber-500/60 rounded-xl px-4 py-2.5 text-sm shadow-lg flex items-center justify-between gap-3"
+                  className="cursor-pointer game-panel hover:border-amber-400 rounded-xl px-4 py-2.5 text-sm flex items-center justify-between gap-3"
                 >
                   <div>
-                    <div className="font-medium text-amber-300">
+                    <div className="font-medium game-accent-text">
                       {ev.description} (+{ev.points})
                     </div>
-                    <div className="text-sm text-stone-300">{names}</div>
+                    <div className="text-sm game-text-secondary">{names}</div>
                   </div>
-                  <span className="text-base font-medium text-amber-400">+{ev.points}</span>
+                  <span className="text-base font-medium game-accent-text">+{ev.points}</span>
                 </div>
               );
             })}
@@ -1443,8 +1460,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         {/* Crop Circle Prompt */}
         {engine.turnPhase === 'CROP_CIRCLE' && isLocalCropCircleTurn && (
           <div className="absolute inset-x-0 top-14 z-30 flex justify-center px-4 pointer-events-none">
-            <div className="pointer-events-auto bg-stone-950/95 border-2 border-purple-400 rounded-2xl p-4 shadow-2xl max-w-md w-full text-center">
-              <div className="text-base font-medium text-purple-200 mb-1">
+            <div className="pointer-events-auto game-panel border-2 border-purple-500/70 rounded-2xl p-4 max-w-md w-full text-center">
+              <div className="text-base font-medium text-purple-800 dark:text-purple-200 mb-1">
                 Crop Circles (
                 {engine.cropCircleState.targetSegmentType === SegmentType.FIELD
                   ? 'Fields'
@@ -1455,7 +1472,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               </div>
               {engine.cropCircleState.mode === 'DECIDE' ? (
                 <>
-                  <p className="text-sm text-stone-300 mb-3">
+                  <p className="text-sm game-text-secondary mb-3">
                     Choose the effect for all players:
                   </p>
                   <div className="flex gap-2 justify-center">
@@ -1467,7 +1484,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                           type: 'CROP_CIRCLE_MODE',
                           mode: 'ADD_FOLLOWER',
                         });
-                        soundManager.play('crop_circle_action_triggered');
+                        playCarcassonneSound('crop_circle_action_triggered');
                         bumpVersion();
                       }}
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium"
@@ -1482,7 +1499,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                           type: 'CROP_CIRCLE_MODE',
                           mode: 'REMOVE_FOLLOWER',
                         });
-                        soundManager.play('crop_circle_action_triggered');
+                        playCarcassonneSound('crop_circle_action_triggered');
                         bumpVersion();
                       }}
                       className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium"
@@ -1492,8 +1509,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-purple-100">
-                  <strong className="text-amber-200">
+                <p className="text-sm text-purple-800 dark:text-purple-100">
+                  <strong className="game-accent-text">
                     {engine.getActiveCropCirclePlayer().name}
                   </strong>
                   : click a highlighted follower or tile.
@@ -1517,226 +1534,186 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         />
       )}
 
-      {/* In-Game Menu Modal */}
+      {/* In-Game Unified Quick Settings Menu Modal */}
       {showSettingsModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowSettingsModal(false)}
-        >
-          <div
-            className="bg-stone-900 border-2 border-amber-500/70 rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl p-5 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-stone-800 pb-3">
-              <h2 className="text-xl font-medium text-amber-100 flex items-center gap-2">
-                <Settings className="w-5 h-5 text-amber-400" />
-                Match Menu — Carcassonne
-              </h2>
-              <button
-                onClick={() => setShowSettingsModal(false)}
-                className="w-24 h-9 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-medium inline-flex items-center justify-center"
-              >
-                Close
-              </button>
-            </div>
-
+        <QuickSettingsModal
+          title="Quick Settings — Carcassonne"
+          variant="game"
+          themePreference={themePreference}
+          onChangeTheme={onChangeTheme}
+          sfxOn={sfxOn}
+          onToggleSfx={onToggleSfx}
+          musicOn={musicOn}
+          onToggleMusic={onToggleMusic}
+          canInstallPwa={canInstallPwa}
+          onInstallPwa={onInstallPwa}
+          onClose={() => setShowSettingsModal(false)}
+          topSlot={
             <button
               type="button"
               onClick={() => {
                 setShowSettingsModal(false);
                 setShowRulesModal(true);
               }}
-              className="w-full py-3 px-4 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 text-amber-100 border border-amber-500/60 text-base font-medium flex items-center justify-center gap-2 shadow"
+              className="w-full py-3 px-4 rounded-xl game-accent-card text-base font-medium flex items-center justify-center gap-2 shadow"
             >
-              <BookOpen className="w-5 h-5 text-amber-400" />
+              <BookOpen className="w-5 h-5 game-accent-text" />
               <span>Rules & Expansions Guide</span>
             </button>
-
-            <div className="bg-stone-950 border border-stone-800 rounded-xl p-3.5 space-y-2.5">
-              <div className="text-base font-medium text-amber-200">Audio & Gameplay</div>
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <button
-                  onClick={() => {
-                    const next = !sfxOn;
-                    setSfxOn(next);
-                    soundManager.setSfxEnabled(next);
-                  }}
-                  className={`h-10 px-3 rounded-lg border font-medium flex items-center justify-center gap-2 whitespace-nowrap ${
-                    sfxOn
-                      ? 'bg-amber-950/60 border-amber-500/60 text-amber-200'
-                      : 'bg-stone-900 border-stone-800 text-stone-400'
-                  }`}
-                >
-                  {sfxOn ? <Volume2 className="w-4 h-4 shrink-0" /> : <VolumeX className="w-4 h-4 shrink-0" />}
-                  <span>SFX: {sfxOn ? 'On' : 'Off'}</span>
-                </button>
-                <button
-                  onClick={() => setMusicOn(soundManager.toggleMusic())}
-                  className={`h-10 px-3 rounded-lg border font-medium flex items-center justify-center gap-2 whitespace-nowrap ${
-                    musicOn
-                      ? 'bg-amber-950/60 border-amber-500/60 text-amber-200'
-                      : 'bg-stone-900 border-stone-800 text-stone-400'
-                  }`}
-                >
-                  <Music className="w-4 h-4 shrink-0" />
-                  <span>Music: {musicOn ? 'On' : 'Off'}</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAnimationsEnabled((prev) => {
-                    const next = !prev;
-                    try {
-                      localStorage.setItem('carcassonne_animations_enabled_v1', String(next));
-                    } catch {
-                      // ignore
-                    }
-                    return next;
-                  });
-                }}
-                className={`w-full flex items-center justify-between gap-3 py-2.5 px-3 rounded-lg border text-left ${
-                  animationsEnabled
-                    ? 'bg-amber-950/60 border-amber-500/60 text-amber-100'
-                    : 'bg-stone-900 border-stone-800 text-stone-300'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium">Animations & Camera Pan</div>
-                    <div className="text-sm text-stone-400">
-                      Turn off for instant AI moves without camera movement
-                    </div>
-                  </div>
-                </div>
-                <span className="w-16 h-7 rounded-md text-sm font-medium border border-stone-700 bg-stone-950 inline-flex items-center justify-center shrink-0">
-                  {animationsEnabled ? 'On' : 'Off'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoSkipNoFollowers((prev) => {
-                    const next = !prev;
-                    try {
-                      localStorage.setItem('carcassonne_auto_skip_no_followers_v1', String(next));
-                    } catch {
-                      // ignore
-                    }
-                    return next;
-                  });
-                }}
-                className={`w-full flex items-center justify-between gap-3 py-2.5 px-3 rounded-lg border text-left ${
-                  autoSkipNoFollowers
-                    ? 'bg-amber-950/60 border-amber-500/60 text-amber-100'
-                    : 'bg-stone-900 border-stone-800 text-stone-300'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <SkipForward className="w-4 h-4 text-amber-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium">
-                      Auto-Skip When No Follower Moves
-                    </div>
-                    <div className="text-sm text-stone-400">
-                      Skip the follower step if you have no valid placements
-                    </div>
-                  </div>
-                </div>
-                <span className="w-16 h-7 rounded-md text-sm font-medium border border-stone-700 bg-stone-950 inline-flex items-center justify-center shrink-0">
-                  {autoSkipNoFollowers ? 'On' : 'Off'}
-                </span>
-              </button>
-            </div>
-
-            {/* Save Slots & History Rollback */}
-            <div className="bg-stone-950 border border-stone-800 rounded-xl p-3.5 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-base font-medium text-emerald-300">
-                    Saves & History ({save.moveHistory.length} moves)
-                  </div>
-                  <div className="text-sm text-stone-400">
-                    {save.mode === 'webrtc' ? `Room ${save.roomCode}` : 'Local Match'}
-                  </div>
-                </div>
-                <button
-                  disabled={save.moveHistory.length === 0}
-                  onClick={() => {
-                    handleRequestRollback();
-                    setShowSettingsModal(false);
-                  }}
-                  className="w-32 h-9 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-600/50 text-amber-200 disabled:opacity-40 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                >
-                  <RotateCcw className="w-4 h-4 shrink-0" />
-                  <span>Undo Move</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloneToManualSlot();
-                    setShowSettingsModal(false);
-                    showTemporaryNotice('Saved to a new manual slot.');
-                  }}
-                  className="h-10 px-3 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/60 text-emerald-200 text-sm font-medium flex items-center justify-center gap-1.5"
-                >
-                  <Archive className="w-4 h-4 shrink-0" />
-                  <span>Save Snapshot</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSettingsModal(false);
-                    onOpenSaveManager();
-                  }}
-                  className="h-10 px-3 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-sm font-medium flex items-center justify-center gap-1.5"
-                >
-                  <FolderOpen className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Saved Games</span>
-                </button>
-              </div>
-            </div>
-
-            {save.mode === 'webrtc' && (
-              <div className="bg-stone-950 border border-sky-700/50 rounded-xl p-3 flex items-center justify-between text-sm">
-                <span className="flex items-center gap-1.5 text-sky-300 font-medium">
-                  <Wifi className="w-4 h-4" />
-                  Room {save.roomCode} • Connected: {connectedPeersCount}
-                </span>
-                {isRoomHost && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowSettingsModal(false);
-                      onReturnToRoom();
-                    }}
-                    className="h-9 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <Gamepad2 className="w-4 h-4 shrink-0" />
-                    <span>Room Lobby</span>
-                  </button>
-                )}
-              </div>
-            )}
+          }
+        >
+          <div className="game-surface rounded-xl p-3.5 space-y-2.5">
+            <div className="text-base font-medium game-accent-text">Gameplay</div>
 
             <button
+              type="button"
               onClick={() => {
-                setShowSettingsModal(false);
-                onExitToHome();
+                setAnimationsEnabled((prev) => {
+                  const next = !prev;
+                  try {
+                    localStorage.setItem('carcassonne_animations_enabled_v1', String(next));
+                  } catch {
+                    // ignore
+                  }
+                  return next;
+                });
               }}
-              className="w-full py-3 px-4 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-base font-medium flex items-center justify-center gap-2"
+              className={`w-full flex items-center justify-between gap-3 py-2.5 px-3 rounded-lg border text-left ${
+                animationsEnabled ? 'game-accent-card' : 'game-control'
+              }`}
             >
-              <Home className="w-5 h-5" />
-              <span>Leave Match (Auto-Saved)</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <Zap className="w-4 h-4 game-accent-text shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Animations & Camera Pan</div>
+                  <div className="text-sm game-text-muted">
+                    Turn off for instant AI moves without camera movement
+                  </div>
+                </div>
+              </div>
+              <span className="w-16 h-7 rounded-md text-sm font-medium game-surface inline-flex items-center justify-center shrink-0">
+                {animationsEnabled ? 'On' : 'Off'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAutoSkipNoFollowers((prev) => {
+                  const next = !prev;
+                  try {
+                    localStorage.setItem('carcassonne_auto_skip_no_followers_v1', String(next));
+                  } catch {
+                    // ignore
+                  }
+                  return next;
+                });
+              }}
+              className={`w-full flex items-center justify-between gap-3 py-2.5 px-3 rounded-lg border text-left ${
+                autoSkipNoFollowers ? 'game-accent-card' : 'game-control'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <SkipForward className="w-4 h-4 game-accent-text shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">
+                    Auto-Skip When No Follower Moves
+                  </div>
+                  <div className="text-sm game-text-muted">
+                    Skip the follower step if you have no valid placements
+                  </div>
+                </div>
+              </div>
+              <span className="w-16 h-7 rounded-md text-sm font-medium game-surface inline-flex items-center justify-center shrink-0">
+                {autoSkipNoFollowers ? 'On' : 'Off'}
+              </span>
             </button>
           </div>
-        </div>
+
+          {/* Save Slots & History Rollback */}
+          <div className="game-surface rounded-xl p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-base font-medium text-emerald-700 dark:text-emerald-300">
+                  Saves & History ({save.moveHistory.length} moves)
+                </div>
+                <div className="text-sm game-text-muted">
+                  {save.mode === 'webrtc' ? `Room ${save.roomCode}` : 'Local Match'}
+                </div>
+              </div>
+              <button
+                disabled={save.moveHistory.length === 0}
+                onClick={() => {
+                  handleRequestRollback();
+                  setShowSettingsModal(false);
+                }}
+                className="w-32 h-9 rounded-lg game-control game-accent-text border-amber-500/50 disabled:opacity-40 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>Undo Move</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onCloneToManualSlot();
+                  setShowSettingsModal(false);
+                  showTemporaryNotice('Saved to a new manual slot.');
+                }}
+                className="h-10 px-3 rounded-lg bg-emerald-500/18 dark:bg-emerald-950/70 hover:bg-emerald-500/28 dark:hover:bg-emerald-900 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 text-sm font-medium flex items-center justify-center gap-1.5"
+              >
+                <Archive className="w-4 h-4 shrink-0" />
+                <span>Save Snapshot</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSettingsModal(false);
+                  onOpenSaveManager();
+                }}
+                className="h-10 px-3 rounded-lg game-control text-sm font-medium flex items-center justify-center gap-1.5"
+              >
+                <FolderOpen className="w-4 h-4 game-accent-text shrink-0" />
+                <span>Saved Games</span>
+              </button>
+            </div>
+          </div>
+
+          {save.mode === 'webrtc' && (
+            <div className="game-surface border-sky-500/50 rounded-xl p-3 flex items-center justify-between text-sm">
+              <span className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-medium">
+                <Wifi className="w-4 h-4" />
+                Room {save.roomCode} • Connected: {connectedPeersCount}
+              </span>
+              {isRoomHost && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    onReturnToRoom();
+                  }}
+                  className="h-9 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Gamepad2 className="w-4 h-4 shrink-0" />
+                  <span>Room Lobby</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <button
+            onClick={() => {
+              setShowSettingsModal(false);
+              onExitToHome();
+            }}
+            className="w-full py-3 px-4 rounded-xl bg-rose-500/18 dark:bg-rose-950/80 hover:bg-rose-500/28 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-200 border border-rose-500/60 dark:border-rose-700/60 text-base font-medium flex items-center justify-center gap-2"
+          >
+            <Home className="w-5 h-5" />
+            <span>Leave Match (Auto-Saved)</span>
+          </button>
+        </QuickSettingsModal>
       )}
 
       {engine.turnPhase === 'GAME_OVER' && endGameSequenceDone && !hideGameOverModal && (

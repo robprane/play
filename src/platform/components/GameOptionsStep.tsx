@@ -28,22 +28,22 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
   renderGameSetupOptions,
 }) => {
   return (
-    <div className="w-full flex flex-col gap-5">
-      <header className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 bg-stone-900/90 border border-amber-600/35 rounded-2xl px-4 py-3 shadow-xl">
+    <div className="w-full flex flex-col gap-6">
+      <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
         <button
           type="button"
           onClick={onBack}
-          className="h-10 px-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          className="h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
-          <ArrowLeft className="w-4 h-4 text-amber-400" />
+          <ArrowLeft className="w-4 h-4 game-accent-text shrink-0" />
           <span>Back</span>
         </button>
 
         <div className="flex items-center justify-center gap-2.5 min-w-0">
-          <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0" />
+          <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0 shadow-md" />
           <div className="min-w-0 text-left">
-            <h1 className="text-lg sm:text-xl font-medium text-amber-100 truncate">
-              {manifest.title} — Expansions & Rules
+            <h1 className="text-xl sm:text-2xl font-medium game-text truncate">
+              {manifest.title} — Rules & Expansions
             </h1>
           </div>
         </div>
@@ -58,13 +58,13 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : (
-          <div className="min-w-[8.5rem] text-right text-sm text-amber-200/80 whitespace-nowrap">
+          <div className="min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
             Host configuring…
           </div>
         )}
-      </header>
+      </div>
 
-      <div className="bg-stone-900/90 border border-amber-700/35 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div className="game-panel rounded-2xl p-4 sm:p-5">
         {renderGameSetupOptions ? (
           renderGameSetupOptions({
             gameId: manifest.id,
@@ -73,7 +73,7 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
             readOnly: !isHost,
           })
         ) : (
-          <div className="text-sm text-stone-300">Standard game rules apply.</div>
+          <div className="text-sm game-text-secondary">Standard game rules apply.</div>
         )}
       </div>
     </div>

@@ -1,28 +1,18 @@
-import React from 'react';
+import { GameModule } from './moduleTypes';
+import { CARCASSONNE_MODULE } from './carcassonne/module';
 import {
   ACTIVE_GAME_MANIFESTS,
   ALL_GAME_MANIFESTS,
   getGameManifest,
 } from './manifests';
-import type { CarcassonneGameConfig } from './carcassonne/config';
-import type { CarcassonneGameViewProps } from './carcassonne/components/CarcassonneGameView';
 
 export { ACTIVE_GAME_MANIFESTS, ALL_GAME_MANIFESTS, getGameManifest };
+export type { GameModule, GameSetupOptionsProps, UniversalGameViewProps } from './moduleTypes';
 
-export const LazyCarcassonneGameView = React.lazy(async () => {
-  const mod = await import('./carcassonne/components/CarcassonneGameView');
-  return {
-    default: mod.CarcassonneGameView as React.FC<CarcassonneGameViewProps>,
-  };
-});
+export const GAME_MODULES: GameModule[] = [
+  CARCASSONNE_MODULE as GameModule<unknown, unknown>,
+];
 
-export const LazyCarcassonneSetupOptions = React.lazy(async () => {
-  const mod = await import('./carcassonne/components/CarcassonneSetupOptions');
-  return {
-    default: mod.CarcassonneSetupOptions as React.FC<{
-      config: CarcassonneGameConfig;
-      onChangeConfig: (next: CarcassonneGameConfig) => void;
-      readOnly: boolean;
-    }>,
-  };
-});
+export function getGameModule(gameId: string): GameModule | undefined {
+  return GAME_MODULES.find((mod) => mod.manifest.id === gameId);
+}

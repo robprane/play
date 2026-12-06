@@ -1,4 +1,5 @@
 import { GameManifest } from '../../platform/types';
+import { CARCASSONNE_MUSIC_URL } from './audio';
 
 export enum DeckName {
   Basic = 'Basic',
@@ -42,9 +43,12 @@ export const CARCASSONNE_MANIFEST: GameManifest<CarcassonneGameConfig> = {
   maxPlayers: 6,
   ratingSupported: false,
   boardCoordSpace: 'world',
-  coverImage: '/assets/Content/Images/cards_xl/cards_xpak/03.png',
+  coverImage: '/game-assets/carcassonne/Content/Images/cards_xl/cards_xpak/03.png',
   accentHex: '#f59e0b',
   themeClass: 'game-theme-carcassonne',
+  shellThemeClass: 'game-theme-carcassonne-shell',
+  backdropClass: 'game-backdrop-carcassonne',
+  musicUrl: CARCASSONNE_MUSIC_URL,
   defaultConfig: DEFAULT_CARCASSONNE_CONFIG,
   modes: [
     {

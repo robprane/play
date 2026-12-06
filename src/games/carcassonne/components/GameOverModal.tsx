@@ -31,19 +31,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="bg-stone-900 border-2 border-amber-500 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center game-modal-backdrop play-modal-backdrop-enter p-4">
+      <div className="game-modal play-modal-enter rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 border-b border-amber-600/50 flex items-center justify-between">
+        <div className="px-6 py-5 game-modal-header flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
-              <Trophy className="w-7 h-7 text-amber-400" />
+            <div className="w-12 h-12 rounded-xl game-accent-badge flex items-center justify-center">
+              <Trophy className="w-7 h-7 game-accent-text" />
             </div>
             <div>
-              <h2 className="text-2xl font-medium text-amber-100">Game Over</h2>
-              <p className="text-base text-amber-300/90">
+              <h2 className="text-2xl font-medium game-text">Game Over</h2>
+              <p className="text-base game-accent-text">
                 Winner:{' '}
-                <strong className="text-amber-200">
+                <strong className="game-text">
                   {sortedPlayers
                     .filter((p) => p.score === topScore)
                     .map((p) => p.name)
@@ -56,7 +56,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
           <button
             onClick={onInspectBoard}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm sm:text-base font-medium border border-stone-600 transition"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl game-control text-sm sm:text-base font-medium transition"
           >
             <Eye className="w-4 h-4" />
             <span>Inspect Board</span>
@@ -67,7 +67,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         <div className="p-6 overflow-x-auto overflow-y-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-stone-700 text-sm uppercase tracking-wider text-stone-400">
+              <tr className="border-b game-divider text-sm uppercase tracking-wider game-text-muted">
                 <th className="py-3 px-3">Rank</th>
                 <th className="py-3 px-3">Player</th>
                 <th className="py-3 px-2 text-center">Cities</th>
@@ -76,10 +76,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 <th className="py-3 px-2 text-center">Fields</th>
                 <th className="py-3 px-2 text-center">Incomplete</th>
                 {hasTraders && <th className="py-3 px-2 text-center">Goods</th>}
-                <th className="py-3 px-3 text-right text-amber-300">Total</th>
+                <th className="py-3 px-3 text-right game-accent-text">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-800 text-base">
+            <tbody className="divide-y game-divider text-base">
               {sortedPlayers.map((pl, idx) => {
                 const isWinner = pl.score === topScore;
                 const openTotal =
@@ -90,8 +90,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                     key={pl.id}
                     className={
                       isWinner
-                        ? 'bg-amber-950/35 font-medium text-amber-50'
-                        : 'text-stone-200 hover:bg-stone-800/40'
+                        ? 'bg-amber-500/12 font-medium game-text'
+                        : 'game-text-primary hover:bg-amber-500/6'
                     }
                   >
                     <td className="py-3.5 px-3 font-medium">
@@ -100,7 +100,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                           1
                         </span>
                       ) : (
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-stone-800 text-stone-400">
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full game-surface game-text-muted">
                           {idx + 1}
                         </span>
                       )}
@@ -121,7 +121,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                             />
                             <span className="font-medium">{pl.name}</span>
                           </div>
-                          <span className="text-sm text-stone-400">
+                          <span className="text-sm game-text-muted">
                             {pl.isAI ? 'AI Bot' : 'Human'}
                           </span>
                         </div>
@@ -131,16 +131,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                     <td className="py-3.5 px-2 text-center">{pl.summary.closedRoads}</td>
                     <td className="py-3.5 px-2 text-center">{pl.summary.closedCloisters}</td>
                     <td className="py-3.5 px-2 text-center">{pl.summary.fields}</td>
-                    <td className="py-3.5 px-2 text-center text-stone-300">{openTotal}</td>
+                    <td className="py-3.5 px-2 text-center game-text-secondary">{openTotal}</td>
                     {hasTraders && (
                       <td className="py-3.5 px-2 text-center">
                         <div>{pl.summary.goodsBonus}</div>
-                        <div className="text-sm text-stone-400">
+                        <div className="text-sm game-text-muted">
                           🍷{pl.goods.wine} 🌾{pl.goods.crop} 🧵{pl.goods.cloth}
                         </div>
                       </td>
                     )}
-                    <td className="py-3.5 px-3 text-right text-xl font-medium text-amber-400">
+                    <td className="py-3.5 px-3 text-right text-xl font-medium game-accent-text">
                       {pl.score}
                     </td>
                   </tr>
@@ -151,10 +151,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 bg-stone-950 border-t border-stone-800 flex flex-wrap items-center justify-end gap-3">
+        <div className="px-6 py-4 game-surface border-t game-divider flex flex-wrap items-center justify-end gap-3">
           <button
             onClick={onBackToMenu}
-            className="cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium transition"
+            className="cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-xl game-control font-medium transition"
           >
             <Home className="w-4 h-4" />
             <span>{isRoomGame ? 'Back to Room' : 'Back to Menu'}</span>

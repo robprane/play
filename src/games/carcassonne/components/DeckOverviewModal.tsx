@@ -50,14 +50,20 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="bg-stone-900 border-2 border-amber-600/70 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 border-b border-amber-700/40">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center game-modal-backdrop play-modal-backdrop-enter p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="game-modal play-modal-enter rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden"
+      >
+        <div className="game-modal-header flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <Layers className="w-6 h-6 text-amber-400" />
+            <Layers className="w-6 h-6 game-accent-text" />
             <div>
-              <h2 className="text-xl font-medium text-amber-100">Remaining Tiles</h2>
-              <p className="text-sm text-amber-300/80">
+              <h2 className="text-xl font-medium game-text">Remaining Tiles</h2>
+              <p className="text-sm game-accent-text">
                 In deck: {engine.deck.length + (engine.currentTile ? 1 : 0)} • On board:{' '}
                 {engine.placedTiles.size}
               </p>
@@ -65,7 +71,7 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white transition"
+            className="p-2 rounded-lg game-control transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -74,7 +80,7 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
         <div className="p-6 overflow-y-auto space-y-6">
           {Array.from(grouped.entries()).map(([catName, ids]) => (
             <div key={catName}>
-              <h3 className="text-base font-medium uppercase tracking-wider text-amber-400 mb-3 border-b border-stone-700/80 pb-1.5">
+              <h3 className="text-base font-medium uppercase tracking-wider game-accent-text mb-3 border-b game-divider pb-1.5">
                 {catName}
               </h3>
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
@@ -87,8 +93,8 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
                       key={id}
                       className={`relative rounded-xl p-2 border flex flex-col items-center transition ${
                         rem > 0
-                          ? 'bg-stone-800/90 border-amber-600/40 shadow-md'
-                          : 'bg-stone-900/60 border-stone-800 opacity-45 grayscale'
+                          ? 'game-accent-card shadow-md'
+                          : 'game-surface opacity-45 grayscale'
                       }`}
                     >
                       <img
@@ -96,8 +102,8 @@ export const DeckOverviewModal: React.FC<DeckOverviewModalProps> = ({ engine, on
                         alt={`Tile ${id}`}
                         className="w-16 h-16 rounded-md object-cover shadow"
                       />
-                      <div className="mt-1.5 text-sm font-medium text-amber-100">
-                        {rem} <span className="text-stone-400 font-normal">/ {total}</span>
+                      <div className="mt-1.5 text-sm font-medium game-text">
+                        {rem} <span className="game-text-muted font-normal">/ {total}</span>
                       </div>
                     </div>
                   );

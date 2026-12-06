@@ -5,19 +5,13 @@ import { PLATFORM_ALL_COLORS, getPlatformColorMeta } from '../colors';
 import { ConnectedPeerInfo } from '../MultiplayerSync';
 import {
   AIDifficulty,
+  GameAIPreset,
   GameManifest,
   UniversalPlayerSlot,
   UniversalSaveRecord,
 } from '../types';
 
-export interface GameAIPreset {
-  id: number;
-  name: string;
-  title: string;
-  difficulty: AIDifficulty;
-  aggro: number;
-  portraitSmall: string;
-}
+export type { GameAIPreset };
 
 interface PlayersStepProps {
   manifest: GameManifest<unknown>;
@@ -151,32 +145,32 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
     d === 'low' ? 'Easy' : d === 'high' ? 'Master' : 'Medium';
 
   return (
-    <div className="w-full flex flex-col gap-5">
-      <header className="w-full flex flex-wrap items-center justify-between gap-3 bg-stone-900/90 border border-amber-600/35 rounded-2xl px-4 py-3 shadow-xl">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onBack}
-            className="h-10 px-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 text-amber-400" />
-            <span>Back</span>
-          </button>
+    <div className="w-full flex flex-col gap-6">
+      <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
+        <button
+          type="button"
+          onClick={onBack}
+          className="h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+        >
+          <ArrowLeft className="w-4 h-4 game-accent-text shrink-0" />
+          <span>Back</span>
+        </button>
 
-          <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0" />
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-medium text-amber-100 truncate">
+        <div className="flex items-center justify-center gap-2.5 min-w-0">
+          <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0 shadow-md" />
+          <div className="min-w-0 text-left">
+            <h1 className="text-xl sm:text-2xl font-medium game-text truncate">
               {manifest.title} — Players ({players.length}/{manifest.maxPlayers})
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 ml-auto shrink-0">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           {autosave && !autosave.isFinished && isHost && (
             <button
               type="button"
               onClick={() => onResumeAutosave(autosave)}
-              className="h-10 min-w-[8.5rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
+              className="h-10 min-w-[8rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>Resume ({autosave.moveHistory.length})</span>
@@ -187,33 +181,33 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
             <button
               type="button"
               onClick={onStartGame}
-              className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0"
+              className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>Start Match</span>
             </button>
           ) : (
-            <div className="min-w-[8.5rem] text-right text-sm text-amber-200/80 whitespace-nowrap">
+            <div className="min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
               Waiting for Host…
             </div>
           )}
         </div>
-      </header>
+      </div>
 
       {/* Main Players Panel */}
-      <section className="bg-stone-900/90 border border-amber-700/35 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <section className="game-panel rounded-2xl p-4 sm:p-5 space-y-4">
         {/* Local Quick Presets */}
         {!isOnlineRoom && isHost && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-800">
-            <span className="text-sm font-medium text-stone-400 inline-flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-amber-400" />
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b game-divider">
+            <span className="text-sm font-medium game-text-muted inline-flex items-center gap-1.5">
+              <Users className="w-4 h-4 game-accent-text" />
               Quick Presets
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => applyPreset(1, 1)}
-                className="w-24 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                className="w-24 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
               >
                 1 vs AI
               </button>
@@ -221,7 +215,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                 <button
                   type="button"
                   onClick={() => applyPreset(1, 3)}
-                  className="w-24 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                  className="w-24 h-8 rounded-lg game-control text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
                 >
                   1 + 3 AI
                 </button>
@@ -229,7 +223,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               <button
                 type="button"
                 onClick={() => applyPreset(2, 0)}
-                className="w-24 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-700/50 text-amber-300 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
+                className="w-24 h-8 rounded-lg game-accent-card text-sm font-medium inline-flex items-center justify-center whitespace-nowrap"
               >
                 2 Players
               </button>
@@ -248,7 +242,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
             return (
               <div
                 key={idx}
-                className="bg-stone-950/85 border border-stone-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3"
+                className="game-surface rounded-xl p-3 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3"
               >
                 {/* Left: Avatar + Role Badge + Name / Bot / Peer Assignment */}
                 <div className="grid grid-cols-[auto_1fr] items-center gap-3 min-w-0">
@@ -261,7 +255,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                     />
                   ) : (
                     <div
-                      className="w-11 h-11 rounded-xl border-2 bg-stone-900 flex items-center justify-center shrink-0"
+                      className="w-11 h-11 rounded-xl border-2 game-input flex items-center justify-center shrink-0"
                       style={{ borderColor: colorMeta.hex, color: colorMeta.hex }}
                     >
                       {p.isAI ? <Bot className="w-5 h-5" /> : <User className="w-5 h-5" />}
@@ -290,8 +284,8 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                         }}
                         className={`w-24 h-7 rounded-lg text-sm font-medium border inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
                           p.isAI
-                            ? 'bg-purple-950/70 text-purple-200 border-purple-700/60'
-                            : 'bg-sky-950/70 text-sky-200 border-sky-700/60'
+                            ? 'bg-purple-500/15 dark:bg-purple-950/70 text-purple-800 dark:text-purple-200 border-purple-500/45 dark:border-purple-700/60'
+                            : 'bg-sky-500/15 dark:bg-sky-950/70 text-sky-800 dark:text-sky-200 border-sky-500/45 dark:border-sky-700/60'
                         }`}
                       >
                         {p.isAI ? <Bot className="w-3.5 h-3.5 shrink-0" /> : <User className="w-3.5 h-3.5 shrink-0" />}
@@ -299,13 +293,13 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                       </button>
 
                       {p.isAI && (
-                        <span className="w-20 h-7 rounded-full bg-amber-950/90 text-amber-300 border border-amber-700/60 text-sm font-medium inline-flex items-center justify-center whitespace-nowrap">
+                        <span className="w-20 h-7 rounded-full game-accent-badge text-sm font-medium inline-flex items-center justify-center whitespace-nowrap">
                           {difficultyLabel(p.aiDifficulty)}
                         </span>
                       )}
 
                       {isOnlineRoom && isMyOnlineSeat && (
-                        <span className="px-2 h-7 rounded-lg bg-emerald-950/70 border border-emerald-600/50 text-emerald-300 text-sm inline-flex items-center">
+                        <span className="px-2 h-7 rounded-lg bg-emerald-500/15 dark:bg-emerald-950/70 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-sm inline-flex items-center">
                           You
                         </span>
                       )}
@@ -326,7 +320,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                             aggro: chosen.aggro,
                           });
                         }}
-                        className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 h-9 text-sm font-medium text-amber-100 w-full sm:w-64 disabled:opacity-75"
+                        className="game-input rounded-lg px-2.5 h-9 text-sm font-medium w-full sm:w-64 disabled:opacity-75"
                       >
                         {bots.map((ai) => (
                           <option key={ai.id} value={ai.id}>
@@ -346,7 +340,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                             name: matched ? matched.playerName : `Seat ${idx + 1}`,
                           });
                         }}
-                        className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 h-9 text-sm font-medium text-white w-full sm:w-64 disabled:opacity-75"
+                        className="game-input rounded-lg px-2.5 h-9 text-sm font-medium w-full sm:w-64 disabled:opacity-75"
                       >
                         <option value="">Open Seat</option>
                         {allPeers.map((pr) => (
@@ -362,7 +356,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                         maxLength={24}
                         value={p.name}
                         onChange={(e) => updatePlayer(idx, { name: e.target.value })}
-                        className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 h-9 text-sm font-medium text-white w-full sm:w-64 focus:outline-none focus:border-amber-400"
+                        className="game-input rounded-lg px-2.5 h-9 text-sm font-medium w-full sm:w-64"
                       />
                     )}
                   </div>
@@ -370,7 +364,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
 
                 {/* Right: Color Dots + Fixed-Width Remove Slot */}
                 <div className="flex items-center justify-end gap-2 shrink-0">
-                  <div className="flex items-center gap-1.5 bg-stone-900 px-2.5 py-2 rounded-xl border border-stone-800">
+                  <div className="flex items-center gap-1.5 game-surface px-2.5 py-2 rounded-xl">
                     {PLATFORM_ALL_COLORS.map((col) => {
                       const cMeta = getPlatformColorMeta(col);
                       const isCol = p.color === col;
@@ -400,7 +394,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                             }
                           }}
                           className={`w-4 h-4 rounded-full transition ${
-                            isCol ? 'scale-125 ring-2 ring-white' : 'opacity-65 hover:opacity-100'
+                            isCol ? 'scale-125 ring-2 ring-amber-500 dark:ring-white' : 'opacity-65 hover:opacity-100'
                           }`}
                           style={{ backgroundColor: cMeta.hex }}
                         />
@@ -418,7 +412,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                     title="Remove player"
                     className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
                       isHost && players.length > manifest.minPlayers
-                        ? 'bg-stone-900 hover:bg-rose-950 text-stone-400 hover:text-rose-300 border-stone-800'
+                        ? 'game-control hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-500/50'
                         : 'invisible pointer-events-none'
                     }`}
                   >
@@ -432,11 +426,11 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
 
         {/* Add Player / Add Bot */}
         {isHost && players.length < manifest.maxPlayers && (
-          <div className="pt-2 border-t border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="pt-2 border-t game-divider grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => addPlayerSlot(false)}
-              className="h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-sky-200 border border-sky-700/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
+              className="h-10 rounded-xl game-control text-sky-700 dark:text-sky-200 border-sky-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add Human</span>
@@ -444,7 +438,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
             <button
               type="button"
               onClick={() => addPlayerSlot(true)}
-              className="h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-purple-200 border border-purple-700/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
+              className="h-10 rounded-xl game-control text-purple-700 dark:text-purple-200 border-purple-500/40 text-sm font-medium inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add AI Bot</span>
@@ -454,15 +448,15 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
 
         {/* Spectators Bar */}
         {isOnlineRoom && spectators.length > 0 && (
-          <div className="pt-3 border-t border-stone-800 flex flex-wrap items-center gap-2 text-sm text-stone-300">
-            <span className="inline-flex items-center gap-1.5 text-stone-400">
-              <Eye className="w-4 h-4 text-sky-400" />
+          <div className="pt-3 border-t game-divider flex flex-wrap items-center gap-2 text-sm game-text-secondary">
+            <span className="inline-flex items-center gap-1.5 game-text-muted">
+              <Eye className="w-4 h-4 text-sky-500 dark:text-sky-400" />
               Spectators:
             </span>
             {spectators.map((sp) => (
               <span
                 key={sp.peerId}
-                className="px-2.5 py-0.5 rounded-lg bg-stone-950 border border-stone-800 text-stone-200"
+                className="px-2.5 py-0.5 rounded-lg game-surface game-text-primary"
               >
                 {sp.playerName}
                 {sp.peerId === localPeerId ? ' (You)' : ''}

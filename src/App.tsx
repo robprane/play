@@ -296,6 +296,7 @@ export const App: React.FC = () => {
     createNeutralDefaultPlayers(profile.displayName)
   );
   const [gameConfigs, setGameConfigs] = useState<Record<string, unknown>>({});
+  const savedPlayersByGameRef = useRef<Record<string, UniversalPlayerSlot[]>>({});
   const [aiPresetsByGame, setAiPresetsByGame] = useState<Record<string, GameAIPreset[]>>({});
 
   // Active running game session & modals
@@ -348,19 +349,48 @@ export const App: React.FC = () => {
   useEffect(() => {
     void ensurePersistentStorage();
     void refreshPersistence();
-    saveRepository
-      .loadGamePreferences<{
-        players?: UniversalPlayerSlot[];
-        config?: unknown;
-      }>(defaultGame)
-      .then((prefs) => {
+    void Promise.all(
+      ACTIVE_GAME_MANIFESTS.map(async (manifest) => ({
+        gameId: manifest.id,
+        prefs: await saveRepository.loadGamePreferences<{
+          players?: UniversalPlayerSlot[];
+          config?: unknown;
+        }>(manifest.id),
+      }))
+    ).then((entries) => {
+      const loadedConfigs: Record<string, unknown> = {};
+      for (const { gameId, prefs } of entries) {
+        if (prefs?.config !== undefined) {
+          loadedConfigs[gameId] = prefs.config;
+        }
         if (prefs?.players && prefs.players.length >= 2) {
-          setPlayers(stripOwnerPeerIds(prefs.players));
+          savedPlayersByGameRef.current[gameId] = stripOwnerPeerIds(prefs.players);
         }
-        if (prefs?.config) {
-          setGameConfigs((prev) => ({ ...prev, [defaultGame]: prefs.config }));
-        }
-      });
+      }
+      if (Object.keys(loadedConfigs).length > 0) {
+        setGameConfigs((prev) => {
+          const next = { ...prev };
+          for (const [gid, cfg] of Object.entries(loadedConfigs)) {
+            if (next[gid] === undefined) {
+              next[gid] = cfg;
+            }
+          }
+          return next;
+        });
+      }
+      const activeId = selectedGameIdRef.current;
+      const activePlayers = savedPlayersByGameRef.current[activeId];
+      const currScr = screenRef.current;
+      const inRoom = currScr.kind === 'setup' && currScr.playMode === 'room';
+      if (!inRoom && activePlayers && activePlayers.length >= 2) {
+        setPlayers(
+          activePlayers.map((p, idx) =>
+            idx === 0 && !p.isAI ? { ...p, name: profile.displayName } : p
+          )
+        );
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultGame, refreshPersistence]);
 
   // Preload selected game's theme CSS so Options/Players transitions never flash
@@ -1194,8 +1224,10 @@ export const App: React.FC = () => {
       if (hasOpenHuman) return;
     }
 
+    const strippedPlayers = stripOwnerPeerIds(slots);
+    savedPlayersByGameRef.current[gameId] = strippedPlayers;
     await saveRepository.saveGamePreferences(gameId, {
-      players: stripOwnerPeerIds(slots),
+      players: strippedPlayers,
       config: cfg,
     });
 
@@ -1612,7 +1644,19 @@ export const App: React.FC = () => {
                   onSelectGame={(gid) => {
                     setSelectedGameId(gid);
                     const m = getGameManifest(gid);
-                    if (m && players.length > m.maxPlayers) {
+                    if (screen.playMode === 'local') {
+                      const savedPlayers = savedPlayersByGameRef.current[gid];
+                      if (savedPlayers && savedPlayers.length >= (m?.minPlayers ?? 2)) {
+                        const clamped = m ? savedPlayers.slice(0, m.maxPlayers) : savedPlayers;
+                        setPlayers(
+                          clamped.map((p, idx) =>
+                            idx === 0 && !p.isAI ? { ...p, name: profile.displayName } : p
+                          )
+                        );
+                      } else if (m && players.length > m.maxPlayers) {
+                        setPlayers((prev) => prev.slice(0, m.maxPlayers));
+                      }
+                    } else if (m && players.length > m.maxPlayers) {
                       setPlayers((prev) => prev.slice(0, m.maxPlayers));
                     }
                     navigateScreen(
@@ -1640,8 +1684,10 @@ export const App: React.FC = () => {
                   gameConfig={gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig}
                   onChangeGameConfig={(cfg) => {
                     setGameConfigs((prev) => ({ ...prev, [selectedGameId]: cfg }));
+                    const strippedPlayers = stripOwnerPeerIds(players);
+                    savedPlayersByGameRef.current[selectedGameId] = strippedPlayers;
                     void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: stripOwnerPeerIds(players),
+                      players: strippedPlayers,
                       config: cfg,
                     });
                   }}
@@ -1724,10 +1770,12 @@ export const App: React.FC = () => {
                         voluntarySpectatorsRef.current.delete(pid);
                       }
                     }
+                    const stripped = stripOwnerPeerIds(enriched);
+                    savedPlayersByGameRef.current[selectedGameId] = stripped;
                     setPlayers(enriched);
                     void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: stripOwnerPeerIds(enriched),
-                      config: gameConfigs[selectedGameId],
+                      players: stripped,
+                      config: gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig,
                     });
                   }}
                   onRequestPickColor={(color) =>

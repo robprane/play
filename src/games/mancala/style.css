@@ -1,0 +1,158 @@
+/* Isolated Carved Teak & Sunset Copper-Amber styles for Mancala */
+
+.game-backdrop-mancala {
+  background-color: var(--game-bg-solid, #160d07);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(251, 146, 60, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(217, 119, 6, 0.18) 0%, transparent 52%),
+    linear-gradient(160deg, #160d07 0%, #24150a 55%, #120a05 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-mancala {
+  background-color: var(--game-bg-solid, #fff7ed);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(251, 146, 60, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(234, 88, 12, 0.11) 0%, transparent 52%),
+    linear-gradient(160deg, #fff9f2 0%, #ffeed9 55%, #fff7ed 100%);
+}
+
+.game-theme-mancala-shell,
+.game-theme-mancala {
+  --game-bg-solid: #160d07;
+  --game-header-bg: rgba(22, 13, 7, 0.86);
+  --game-panel-bg: rgba(34, 20, 10, 0.92);
+  --game-panel-solid: #22140a;
+  --game-surface-bg: rgba(26, 15, 8, 0.82);
+  --game-surface-hover: rgba(54, 32, 16, 0.92);
+  --game-control-bg: rgba(50, 29, 14, 0.88);
+  --game-control-hover: #422613;
+  --game-input-bg: #22140a;
+  --game-border: rgba(251, 146, 60, 0.36);
+  --game-border-subtle: rgba(253, 186, 116, 0.16);
+  --game-border-strong: rgba(251, 146, 60, 0.48);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #ffedd5;
+  --game-text-primary: #fafaf9;
+  --game-text-secondary: #e7e5e4;
+  --game-text-muted: #a8a29e;
+  --game-accent: #fb923c;
+  --game-accent-text: #fdba74;
+  --game-accent-soft: rgba(194, 65, 12, 0.38);
+  --game-accent-soft-hover: rgba(194, 65, 12, 0.58);
+  --game-accent-border: rgba(251, 146, 60, 0.56);
+  --game-modal-backdrop: rgba(12, 6, 3, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(154, 52, 18, 0.42) 0%, #22140a 50%, rgba(154, 52, 18, 0.42) 100%);
+  --game-logo-0: #fdba74;
+  --game-logo-1: #f97316;
+  --game-logo-2: #c2410c;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-mancala {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(251, 146, 60, 0.14) 0%, transparent 55%),
+    linear-gradient(160deg, #160d07 0%, #24150a 55%, #120a05 100%);
+}
+
+:root[data-theme="light"] .game-theme-mancala-shell,
+:root[data-theme="light"] .game-theme-mancala {
+  --game-bg-solid: #fff7ed;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(255, 247, 237, 0.94);
+  --game-surface-hover: rgba(254, 215, 170, 0.72);
+  --game-control-bg: rgba(255, 243, 229, 0.96);
+  --game-control-hover: #fed7aa;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(234, 88, 12, 0.28);
+  --game-border-subtle: rgba(28, 25, 23, 0.12);
+  --game-border-strong: rgba(234, 88, 12, 0.42);
+  --game-divider: rgba(28, 25, 23, 0.11);
+  --game-text: #7c2d12;
+  --game-text-primary: #1c1917;
+  --game-text-secondary: #44403c;
+  --game-text-muted: #78716c;
+  --game-accent: #ea580c;
+  --game-accent-text: #c2410c;
+  --game-accent-soft: rgba(249, 115, 22, 0.14);
+  --game-accent-soft-hover: rgba(249, 115, 22, 0.24);
+  --game-accent-border: rgba(234, 88, 12, 0.52);
+  --game-modal-backdrop: rgba(28, 25, 23, 0.46);
+  --game-header-grad: linear-gradient(90deg, #ffedd5 0%, #ffffff 50%, #ffedd5 100%);
+  --game-logo-0: #fb923c;
+  --game-logo-1: #ea580c;
+  --game-logo-2: #9a3412;
+}
+
+:root[data-theme="light"] .game-theme-mancala {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(251, 146, 60, 0.18) 0%, transparent 58%),
+    linear-gradient(160deg, #fff9f2 0%, #ffeed9 55%, #fff7ed 100%);
+}
+
+@keyframes mancalaPitPulse {
+  0% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes mancalaStoreBump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mancalaHintPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.mancala-pit-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mancalaPitPulse 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--sow-delay, 0ms) both;
+}
+
+.mancala-store-bump {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mancalaStoreBump 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mancala-hint-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mancalaHintPulse 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mancala-pit-pulse,
+  .mancala-store-bump,
+  .mancala-hint-ring {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,7 @@
 import { GameManifest } from '../platform/types';
 import { CARCASSONNE_MANIFEST } from './carcassonne/config';
 import { FOUR_IN_A_ROW_MANIFEST } from './four-in-a-row/config';
+import { MANCALA_MANIFEST } from './mancala/config';
 import { RENEGADE_MANIFEST } from './renegade/config';
 
 const STANDARD_2P_MODES = [
@@ -34,27 +35,6 @@ const STANDARD_2P_MODES = [
     ranked: true,
   },
 ];
-
-export const MANCALA_MANIFEST: GameManifest<{ stonesPerPit: 3 | 4 | 5 }> = {
-  id: 'mancala',
-  title: { en: 'Mancala', ru: 'Манкала' },
-  subtitle: { en: 'Pit & Capture Strategy', ru: 'Лунки и захваты' },
-  shortDescription: {
-    en: 'Sow stones across pits for extra turns and captures.',
-    ru: 'Раскладывайте камни по лункам ради доп. ходов и захватов.',
-  },
-  enabled: false,
-  status: 'coming-soon',
-  releaseStage: 2,
-  minPlayers: 2,
-  maxPlayers: 2,
-  ratingSupported: true,
-  boardCoordSpace: 'normalized',
-  accentHex: '#f59e0b',
-  themeClass: 'game-theme-mancala',
-  defaultConfig: { stonesPerPit: 4 },
-  modes: STANDARD_2P_MODES,
-};
 
 export const NINE_MENS_MORRIS_MANIFEST: GameManifest<{ allowFlying: boolean }> = {
   id: 'nine-mens-morris',

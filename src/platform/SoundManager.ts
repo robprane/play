@@ -42,6 +42,17 @@ const SYNTH_PRESETS: Record<string, { intervalMs: number; noteDuration: number; 
       { chord: [196.0, 293.66, 329.63, 440.0], bell: 659.25 },
     ],
   },
+  // Carved-wood warm desert lounge progression: Dm9 -> Bbmaj7 -> Gm9 -> A7sus4
+  oasis: {
+    intervalMs: 4000,
+    noteDuration: 4.3,
+    bars: [
+      { chord: [146.83, 220.0, 261.63, 329.63], bell: 587.33 },
+      { chord: [233.08, 293.66, 349.23, 440.0], bell: 659.25 },
+      { chord: [196.0, 233.08, 293.66, 349.23], bell: 523.25 },
+      { chord: [220.0, 293.66, 329.63, 392.0], bell: 587.33 },
+    ],
+  },
 };
 
 class SoundService {

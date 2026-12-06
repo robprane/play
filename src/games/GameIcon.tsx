@@ -17,20 +17,6 @@ export const GameIcon: React.FC<GameIconProps> = ({ gameId, className = 'w-11 h-
   }
 
   switch (gameId) {
-    case 'mancala':
-      return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#3b210e" />
-          <rect x="8" y="18" width="48" height="28" rx="14" fill="#78350f" stroke="#f59e0b" strokeWidth="2.5" />
-          <circle cx="15" cy="32" r="5" fill="#1c1917" />
-          <circle cx="49" cy="32" r="5" fill="#1c1917" />
-          <circle cx="26" cy="26" r="3" fill="#38bdf8" />
-          <circle cx="38" cy="26" r="3" fill="#f472b6" />
-          <circle cx="26" cy="38" r="3" fill="#fde047" />
-          <circle cx="38" cy="38" r="3" fill="#4ade80" />
-        </svg>
-      );
-
     case 'nine-mens-morris':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

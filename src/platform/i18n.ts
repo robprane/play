@@ -168,6 +168,11 @@ const PLATFORM_MESSAGES_EN = {
   'players.addHuman': 'Add Human',
   'players.addBot': 'Add AI Bot',
   'players.spectators': 'Spectators:',
+  'players.openSeatWarning':
+    'Assign connected players to all open seats, switch them to AI Bot, or remove extra seats to start.',
+  'players.spectate': 'Spectate',
+  'players.joinSeat': 'Join Seat',
+  'players.colorTaken': '{{color}} (taken)',
 
   // Room Banner
   'room.copyLink': 'Copy Link',
@@ -316,6 +321,11 @@ const PLATFORM_MESSAGES_RU: Record<PlatformMessageKey, string> = {
   'players.addHuman': 'Добавить игрока',
   'players.addBot': 'Добавить бота',
   'players.spectators': 'Зрители:',
+  'players.openSeatWarning':
+    'Займите все свободные места игроками, переключите их на ИИ-бота или уберите лишние слоты, чтобы начать.',
+  'players.spectate': 'В зрители',
+  'players.joinSeat': 'Зайти в игру',
+  'players.colorTaken': '{{color}} (занят)',
 
   // Room Banner
   'room.copyLink': 'Ссылка',

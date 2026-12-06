@@ -23,6 +23,9 @@ interface PlayersStepProps {
   connectedPeers: ConnectedPeerInfo[];
   players: UniversalPlayerSlot[];
   onChangePlayers: (next: UniversalPlayerSlot[]) => void;
+  onRequestPickColor?: (color: number) => void;
+  onRequestSpectate?: () => void;
+  onRequestJoinSeat?: () => void;
   aiPresets?: GameAIPreset[];
   autosave: UniversalSaveRecord | null;
   onResumeAutosave: (save: UniversalSaveRecord) => void;
@@ -45,6 +48,9 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
   connectedPeers,
   players,
   onChangePlayers,
+  onRequestPickColor,
+  onRequestSpectate,
+  onRequestJoinSeat,
   aiPresets,
   autosave,
   onResumeAutosave,
@@ -65,6 +71,13 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
   const spectators = isOnlineRoom
     ? allPeers.filter((p) => !assignedPeerIds.has(p.peerId))
     : [];
+  const validPeerIdSet = new Set(allPeers.map((pr) => pr.peerId));
+  const openHumanSeatsCount = isOnlineRoom
+    ? players.filter((p) => !p.isAI && (!p.ownerPeerId || !validPeerIdSet.has(p.ownerPeerId)))
+        .length
+    : 0;
+  const canStartMatch =
+    isHost && players.length >= manifest.minPlayers && openHumanSeatsCount === 0;
 
   const getNextAvailableColor = (curr: UniversalPlayerSlot[]) => {
     const used = new Set(curr.map((p) => p.color));
@@ -186,8 +199,9 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           {isHost ? (
             <button
               type="button"
+              disabled={!canStartMatch}
               onClick={onStartGame}
-              className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0"
+              className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0 disabled:opacity-45"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{t('players.startMatch')}</span>
@@ -305,9 +319,21 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                       )}
 
                       {isOnlineRoom && isMyOnlineSeat && (
-                        <span className="px-2 h-7 rounded-lg bg-emerald-500/15 dark:bg-emerald-950/70 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-sm inline-flex items-center">
-                          {t('players.you')}
-                        </span>
+                        <>
+                          <span className="px-2 h-7 rounded-lg bg-emerald-500/15 dark:bg-emerald-950/70 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-sm inline-flex items-center">
+                            {t('players.you')}
+                          </span>
+                          {onRequestSpectate && (
+                            <button
+                              type="button"
+                              onClick={onRequestSpectate}
+                              className="px-2.5 h-7 rounded-lg game-control text-sm font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
+                              <span>{t('players.spectate')}</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
 
@@ -374,33 +400,56 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
                     {PLATFORM_ALL_COLORS.map((col) => {
                       const cMeta = getPlatformColorMeta(col);
                       const isCol = p.color === col;
+                      const colorTakenByOther = players.some(
+                        (other, oIdx) => oIdx !== idx && other.color === col
+                      );
+                      const canGuestPick =
+                        !isHost &&
+                        isMyOnlineSeat &&
+                        !colorTakenByOther &&
+                        Boolean(onRequestPickColor);
+                      const dotDisabled = isHost ? false : !canGuestPick;
+                      const colorLabel = getPlatformColorLabel(col, locale);
+
                       return (
                         <button
                           key={col}
                           type="button"
-                          disabled={!isHost}
-                          title={getPlatformColorLabel(col, locale)}
+                          disabled={dotDisabled}
+                          title={
+                            !isHost && isMyOnlineSeat && colorTakenByOther
+                              ? t('players.colorTaken', { color: colorLabel })
+                              : colorLabel
+                          }
                           onClick={() => {
-                            const otherIdx = players.findIndex(
-                              (other, oIdx) => oIdx !== idx && other.color === col
-                            );
-                            if (otherIdx !== -1) {
-                              const oldColor = p.color;
-                              onChangePlayers(
-                                players.map((item, i) =>
-                                  i === idx
-                                    ? { ...item, color: col }
-                                    : i === otherIdx
-                                      ? { ...item, color: oldColor }
-                                      : item
-                                )
+                            if (isHost) {
+                              const otherIdx = players.findIndex(
+                                (other, oIdx) => oIdx !== idx && other.color === col
                               );
-                            } else {
-                              updatePlayer(idx, { color: col });
+                              if (otherIdx !== -1) {
+                                const oldColor = p.color;
+                                onChangePlayers(
+                                  players.map((item, i) =>
+                                    i === idx
+                                      ? { ...item, color: col }
+                                      : i === otherIdx
+                                        ? { ...item, color: oldColor }
+                                        : item
+                                  )
+                                );
+                              } else {
+                                updatePlayer(idx, { color: col });
+                              }
+                            } else if (canGuestPick && !isCol) {
+                              onRequestPickColor?.(col);
                             }
                           }}
                           className={`w-4 h-4 rounded-full transition ${
-                            isCol ? 'scale-125 ring-2 ring-amber-500 dark:ring-white' : 'opacity-65 hover:opacity-100'
+                            isCol
+                              ? 'scale-125 ring-2 ring-amber-500 dark:ring-white'
+                              : !isHost && isMyOnlineSeat && colorTakenByOther
+                                ? 'opacity-20 cursor-not-allowed'
+                                : 'opacity-65 hover:opacity-100'
                           }`}
                           style={{ backgroundColor: cMeta.hex }}
                         />
@@ -452,24 +501,52 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           </div>
         )}
 
-        {/* Spectators Bar */}
-        {isOnlineRoom && spectators.length > 0 && (
-          <div className="pt-3 border-t game-divider flex flex-wrap items-center gap-2 text-sm game-text-secondary">
-            <span className="inline-flex items-center gap-1.5 game-text-muted">
-              <Eye className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-              {t('players.spectators')}
-            </span>
-            {spectators.map((sp) => (
-              <span
-                key={sp.peerId}
-                className="px-2.5 py-0.5 rounded-lg game-surface game-text-primary"
-              >
-                {sp.playerName}
-                {sp.peerId === localPeerId ? t('players.youSuffix') : ''}
-              </span>
-            ))}
+        {/* Open Seat Launch Guard Notice */}
+        {isOnlineRoom && openHumanSeatsCount > 0 && (
+          <div className="rounded-xl game-accent-card px-3.5 py-2.5 text-sm game-accent-text">
+            {t('players.openSeatWarning')}
           </div>
         )}
+
+        {/* Spectators Bar */}
+        {isOnlineRoom && spectators.length > 0 && (() => {
+          const isLocalSpectator = spectators.some((sp) => sp.peerId === localPeerId);
+          const canLocalJoinSeat =
+            isLocalSpectator &&
+            (openHumanSeatsCount > 0 ||
+              players.length < manifest.maxPlayers ||
+              players.some((p) => p.isAI));
+
+          return (
+            <div className="pt-3 border-t game-divider flex flex-wrap items-center justify-between gap-2 text-sm game-text-secondary">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 game-text-muted">
+                  <Eye className="w-4 h-4 text-sky-500 dark:text-sky-400" />
+                  {t('players.spectators')}
+                </span>
+                {spectators.map((sp) => (
+                  <span
+                    key={sp.peerId}
+                    className="px-2.5 py-0.5 rounded-lg game-surface game-text-primary"
+                  >
+                    {sp.playerName}
+                    {sp.peerId === localPeerId ? t('players.youSuffix') : ''}
+                  </span>
+                ))}
+              </div>
+              {canLocalJoinSeat && onRequestJoinSeat && (
+                <button
+                  type="button"
+                  onClick={onRequestJoinSeat}
+                  className="h-8 px-3 rounded-lg game-accent-card text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <User className="w-3.5 h-3.5 game-accent-text shrink-0" />
+                  <span>{t('players.joinSeat')}</span>
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </section>
     </div>
   );

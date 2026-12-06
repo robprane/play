@@ -37,6 +37,11 @@ export interface RollbackProposal {
   status: 'pending' | 'approved' | 'rejected';
 }
 
+export type GuestSeatAction =
+  | { kind: 'pick-color'; color: number }
+  | { kind: 'spectate' }
+  | { kind: 'join-seat' };
+
 export type P2PMessage =
   | {
       type: 'HELLO_PEER';
@@ -95,6 +100,11 @@ export type P2PMessage =
   | {
       type: 'BOARD_REACTION';
       reaction: BoardReaction;
+    }
+  | {
+      type: 'GUEST_SEAT_ACTION';
+      peerId: string;
+      action: GuestSeatAction;
     };
 
 interface CompactTokenData {
@@ -232,6 +242,7 @@ export interface PlatformMultiplayerCallbacks {
   onRollbackProposalUpdated: (proposal: RollbackProposal | null) => void;
   onRollbackExecuted: (targetMoveCount: number) => void;
   onReactionReceived?: (reaction: BoardReaction) => void;
+  onGuestSeatAction?: (peerId: string, action: GuestSeatAction) => void;
 }
 
 const LOCAL_SEED_STORAGE_KEY = 'play_oreki_local_peer_seed_v1';
@@ -379,6 +390,20 @@ export class PlatformMultiplayerManager {
       });
     }
     return true;
+  }
+
+  public sendGuestSeatAction(action: GuestSeatAction): void {
+    if (this.isLocalPeerHost()) {
+      this.callbacks.onGuestSeatAction?.(this.localPeer.peerId, action);
+      return;
+    }
+    if (this.roomCode || this.knownPeers.size > 0) {
+      this.broadcastMessage({
+        type: 'GUEST_SEAT_ACTION',
+        peerId: this.localPeer.peerId,
+        action,
+      });
+    }
   }
 
   public setLocalPlayerName(name: string): void {
@@ -1171,6 +1196,13 @@ export class PlatformMultiplayerManager {
         if (this.seenMessageFingerprints.has(fp)) return;
         this.seenMessageFingerprints.add(fp);
         this.callbacks.onReactionReceived?.(msg.reaction);
+        break;
+      }
+
+      case 'GUEST_SEAT_ACTION': {
+        if (this.isLocalPeerHost()) {
+          this.callbacks.onGuestSeatAction?.(msg.peerId || fromPeerId, msg.action);
+        }
         break;
       }
     }

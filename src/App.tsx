@@ -3,6 +3,7 @@ import { authProvider } from './platform/AuthProvider';
 import { PLATFORM_ALL_COLORS, getPlatformColorMeta } from './platform/colors';
 import {
   ConnectedPeerInfo,
+  GuestSeatAction,
   PlatformMultiplayerManager,
   RollbackProposal,
   RoomStatePayload,
@@ -161,6 +162,10 @@ function createNeutralDefaultPlayers(
   ];
 }
 
+function stripOwnerPeerIds(slots: UniversalPlayerSlot[]): UniversalPlayerSlot[] {
+  return slots.map((s) => ({ ...s, ownerPeerId: undefined }));
+}
+
 export const App: React.FC = () => {
   const { preference: themePreference, resolvedTheme, setPreference: setThemePreference } =
     usePlatformTheme();
@@ -223,6 +228,10 @@ export const App: React.FC = () => {
 
   const roomAreaRef = useRef<HTMLDivElement | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
+  const voluntarySpectatorsRef = useRef<Set<string>>(new Set());
+  const connectedPeersRef = useRef<ConnectedPeerInfo[]>([]);
+  connectedPeersRef.current = connectedPeers;
+  const seatActionHandlerRef = useRef<(peerId: string, action: GuestSeatAction) => void>(() => {});
   const gameBridgeRef = useRef<ActiveGameBridge | null>(null);
   const activeSaveRef = useRef(activeSave);
   activeSaveRef.current = activeSave;
@@ -251,7 +260,7 @@ export const App: React.FC = () => {
       }>(defaultGame)
       .then((prefs) => {
         if (prefs?.players && prefs.players.length >= 2) {
-          setPlayers(prefs.players);
+          setPlayers(stripOwnerPeerIds(prefs.players));
         }
         if (prefs?.config) {
           setGameConfigs((prev) => ({ ...prev, [defaultGame]: prefs.config }));
@@ -491,6 +500,9 @@ export const App: React.FC = () => {
         soundManager.playReactionPop();
         setReactions((prev) => [...prev.slice(-18), reaction]);
       },
+      onGuestSeatAction: (peerId, action) => {
+        seatActionHandlerRef.current(peerId, action);
+      },
     });
   }
   const mpManager = mpManagerRef.current;
@@ -561,22 +573,37 @@ export const App: React.FC = () => {
   const activeRoomCode = inRoomSetup ? screen.roomCode || null : null;
   const isHost = !inRoomSetup || hostPeerId === mpManager.localPeer.peerId;
 
-  // Host auto-assigns joined room peers into open player slots
+  // Host auto-assigns local host and joined peers into open slots
   useEffect(() => {
     if (!inRoomSetup || !isHost || activeSave) return;
     const manifest = getGameManifest(selectedGameId) || ACTIVE_GAME_MANIFESTS[0];
+    const activePeerIds = new Set<string>([
+      mpManager.localPeer.peerId,
+      ...connectedPeers.map((c) => c.peerId),
+    ]);
+    for (const vid of Array.from(voluntarySpectatorsRef.current)) {
+      if (!activePeerIds.has(vid)) {
+        voluntarySpectatorsRef.current.delete(vid);
+      }
+    }
+
+    const orderedPeers = [
+      { peerId: mpManager.localPeer.peerId, playerName: mpManager.localPeer.playerName },
+      ...connectedPeers.map((c) => ({ peerId: c.peerId, playerName: c.playerName })),
+    ];
+
     setPlayers((prev) => {
       let changed = false;
       const next = prev.slice(0, manifest.maxPlayers).map((p, idx) => {
-        if (idx === 0 && !p.isAI && !p.ownerPeerId) {
-          changed = true;
-          return {
-            ...p,
-            name: mpManager.localPeer.playerName,
-            ownerPeerId: mpManager.localPeer.peerId,
-          };
-        }
         if (!p.isAI && p.ownerPeerId) {
+          if (!activePeerIds.has(p.ownerPeerId)) {
+            changed = true;
+            return {
+              ...p,
+              ownerPeerId: undefined,
+              name: tp('players.seatFallback', { num: idx + 1 }),
+            };
+          }
           if (p.ownerPeerId === mpManager.localPeer.peerId) {
             if (p.name !== mpManager.localPeer.playerName) {
               changed = true;
@@ -593,44 +620,53 @@ export const App: React.FC = () => {
         return p;
       });
 
-      for (const peer of connectedPeers) {
-        const assigned = next.some((p) => !p.isAI && p.ownerPeerId === peer.peerId);
-        if (!assigned) {
-          const openHuman = next.findIndex((p, i) => i > 0 && !p.isAI && !p.ownerPeerId);
-          if (openHuman !== -1) {
-            next[openHuman] = {
-              ...next[openHuman],
-              name: peer.playerName || `Player ${openHuman + 1}`,
-              ownerPeerId: peer.peerId,
-            };
-            changed = true;
-          } else if (
-            next.length === 2 &&
-            next[1].isAI &&
-            !next.some((p, i) => i > 0 && !p.isAI)
-          ) {
-            next[1] = {
-              ...next[1],
-              isAI: false,
-              name: peer.playerName || 'Player 2',
-              ownerPeerId: peer.peerId,
-            };
-            changed = true;
-          } else if (next.length < manifest.maxPlayers) {
-            const used = new Set(next.map((x) => x.color));
-            const color = PLATFORM_ALL_COLORS.find((c) => !used.has(c)) ?? PLATFORM_ALL_COLORS[0];
-            next.push({
-              name: peer.playerName || `Player ${next.length + 1}`,
-              isAI: false,
-              aiPersonalityId: next.length % 12,
-              aiDifficulty: 'medium',
-              aggro: 1,
-              color,
-              portraitId: next.length % 12,
-              ownerPeerId: peer.peerId,
-            });
-            changed = true;
-          }
+      for (const peer of orderedPeers) {
+        if (voluntarySpectatorsRef.current.has(peer.peerId)) continue;
+        const alreadySeated = next.some((p) => !p.isAI && p.ownerPeerId === peer.peerId);
+        if (alreadySeated) continue;
+
+        const openHuman = next.findIndex((p) => !p.isAI && !p.ownerPeerId);
+        if (openHuman !== -1) {
+          next[openHuman] = {
+            ...next[openHuman],
+            name: peer.playerName || `Player ${openHuman + 1}`,
+            ownerPeerId: peer.peerId,
+          };
+          changed = true;
+        } else if (peer.peerId === mpManager.localPeer.peerId && next[0]?.isAI) {
+          next[0] = {
+            ...next[0],
+            isAI: false,
+            name: peer.playerName || 'Player 1',
+            ownerPeerId: peer.peerId,
+          };
+          changed = true;
+        } else if (
+          next.length === 2 &&
+          next[1].isAI &&
+          !next.some((p, i) => i > 0 && !p.isAI)
+        ) {
+          next[1] = {
+            ...next[1],
+            isAI: false,
+            name: peer.playerName || 'Player 2',
+            ownerPeerId: peer.peerId,
+          };
+          changed = true;
+        } else if (next.length < manifest.maxPlayers) {
+          const used = new Set(next.map((x) => x.color));
+          const color = PLATFORM_ALL_COLORS.find((c) => !used.has(c)) ?? PLATFORM_ALL_COLORS[0];
+          next.push({
+            name: peer.playerName || `Player ${next.length + 1}`,
+            isAI: false,
+            aiPersonalityId: next.length % 12,
+            aiDifficulty: 'medium',
+            aggro: 1,
+            color,
+            portraitId: next.length % 12,
+            ownerPeerId: peer.peerId,
+          });
+          changed = true;
         }
       }
 
@@ -645,6 +681,91 @@ export const App: React.FC = () => {
     mpManager.localPeer.peerId,
     mpManager.localPeer.playerName,
   ]);
+
+  seatActionHandlerRef.current = (peerId, action) => {
+    if (!inRoomSetup || !isHost || activeSave) return;
+    const manifest = getGameManifest(selectedGameId) || ACTIVE_GAME_MANIFESTS[0];
+    const peerName =
+      peerId === mpManager.localPeer.peerId
+        ? mpManager.localPeer.playerName
+        : connectedPeersRef.current.find((c) => c.peerId === peerId)?.playerName || 'Player';
+
+    if (action.kind === 'pick-color') {
+      if (!PLATFORM_ALL_COLORS.includes(action.color)) return;
+      setPlayers((prev) => {
+        const seatIdx = prev.findIndex((p) => !p.isAI && p.ownerPeerId === peerId);
+        if (seatIdx === -1) return prev;
+        const colorTaken = prev.some((p, idx) => idx !== seatIdx && p.color === action.color);
+        if (colorTaken || prev[seatIdx].color === action.color) return prev;
+        return prev.map((p, idx) => (idx === seatIdx ? { ...p, color: action.color } : p));
+      });
+      return;
+    }
+
+    if (action.kind === 'spectate') {
+      voluntarySpectatorsRef.current.add(peerId);
+      setPlayers((prev) => {
+        const seatIdx = prev.findIndex((p) => !p.isAI && p.ownerPeerId === peerId);
+        if (seatIdx === -1) return prev;
+        if (prev.length > manifest.minPlayers) {
+          return prev.filter((_, idx) => idx !== seatIdx);
+        }
+        return prev.map((p, idx) =>
+          idx === seatIdx
+            ? {
+                ...p,
+                ownerPeerId: undefined,
+                name: tp('players.seatFallback', { num: idx + 1 }),
+              }
+            : p
+        );
+      });
+      return;
+    }
+
+    if (action.kind === 'join-seat') {
+      voluntarySpectatorsRef.current.delete(peerId);
+      setPlayers((prev) => {
+        if (prev.some((p) => !p.isAI && p.ownerPeerId === peerId)) return prev;
+        const openIdx = prev.findIndex((p) => !p.isAI && !p.ownerPeerId);
+        if (openIdx !== -1) {
+          return prev.map((p, idx) =>
+            idx === openIdx ? { ...p, isAI: false, ownerPeerId: peerId, name: peerName } : p
+          );
+        }
+        if (prev.length < manifest.maxPlayers) {
+          const used = new Set(prev.map((x) => x.color));
+          const color = PLATFORM_ALL_COLORS.find((c) => !used.has(c)) ?? PLATFORM_ALL_COLORS[0];
+          return [
+            ...prev,
+            {
+              name: peerName,
+              isAI: false,
+              aiPersonalityId: prev.length % 12,
+              aiDifficulty: 'medium',
+              aggro: 1,
+              color,
+              portraitId: prev.length % 12,
+              ownerPeerId: peerId,
+            },
+          ];
+        }
+        let lastAiIdx = -1;
+        for (let i = prev.length - 1; i >= 0; i--) {
+          if (prev[i].isAI) {
+            lastAiIdx = i;
+            break;
+          }
+        }
+        if (lastAiIdx !== -1) {
+          return prev.map((p, idx) =>
+            idx === lastAiIdx ? { ...p, isAI: false, ownerPeerId: peerId, name: peerName } : p
+          );
+        }
+        return prev;
+      });
+    }
+  };
 
   // Host broadcasts ROOM_STATE whenever step or config updates
   useEffect(() => {
@@ -688,6 +809,7 @@ export const App: React.FC = () => {
   };
 
   const enterRoom = (rawCode?: string) => {
+    voluntarySpectatorsRef.current.clear();
     const code = (
       rawCode?.trim() || 'PLAY-' + Math.floor(1000 + Math.random() * 9000)
     ).toUpperCase();
@@ -706,6 +828,7 @@ export const App: React.FC = () => {
   };
 
   const leaveRoomAndGoHome = () => {
+    voluntarySpectatorsRef.current.clear();
     if (mpManager.roomCode) {
       mpManager.leaveRoom();
     }
@@ -799,8 +922,19 @@ export const App: React.FC = () => {
     const scopeKey = makeScopeKey(mode, roomCode);
     const cfg = options?.overrideConfig ?? gameConfigs[gameId] ?? manifest?.defaultConfig;
 
+    if (mode === 'webrtc') {
+      const validIds = new Set<string>([
+        mpManager.localPeer.peerId,
+        ...connectedPeersRef.current.map((c) => c.peerId),
+      ]);
+      const hasOpenHuman = slots.some(
+        (s) => !s.isAI && (!s.ownerPeerId || !validIds.has(s.ownerPeerId))
+      );
+      if (hasOpenHuman) return;
+    }
+
     await saveRepository.saveGamePreferences(gameId, {
-      players: slots,
+      players: stripOwnerPeerIds(slots),
       config: cfg,
     });
 
@@ -1222,7 +1356,7 @@ export const App: React.FC = () => {
                   onChangeGameConfig={(cfg) => {
                     setGameConfigs((prev) => ({ ...prev, [selectedGameId]: cfg }));
                     void saveRepository.saveGamePreferences(selectedGameId, {
-                      players,
+                      players: stripOwnerPeerIds(players),
                       config: cfg,
                     });
                   }}
@@ -1274,12 +1408,33 @@ export const App: React.FC = () => {
                   connectedPeers={connectedPeers}
                   players={players}
                   onChangePlayers={(next) => {
+                    if (inRoomSetup) {
+                      const prevAssigned = new Set(
+                        players.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
+                      );
+                      const nextAssigned = new Set(
+                        next.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
+                      );
+                      for (const pid of prevAssigned) {
+                        if (!nextAssigned.has(pid)) {
+                          voluntarySpectatorsRef.current.add(pid);
+                        }
+                      }
+                      for (const pid of nextAssigned) {
+                        voluntarySpectatorsRef.current.delete(pid);
+                      }
+                    }
                     setPlayers(next);
                     void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: next,
+                      players: stripOwnerPeerIds(next),
                       config: gameConfigs[selectedGameId],
                     });
                   }}
+                  onRequestPickColor={(color) =>
+                    mpManager.sendGuestSeatAction({ kind: 'pick-color', color })
+                  }
+                  onRequestSpectate={() => mpManager.sendGuestSeatAction({ kind: 'spectate' })}
+                  onRequestJoinSeat={() => mpManager.sendGuestSeatAction({ kind: 'join-seat' })}
                   aiPresets={aiPresetsByGame[selectedGameId]}
                   autosave={currentAutosave}
                   onResumeAutosave={(s) => void handleResumeFromAnySave(s)}

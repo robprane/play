@@ -1706,6 +1706,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
 
   const longPressReactionTimerRef = useRef<number | null>(null);
   const longPressReactionFiredRef = useRef(false);
+  const lastLongPressFiredAtRef = useRef(0);
 
   const clearLongPressReaction = () => {
     if (longPressReactionTimerRef.current !== null) {
@@ -1715,7 +1716,24 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   };
 
   useEffect(() => {
-    return () => clearLongPressReaction();
+    const clearPointers = () => {
+      clearLongPressReaction();
+      activePointersRef.current.clear();
+      pinchStateRef.current = null;
+      longPressReactionFiredRef.current = false;
+    };
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') {
+        clearPointers();
+      }
+    };
+    window.addEventListener('blur', clearPointers);
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      clearLongPressReaction();
+      window.removeEventListener('blur', clearPointers);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
   }, []);
 
   // Pointer Events (Mouse + Touch + Pinch-to-Zoom + Long-press Reactions)
@@ -1748,6 +1766,16 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         longPressReactionTimerRef.current = window.setTimeout(() => {
           if (!dragStartRef.current.moved && activePointersRef.current.size === 1) {
             longPressReactionFiredRef.current = true;
+            lastLongPressFiredAtRef.current = Date.now();
+            try {
+              if (canvas.hasPointerCapture(e.pointerId)) {
+                canvas.releasePointerCapture(e.pointerId);
+              }
+            } catch {
+              // ignore
+            }
+            activePointersRef.current.clear();
+            pinchStateRef.current = null;
             const { wx, wy } = screenToWorld(sx, sy, canvas);
             onRequestReactionAtWorld({ x: wx, y: wy }, { x: sx, y: sy });
           }
@@ -2008,9 +2036,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}
         onPointerCancel={handlePointerUpOrCancel}
+        onLostPointerCapture={handlePointerUpOrCancel}
         onContextMenu={(e) => {
-          if (!onRequestReactionAtWorld || !canvasRef.current) return;
           e.preventDefault();
+          if (!onRequestReactionAtWorld || !canvasRef.current) return;
+          if (Date.now() - lastLongPressFiredAtRef.current < 700) return;
           const rect = canvasRef.current.getBoundingClientRect();
           const sx = e.clientX - rect.left;
           const sy = e.clientY - rect.top;

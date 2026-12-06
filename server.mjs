@@ -22,6 +22,7 @@ function sendSseEvent(res, event, data) {
 function broadcastRoomPeers(room) {
   const peerList = Array.from(room.peers.values()).map((p) => ({
     peerId: p.peerId,
+    clientId: p.clientId || '',
     name: p.name,
     seed: p.seed,
     joinedAt: p.joinedAt,
@@ -102,6 +103,7 @@ const server = http.createServer((req, res) => {
 
     if (req.method === 'GET' && action === 'events') {
       const peerId = parsedUrl.searchParams.get('peerId') || '';
+      const clientId = parsedUrl.searchParams.get('clientId') || '';
       const name = parsedUrl.searchParams.get('name') || 'Player';
       const seed = parsedUrl.searchParams.get('seed') || '';
 
@@ -127,14 +129,14 @@ const server = http.createServer((req, res) => {
 
       const existing = room.peers.get(peerId);
       const joinedAt = existing ? existing.joinedAt : Date.now();
-      room.peers.set(peerId, { peerId, name, seed, res, joinedAt });
+      room.peers.set(peerId, { peerId, clientId, name, seed, res, joinedAt });
 
       sendSseEvent(res, 'connected', { roomId, peerId });
       broadcastRoomPeers(room);
 
       const heartbeat = setInterval(() => {
         try {
-          res.write(': heartbeat\n\n');
+          res.write(`event: ping\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`);
         } catch {
           clearInterval(heartbeat);
         }
@@ -187,8 +189,9 @@ const server = http.createServer((req, res) => {
             }
           }
 
+          const senderInRoom = Boolean(fromPeerId && room.peers.has(fromPeerId));
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true }));
+          res.end(JSON.stringify({ ok: true, senderInRoom }));
         } catch (err) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: String(err) }));

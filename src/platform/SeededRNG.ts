@@ -19,7 +19,7 @@ export function generatePeerSeed(): string {
 }
 
 /**
- * Generates or loads a stable peer/device ID persisted in localStorage.
+ * Generates or loads a tab-scoped peer ID persisted in sessionStorage.
  */
 export function getOrCreateLocalPeerId(): string {
   const key = 'play_oreki_local_peer_id';
@@ -31,6 +31,23 @@ export function getOrCreateLocalPeerId(): string {
     return created;
   } catch {
     return 'peer_' + generatePeerSeed().slice(0, 12);
+  }
+}
+
+/**
+ * Generates or loads a device-persistent client ID stored in localStorage so a mobile
+ * PWA relaunch can still re-match its player seat even when sessionStorage resets.
+ */
+export function getOrCreateStableClientId(): string {
+  const key = 'play_oreki_stable_client_id_v1';
+  try {
+    const existing = localStorage.getItem(key);
+    if (existing && existing.length >= 8) return existing;
+    const created = 'client_' + generatePeerSeed().slice(0, 12);
+    localStorage.setItem(key, created);
+    return created;
+  } catch {
+    return 'client_' + generatePeerSeed().slice(0, 12);
   }
 }
 

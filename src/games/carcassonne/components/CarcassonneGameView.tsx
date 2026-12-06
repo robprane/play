@@ -243,13 +243,33 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckData, sessionKey]);
 
+  useEffect(() => {
+    const currEngine = engineRef.current;
+    if (!currEngine) return;
+    let ownerChanged = false;
+    currEngine.players.forEach((p, idx) => {
+      const slot = save.playersConfig[idx];
+      if (!slot) return;
+      if (p.ownerPeerId !== slot.ownerPeerId || (slot.name && p.name !== slot.name)) {
+        p.ownerPeerId = slot.ownerPeerId;
+        if (slot.name) p.name = slot.name;
+        ownerChanged = true;
+      }
+    });
+    if (ownerChanged) {
+      bumpVersion();
+    }
+  }, [save.playersConfig, save.localPlayerIds, bumpVersion]);
+
   const canLocalUserControlPlayer = useCallback(
-    (pl: { isAI: boolean; ownerPeerId?: string } | undefined | null): boolean => {
+    (pl: { id: number; isAI: boolean; ownerPeerId?: string } | undefined | null): boolean => {
       if (!pl || pl.isAI) return false;
       const currSave = activeSaveRef.current;
       if (currSave.mode !== 'webrtc') return true;
-      if (!pl.ownerPeerId) return true;
-      return pl.ownerPeerId === mpManager.localPeer.peerId;
+      if (pl.ownerPeerId) {
+        return pl.ownerPeerId === mpManager.localPeer.peerId;
+      }
+      return currSave.localPlayerIds.includes(pl.id);
     },
     [mpManager.localPeer.peerId]
   );
@@ -316,7 +336,36 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           CarcassonneMoveAction,
           CarcassonneGameConfig
         >;
-        if (remoteSave.moveHistory.length <= currSave.moveHistory.length) return;
+        if (remoteSave.moveHistory.length < currSave.moveHistory.length) return;
+
+        const ownersDiffer = remoteSave.playersConfig.some((p, idx) => {
+          const curr = currSave.playersConfig[idx];
+          return !curr || curr.ownerPeerId !== p.ownerPeerId || curr.name !== p.name;
+        });
+
+        if (remoteSave.moveHistory.length === currSave.moveHistory.length) {
+          if (!ownersDiffer) return;
+          const currEngine = engineRef.current;
+          if (currEngine) {
+            currEngine.players.forEach((p, idx) => {
+              const slot = remoteSave.playersConfig[idx];
+              if (slot) {
+                p.ownerPeerId = slot.ownerPeerId;
+                if (slot.name) p.name = slot.name;
+              }
+            });
+          }
+          const mergedSave: UniversalSaveRecord<CarcassonneMoveAction, CarcassonneGameConfig> = {
+            ...currSave,
+            playersConfig: remoteSave.playersConfig,
+            localPlayerIds: remoteSave.localPlayerIds,
+            updatedAt: Math.max(currSave.updatedAt, remoteSave.updatedAt),
+          };
+          activeSaveRef.current = mergedSave;
+          onPersistSave(mergedSave);
+          bumpVersion();
+          return;
+        }
 
         const verification = verifyAndReconstructCarcassonneSession(
           currentDeck,

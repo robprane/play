@@ -145,6 +145,32 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionKey]);
 
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const currEngine = engineRef.current;
+    let ownerChanged = false;
+    currEngine.players.forEach((p, idx) => {
+      const slot = save.playersConfig[idx];
+      if (!slot) return;
+      if (p.ownerPeerId !== slot.ownerPeerId || (slot.name && p.name !== slot.name)) {
+        p.ownerPeerId = slot.ownerPeerId;
+        if (slot.name) p.name = slot.name;
+        ownerChanged = true;
+      }
+    });
+    if (ownerChanged) {
+      bumpVersion();
+    }
+  }, [save.playersConfig, save.localPlayerIds, bumpVersion]);
+
   const canLocalUserControlPlayer = useCallback(
     (player: { id: number; isAI: boolean; ownerPeerId?: string } | null | undefined) => {
       if (!player || player.isAI) return false;
@@ -286,6 +312,33 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
         const currSave = activeSaveRef.current;
         if (remoteSave.id !== currSave.id) return;
         if (remoteSave.moveHistory.length < currSave.moveHistory.length) return;
+
+        const ownersDiffer = remoteSave.playersConfig.some((p, idx) => {
+          const curr = currSave.playersConfig[idx];
+          return !curr || curr.ownerPeerId !== p.ownerPeerId || curr.name !== p.name;
+        });
+
+        if (remoteSave.moveHistory.length === currSave.moveHistory.length) {
+          if (!ownersDiffer) return;
+          const eng = engineRef.current;
+          eng.players.forEach((p, idx) => {
+            const slot = remoteSave.playersConfig[idx];
+            if (slot) {
+              p.ownerPeerId = slot.ownerPeerId;
+              if (slot.name) p.name = slot.name;
+            }
+          });
+          const mergedSave: UniversalSaveRecord<FourInARowMoveAction, FourInARowConfig> = {
+            ...currSave,
+            playersConfig: remoteSave.playersConfig,
+            localPlayerIds: remoteSave.localPlayerIds,
+            updatedAt: Math.max(currSave.updatedAt, remoteSave.updatedAt),
+          };
+          activeSaveRef.current = mergedSave;
+          onPersistSave(mergedSave);
+          bumpVersion();
+          return;
+        }
 
         const verification = verifyAndReconstructFourInARowSession(remoteSave);
         if (!verification.valid || !verification.engine) return;

@@ -19,12 +19,14 @@ export interface GameModeDefinition {
 
 export interface PeerSeedEntry {
   peerId: string;
+  clientId?: string;
   playerName: string;
   seed: string;
 }
 
 export interface ConnectedPeerInfo {
   peerId: string;
+  clientId?: string;
   playerName: string;
   seed: string;
   connectionState: 'connecting' | 'connected' | 'disconnected';
@@ -41,6 +43,7 @@ export interface UniversalPlayerSlot {
   color: number;
   portraitId: number;
   ownerPeerId?: string;
+  ownerClientId?: string;
 }
 
 export interface UniversalRecordedMove<TAction = unknown> {

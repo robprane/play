@@ -129,10 +129,22 @@ export const ModeStep: React.FC<ModeStepProps> = ({
                           <button
                             type="button"
                             onClick={() => onResumeSave(s)}
-                            title={t('mode.resume')}
-                            className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shrink-0"
+                            title={
+                              s.mode === 'webrtc' && s.roomCode
+                                ? t('mode.joinRoom')
+                                : t('mode.resume')
+                            }
+                            className={`w-9 h-9 rounded-xl text-zinc-950 flex items-center justify-center shrink-0 ${
+                              s.mode === 'webrtc' && s.roomCode
+                                ? 'bg-orange-400 hover:bg-orange-300'
+                                : 'bg-emerald-500 hover:bg-emerald-400'
+                            }`}
                           >
-                            <Play className="w-4 h-4 fill-current" />
+                            {s.mode === 'webrtc' && s.roomCode ? (
+                              <Globe className="w-4 h-4" />
+                            ) : (
+                              <Play className="w-4 h-4 fill-current" />
+                            )}
                           </button>
                           <button
                             type="button"

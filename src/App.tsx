@@ -141,7 +141,8 @@ function parseInitialScreen(): WizardScreen {
 
 function createNeutralDefaultPlayers(
   localName: string,
-  localPeerId?: string
+  localPeerId?: string,
+  localClientId?: string
 ): UniversalPlayerSlot[] {
   return [
     {
@@ -153,6 +154,7 @@ function createNeutralDefaultPlayers(
       color: PLATFORM_ALL_COLORS[0],
       portraitId: 3,
       ownerPeerId: localPeerId,
+      ownerClientId: localClientId,
     },
     {
       name: 'Aldous',
@@ -167,7 +169,27 @@ function createNeutralDefaultPlayers(
 }
 
 function stripOwnerPeerIds(slots: UniversalPlayerSlot[]): UniversalPlayerSlot[] {
-  return slots.map((s) => ({ ...s, ownerPeerId: undefined }));
+  return slots.map((s) => ({ ...s, ownerPeerId: undefined, ownerClientId: undefined }));
+}
+
+function withLocalPlayerIdsForPeer(
+  record: UniversalSaveRecord,
+  peerId: string,
+  clientId?: string
+): UniversalSaveRecord {
+  if (record.mode !== 'webrtc') return record;
+  const localPlayerIds = record.playersConfig
+    .map((p, idx) => {
+      if (p.isAI) return -1;
+      if (p.ownerPeerId === peerId) return idx;
+      if (!p.ownerPeerId && clientId && p.ownerClientId === clientId) return idx;
+      return -1;
+    })
+    .filter((idx) => idx !== -1);
+  return {
+    ...record,
+    localPlayerIds,
+  };
 }
 
 export const App: React.FC = () => {
@@ -331,6 +353,15 @@ export const App: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [reactions.length]);
 
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const pushGameHistoryEntry = useCallback(
     (gameId: string) => {
       try {
@@ -478,14 +509,18 @@ export const App: React.FC = () => {
         setActiveSave(null);
       },
       onStartGameReceived: (remoteSave) => {
-        void saveRepository.putSave(remoteSave).then(refreshPersistence);
+        const localPeerId = mpManagerRef.current?.localPeer.peerId || '';
+        const localClientId = mpManagerRef.current?.localPeer.clientId;
+        const normalized = withLocalPlayerIdsForPeer(remoteSave, localPeerId, localClientId);
+        void saveRepository.putSave(normalized).then(refreshPersistence);
         if (!activeSaveRef.current) {
-          pushGameHistoryEntry(remoteSave.gameId);
+          pushGameHistoryEntry(normalized.gameId);
         }
-        setActiveSave(remoteSave);
+        setSelectedGameId(normalized.gameId);
+        setActiveSave(normalized);
         mpManagerRef.current?.setActiveSessionMeta(
-          remoteSave.id,
-          remoteSave.moveHistory.length
+          normalized.id,
+          normalized.moveHistory.length
         );
       },
       onMoveReceived: (sessionId, move) => {
@@ -495,7 +530,32 @@ export const App: React.FC = () => {
         gameBridgeRef.current?.onSyncRequested(sessionId);
       },
       onSyncResponseReceived: (remoteSession) => {
-        gameBridgeRef.current?.onSyncResponseReceived(remoteSession);
+        const localPeerId = mpManagerRef.current?.localPeer.peerId || '';
+        const localClientId = mpManagerRef.current?.localPeer.clientId;
+        const normalized = withLocalPlayerIdsForPeer(remoteSession, localPeerId, localClientId);
+
+        if (gameBridgeRef.current && activeSaveRef.current?.id === normalized.id) {
+          gameBridgeRef.current.onSyncResponseReceived(normalized);
+          return;
+        }
+
+        const currRoom = mpManagerRef.current?.roomCode;
+        if (
+          normalized.mode === 'webrtc' &&
+          currRoom &&
+          (!normalized.roomCode || normalized.roomCode.toUpperCase() === currRoom.toUpperCase())
+        ) {
+          void saveRepository.putSave(normalized).then(refreshPersistence);
+          setSelectedGameId(normalized.gameId);
+          if (!activeSaveRef.current) {
+            pushGameHistoryEntry(normalized.gameId);
+          }
+          setActiveSave(normalized);
+          mpManagerRef.current?.setActiveSessionMeta(
+            normalized.id,
+            normalized.moveHistory.length
+          );
+        }
       },
       onRollbackProposalUpdated: (prop) => {
         setRollbackProposal(prop);
@@ -595,8 +655,16 @@ export const App: React.FC = () => {
     }
 
     const orderedPeers = [
-      { peerId: mpManager.localPeer.peerId, playerName: mpManager.localPeer.playerName },
-      ...connectedPeers.map((c) => ({ peerId: c.peerId, playerName: c.playerName })),
+      {
+        peerId: mpManager.localPeer.peerId,
+        clientId: mpManager.localPeer.clientId,
+        playerName: mpManager.localPeer.playerName,
+      },
+      ...connectedPeers.map((c) => ({
+        peerId: c.peerId,
+        clientId: c.clientId,
+        playerName: c.playerName,
+      })),
     ];
 
     setPlayers((prev) => {
@@ -612,16 +680,27 @@ export const App: React.FC = () => {
             };
           }
           if (p.ownerPeerId === mpManager.localPeer.peerId) {
-            if (p.name !== mpManager.localPeer.playerName) {
+            const nextClientId = mpManager.localPeer.clientId ?? p.ownerClientId;
+            if (p.name !== mpManager.localPeer.playerName || p.ownerClientId !== nextClientId) {
               changed = true;
-              return { ...p, name: mpManager.localPeer.playerName };
+              return { ...p, name: mpManager.localPeer.playerName, ownerClientId: nextClientId };
             }
             return p;
           }
           const matched = connectedPeers.find((cp) => cp.peerId === p.ownerPeerId);
-          if (matched && matched.playerName && matched.playerName !== p.name) {
-            changed = true;
-            return { ...p, name: matched.playerName };
+          if (matched) {
+            const nextClientId = matched.clientId ?? p.ownerClientId;
+            if (
+              (matched.playerName && matched.playerName !== p.name) ||
+              p.ownerClientId !== nextClientId
+            ) {
+              changed = true;
+              return {
+                ...p,
+                name: matched.playerName || p.name,
+                ownerClientId: nextClientId,
+              };
+            }
           }
         }
         return p;
@@ -638,6 +717,7 @@ export const App: React.FC = () => {
             ...next[openHuman],
             name: peer.playerName || `Player ${openHuman + 1}`,
             ownerPeerId: peer.peerId,
+            ownerClientId: peer.clientId,
           };
           changed = true;
         } else if (peer.peerId === mpManager.localPeer.peerId && next[0]?.isAI) {
@@ -646,6 +726,7 @@ export const App: React.FC = () => {
             isAI: false,
             name: peer.playerName || 'Player 1',
             ownerPeerId: peer.peerId,
+            ownerClientId: peer.clientId,
           };
           changed = true;
         } else if (
@@ -658,6 +739,7 @@ export const App: React.FC = () => {
             isAI: false,
             name: peer.playerName || 'Player 2',
             ownerPeerId: peer.peerId,
+            ownerClientId: peer.clientId,
           };
           changed = true;
         } else if (next.length < manifest.maxPlayers) {
@@ -672,6 +754,7 @@ export const App: React.FC = () => {
             color,
             portraitId: next.length % 12,
             ownerPeerId: peer.peerId,
+            ownerClientId: peer.clientId,
           });
           changed = true;
         }
@@ -686,16 +769,96 @@ export const App: React.FC = () => {
     selectedGameId,
     connectedPeers,
     mpManager.localPeer.peerId,
+    mpManager.localPeer.clientId,
     mpManager.localPeer.playerName,
+  ]);
+
+  // Host automatically rebinds seats in an active online match when a reconnecting mobile peer gets a new peerId
+  useEffect(() => {
+    const currSave = activeSaveRef.current;
+    if (!inRoomSetup || !isHost || !currSave || currSave.mode !== 'webrtc') return;
+
+    const onlinePeerIds = new Set<string>([
+      mpManager.localPeer.peerId,
+      ...connectedPeers.map((c) => c.peerId),
+    ]);
+    const takenPeerIds = new Set<string>();
+    for (const p of currSave.playersConfig) {
+      if (!p.isAI && p.ownerPeerId && onlinePeerIds.has(p.ownerPeerId)) {
+        takenPeerIds.add(p.ownerPeerId);
+      }
+    }
+
+    let changed = false;
+    const nextPlayers = currSave.playersConfig.map((p) => {
+      if (p.isAI) return p;
+      if (p.ownerPeerId && onlinePeerIds.has(p.ownerPeerId)) return p;
+
+      let matched = p.ownerClientId
+        ? connectedPeers.find(
+            (c) => !takenPeerIds.has(c.peerId) && c.clientId === p.ownerClientId
+          )
+        : undefined;
+
+      if (!matched) {
+        const normSlotName = p.name.trim().toLowerCase();
+        if (normSlotName) {
+          matched = connectedPeers.find(
+            (c) =>
+              !takenPeerIds.has(c.peerId) &&
+              c.playerName.trim().toLowerCase() === normSlotName
+          );
+        }
+      }
+
+      if (!matched) return p;
+
+      takenPeerIds.add(matched.peerId);
+      changed = true;
+      return {
+        ...p,
+        ownerPeerId: matched.peerId,
+        ownerClientId: matched.clientId ?? p.ownerClientId,
+        name: matched.playerName || p.name,
+      };
+    });
+
+    if (!changed) return;
+
+    const updatedSave = withLocalPlayerIdsForPeer(
+      {
+        ...currSave,
+        updatedAt: Date.now(),
+        playersConfig: nextPlayers,
+      },
+      mpManager.localPeer.peerId,
+      mpManager.localPeer.clientId
+    );
+    activeSaveRef.current = updatedSave;
+    setActiveSave(updatedSave);
+    void saveRepository.putSave(updatedSave).then(refreshPersistence);
+    mpManager.sendSyncResponse(updatedSave);
+  }, [
+    inRoomSetup,
+    isHost,
+    connectedPeers,
+    activeSave?.id,
+    mpManager,
+    refreshPersistence,
   ]);
 
   seatActionHandlerRef.current = (peerId, action) => {
     if (!inRoomSetup || !isHost || activeSave) return;
     const manifest = getGameManifest(selectedGameId) || ACTIVE_GAME_MANIFESTS[0];
+    const matchedPeer = connectedPeersRef.current.find((c) => c.peerId === peerId);
     const peerName =
       peerId === mpManager.localPeer.peerId
         ? mpManager.localPeer.playerName
-        : connectedPeersRef.current.find((c) => c.peerId === peerId)?.playerName || 'Player';
+        : matchedPeer?.playerName || 'Player';
+    const peerClientId =
+      peerId === mpManager.localPeer.peerId
+        ? mpManager.localPeer.clientId
+        : matchedPeer?.clientId;
 
     if (action.kind === 'pick-color') {
       if (!PLATFORM_ALL_COLORS.includes(action.color)) return;
@@ -737,7 +900,9 @@ export const App: React.FC = () => {
         const openIdx = prev.findIndex((p) => !p.isAI && !p.ownerPeerId);
         if (openIdx !== -1) {
           return prev.map((p, idx) =>
-            idx === openIdx ? { ...p, isAI: false, ownerPeerId: peerId, name: peerName } : p
+            idx === openIdx
+              ? { ...p, isAI: false, ownerPeerId: peerId, ownerClientId: peerClientId, name: peerName }
+              : p
           );
         }
         if (prev.length < manifest.maxPlayers) {
@@ -754,6 +919,7 @@ export const App: React.FC = () => {
               color,
               portraitId: prev.length % 12,
               ownerPeerId: peerId,
+              ownerClientId: peerClientId,
             },
           ];
         }
@@ -766,7 +932,9 @@ export const App: React.FC = () => {
         }
         if (lastAiIdx !== -1) {
           return prev.map((p, idx) =>
-            idx === lastAiIdx ? { ...p, isAI: false, ownerPeerId: peerId, name: peerName } : p
+            idx === lastAiIdx
+              ? { ...p, isAI: false, ownerPeerId: peerId, ownerClientId: peerClientId, name: peerName }
+              : p
           );
         }
         return prev;
@@ -861,8 +1029,16 @@ export const App: React.FC = () => {
 
     const finalizedPlayers =
       mode === 'local'
-        ? slots.map((s) => ({ ...s, ownerPeerId: undefined }))
-        : slots;
+        ? slots.map((s) => ({ ...s, ownerPeerId: undefined, ownerClientId: undefined }))
+        : slots.map((s) => {
+            if (s.isAI || !s.ownerPeerId) return s;
+            if (s.ownerClientId) return s;
+            const matchedClientId =
+              s.ownerPeerId === mpManager.localPeer.peerId
+                ? mpManager.localPeer.clientId
+                : connectedPeersRef.current.find((c) => c.peerId === s.ownerPeerId)?.clientId;
+            return matchedClientId ? { ...s, ownerClientId: matchedClientId } : s;
+          });
 
     const localPlayerIds = finalizedPlayers
       .map((p, idx) => {
@@ -984,13 +1160,22 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleResumeFromAnySave = async (saveRecord: UniversalSaveRecord) => {
+  const handleResumeFromAnySave = async (
+    saveRecord: UniversalSaveRecord,
+    options?: { forceLocal?: boolean }
+  ) => {
     setSelectedGameId(saveRecord.gameId);
     if (saveRecord.gameConfig !== undefined) {
       setGameConfigs((prev) => ({
         ...prev,
         [saveRecord.gameId]: saveRecord.gameConfig,
       }));
+    }
+
+    if (!inRoomSetup && saveRecord.mode === 'webrtc' && saveRecord.roomCode && !options?.forceLocal) {
+      setShowSaveManager(false);
+      enterRoom(saveRecord.roomCode);
+      return;
     }
 
     if (inRoomSetup && isHost && activeRoomCode) {
@@ -1004,8 +1189,23 @@ export const App: React.FC = () => {
         alert(conv.error || tp('saves.loadError'));
         return;
       }
+      const enrichedSave: UniversalSaveRecord = {
+        ...conv.save,
+        playersConfig: conv.save.playersConfig.map((p) => {
+          if (p.isAI || !p.ownerPeerId) return p;
+          const clientId =
+            p.ownerPeerId === mpManager.localPeer.peerId
+              ? mpManager.localPeer.clientId
+              : connectedPeers.find((c) => c.peerId === p.ownerPeerId)?.clientId;
+          return clientId ? { ...p, ownerClientId: clientId } : p;
+        }),
+      };
       setShowSaveManager(false);
-      await launchSaveRecord(conv.save);
+      await launchSaveRecord(enrichedSave);
+      return;
+    }
+
+    if (inRoomSetup && !isHost) {
       return;
     }
 
@@ -1415,12 +1615,27 @@ export const App: React.FC = () => {
                   connectedPeers={connectedPeers}
                   players={players}
                   onChangePlayers={(next) => {
+                    const enriched = inRoomSetup
+                      ? next.map((p) => {
+                          if (p.isAI || !p.ownerPeerId) {
+                            return { ...p, ownerPeerId: undefined, ownerClientId: undefined };
+                          }
+                          const clientId =
+                            p.ownerPeerId === mpManager.localPeer.peerId
+                              ? mpManager.localPeer.clientId
+                              : connectedPeers.find((c) => c.peerId === p.ownerPeerId)?.clientId;
+                          return {
+                            ...p,
+                            ownerClientId: clientId ?? p.ownerClientId,
+                          };
+                        })
+                      : next;
                     if (inRoomSetup) {
                       const prevAssigned = new Set(
                         players.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
                       );
                       const nextAssigned = new Set(
-                        next.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
+                        enriched.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
                       );
                       for (const pid of prevAssigned) {
                         if (!nextAssigned.has(pid)) {
@@ -1431,9 +1646,9 @@ export const App: React.FC = () => {
                         voluntarySpectatorsRef.current.delete(pid);
                       }
                     }
-                    setPlayers(next);
+                    setPlayers(enriched);
                     void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: stripOwnerPeerIds(next),
+                      players: stripOwnerPeerIds(enriched),
                       config: gameConfigs[selectedGameId],
                     });
                   }}
@@ -1507,7 +1722,11 @@ export const App: React.FC = () => {
               : null
           }
           initialGameFilter={screen.kind === 'setup' ? selectedGameId : 'all'}
-          onResumeLocal={(s) => void handleResumeFromAnySave(s)}
+          onResumeLocal={(s) => void handleResumeFromAnySave(s, { forceLocal: true })}
+          onJoinRoom={(roomCode) => {
+            setShowSaveManager(false);
+            enterRoom(roomCode);
+          }}
           onResumeInRoom={(s) => void handleResumeFromAnySave(s)}
           onRename={async (id, newName) => {
             await saveRepository.renameSave(id, newName);

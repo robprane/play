@@ -2,6 +2,7 @@ import {
   computeCombinedSeed,
   generatePeerSeed,
   getOrCreateLocalPeerId,
+  getOrCreateStableClientId,
 } from './SeededRNG';
 import {
   BoardReaction,
@@ -77,6 +78,7 @@ export type P2PMessage =
       sessionId: string;
       fromPeerId: string;
       moveCount: number;
+      requestId?: string;
     }
   | {
       type: 'SYNC_RESPONSE';
@@ -105,6 +107,7 @@ export type P2PMessage =
       type: 'GUEST_SEAT_ACTION';
       peerId: string;
       action: GuestSeatAction;
+      actionId?: string;
     };
 
 interface CompactTokenData {
@@ -281,14 +284,65 @@ export class PlatformMultiplayerManager {
   private currentProposal: RollbackProposal | null = null;
   private seenMessageFingerprints = new Set<string>();
   private lastReactionSentAt = 0;
+  private lastSseActivityAt = 0;
+  private sseReconnectTimer: number | null = null;
+  private sseWatchdogTimer: number | null = null;
+  private sseReconnectAttempt = 0;
+  private cleanupLifecycleListeners: (() => void) | null = null;
 
   constructor(playerName: string, callbacks: PlatformMultiplayerCallbacks) {
     this.localPeer = {
       peerId: getOrCreateLocalPeerId(),
+      clientId: getOrCreateStableClientId(),
       playerName: playerName || 'Player',
       seed: getOrCreateLocalPeerSeed(),
     };
     this.callbacks = callbacks;
+    this.installLifecycleListeners();
+  }
+
+  private markSeen(fp: string): boolean {
+    if (this.seenMessageFingerprints.has(fp)) return false;
+    this.seenMessageFingerprints.add(fp);
+    if (this.seenMessageFingerprints.size > 2000) {
+      const oldest = this.seenMessageFingerprints.values().next().value;
+      if (oldest !== undefined) {
+        this.seenMessageFingerprints.delete(oldest);
+      }
+    }
+    return true;
+  }
+
+  private installLifecycleListeners(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const checkAndRecover = () => {
+      if (!this.roomCode) return;
+      if (document.visibilityState === 'hidden') return;
+      const stale = Date.now() - this.lastSseActivityAt > 20000;
+      const notOpen = !this.sseSource || this.sseSource.readyState !== EventSource.OPEN;
+      if (notOpen || stale) {
+        this.reconnectRoomSse(true);
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkAndRecover();
+      }
+    };
+    const onOnline = () => {
+      checkAndRecover();
+    };
+    const onPageShow = () => {
+      checkAndRecover();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('pageshow', onPageShow);
+    this.cleanupLifecycleListeners = () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('pageshow', onPageShow);
+    };
   }
 
   public getHostPeerId(): string {
@@ -402,6 +456,7 @@ export class PlatformMultiplayerManager {
         type: 'GUEST_SEAT_ACTION',
         peerId: this.localPeer.peerId,
         action,
+        actionId: `sa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       });
     }
   }
@@ -643,112 +698,215 @@ export class PlatformMultiplayerManager {
     }
 
     try {
-      const params = new URLSearchParams({
-        peerId: this.localPeer.peerId,
-        name: this.localPeer.playerName,
-        seed: this.localPeer.seed,
-      });
-      const sse = new EventSource(
-        `/api/rooms/${encodeURIComponent(cleanCode)}/events?${params.toString()}`
-      );
-      this.sseSource = sse;
-
-      sse.addEventListener('connected', () => {
-        this.roomConnected = true;
-        this.notifyPeersUpdated();
-      });
-
-      sse.addEventListener('room_peers', (event) => {
-        try {
-          const payload = JSON.parse((event as MessageEvent).data) as {
-            roomId: string;
-            peers: Array<{ peerId: string; name: string; seed: string; joinedAt?: number }>;
-          };
-          const activeIds = new Set(payload.peers.map((p) => p.peerId));
-
-          // Prune peers who left the SSE room
-          for (const [peerId, peer] of Array.from(this.knownPeers.entries())) {
-            if (!activeIds.has(peerId) && peer.via === 'sse-room') {
-              this.knownPeers.delete(peerId);
-              const conn = this.findConnectionByPeerId(peerId);
-              if (conn) {
-                try {
-                  conn.dc?.close();
-                  conn.pc.close();
-                } catch {
-                  // ignore
-                }
-                this.connections.delete(conn.connId);
-              }
-              if (this.explicitHostPeerId === peerId) {
-                this.explicitHostPeerId = null;
-              }
-            }
-          }
-
-          for (const p of payload.peers) {
-            if (p.peerId === this.localPeer.peerId) {
-              if (typeof p.joinedAt === 'number') {
-                this.localJoinedAt = p.joinedAt;
-              }
-            } else {
-              this.handleRoomPeerDiscovered(
-                {
-                  peerId: p.peerId,
-                  playerName: p.name,
-                  seed: p.seed,
-                },
-                p.joinedAt
-              );
-            }
-          }
-
-          this.roomPeersSynced = true;
-          const nextHost = this.getHostPeerId();
-          this.callbacks.onHostChanged?.(nextHost);
-          this.notifyPeersUpdated();
-          if (this.isLocalPeerHost() && this.lastRoomState) {
-            this.broadcastRoomState({
-              ...this.lastRoomState,
-              hostPeerId: this.localPeer.peerId,
-            });
-          }
-        } catch {
-          // ignore
-        }
-      });
-
-      sse.addEventListener('signal', (event) => {
-        try {
-          const payload = JSON.parse((event as MessageEvent).data) as {
-            fromPeerId: string;
-            targetPeerId: string;
-            signal: Record<string, unknown>;
-          };
-          if (payload.fromPeerId && payload.fromPeerId !== this.localPeer.peerId) {
-            if (payload.signal.type === 'p2p_relay') {
-              this.handleIncomingP2PMessage(
-                payload.signal.message as P2PMessage,
-                payload.fromPeerId
-              );
-            } else {
-              this.handleIncomingRoomSignal(payload.fromPeerId, payload.signal);
-            }
-          }
-        } catch {
-          // ignore
-        }
-      });
-
-      sse.onerror = () => {
-        // Keep BroadcastChannel / WebRTC active
-      };
+      this.connectRoomSse(cleanCode);
+      this.startSseWatchdog();
     } catch {
       // ignore
     }
   }
 
+  private startSseWatchdog(): void {
+    if (typeof window === 'undefined') return;
+    if (this.sseWatchdogTimer !== null) {
+      window.clearInterval(this.sseWatchdogTimer);
+    }
+    this.sseWatchdogTimer = window.setInterval(() => {
+      if (!this.roomCode) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const stale = Date.now() - this.lastSseActivityAt > 35000;
+      const closed = !this.sseSource || this.sseSource.readyState === EventSource.CLOSED;
+      if (closed || stale) {
+        this.reconnectRoomSse(true);
+      }
+    }, 10000);
+  }
+
+  private clearSseTimers(): void {
+    if (typeof window !== 'undefined') {
+      if (this.sseReconnectTimer !== null) {
+        window.clearTimeout(this.sseReconnectTimer);
+        this.sseReconnectTimer = null;
+      }
+      if (this.sseWatchdogTimer !== null) {
+        window.clearInterval(this.sseWatchdogTimer);
+        this.sseWatchdogTimer = null;
+      }
+    }
+  }
+
+  private reconnectRoomSse(immediate = false): void {
+    const code = this.roomCode;
+    if (!code || typeof window === 'undefined') return;
+    if (immediate) {
+      if (this.sseReconnectTimer !== null) {
+        window.clearTimeout(this.sseReconnectTimer);
+        this.sseReconnectTimer = null;
+      }
+      this.connectRoomSse(code);
+      return;
+    }
+    if (this.sseReconnectTimer !== null) return;
+    const delayMs = Math.min(5000, 1000 * Math.pow(2, this.sseReconnectAttempt));
+    this.sseReconnectAttempt = Math.min(4, this.sseReconnectAttempt + 1);
+    this.sseReconnectTimer = window.setTimeout(() => {
+      this.sseReconnectTimer = null;
+      if (this.roomCode === code) {
+        this.connectRoomSse(code);
+      }
+    }, delayMs);
+  }
+
+  private connectRoomSse(cleanCode: string): void {
+    if (this.sseSource) {
+      try {
+        this.sseSource.close();
+      } catch {
+        // ignore
+      }
+      this.sseSource = null;
+    }
+
+    const params = new URLSearchParams({
+      peerId: this.localPeer.peerId,
+      clientId: this.localPeer.clientId || '',
+      name: this.localPeer.playerName,
+      seed: this.localPeer.seed,
+    });
+    const sse = new EventSource(
+      `/api/rooms/${encodeURIComponent(cleanCode)}/events?${params.toString()}`
+    );
+    this.sseSource = sse;
+    this.lastSseActivityAt = Date.now();
+
+    sse.addEventListener('connected', () => {
+      if (this.sseSource !== sse) return;
+      this.lastSseActivityAt = Date.now();
+      this.sseReconnectAttempt = 0;
+      this.roomConnected = true;
+      this.notifyPeersUpdated();
+      this.sendRoomRelayMessage(null, {
+        type: 'HELLO_PEER',
+        peer: this.localPeer,
+        joinedAt: this.localJoinedAt,
+        activeSessionId: this.activeSessionInfo.sessionId,
+        moveCount: this.activeSessionInfo.moveCount,
+      });
+    });
+
+    sse.addEventListener('ping', () => {
+      if (this.sseSource !== sse) return;
+      this.lastSseActivityAt = Date.now();
+      this.roomConnected = true;
+    });
+
+    sse.addEventListener('room_peers', (event) => {
+      if (this.sseSource !== sse) return;
+      this.lastSseActivityAt = Date.now();
+      try {
+        const payload = JSON.parse((event as MessageEvent).data) as {
+          roomId: string;
+          peers: Array<{
+            peerId: string;
+            clientId?: string;
+            name: string;
+            seed: string;
+            joinedAt?: number;
+          }>;
+        };
+        const activeIds = new Set(payload.peers.map((p) => p.peerId));
+
+        // Prune any room peer absent from authoritative SSE room list (even if upgraded to WebRTC)
+        for (const [peerId] of Array.from(this.knownPeers.entries())) {
+          const isManualConn = Array.from(this.connections.values()).some(
+            (c) => c.remotePeerId === peerId && c.connId.startsWith('manual-')
+          );
+          if (!activeIds.has(peerId) && !isManualConn) {
+            this.knownPeers.delete(peerId);
+            const conn = this.connections.get(`room-${peerId}`) ?? this.findConnectionByPeerId(peerId);
+            if (conn) {
+              try {
+                conn.dc?.close();
+                conn.pc.close();
+              } catch {
+                // ignore
+              }
+              this.connections.delete(conn.connId);
+            }
+            if (this.explicitHostPeerId === peerId) {
+              this.explicitHostPeerId = null;
+            }
+          }
+        }
+
+        for (const p of payload.peers) {
+          if (p.peerId === this.localPeer.peerId) {
+            if (typeof p.joinedAt === 'number') {
+              this.localJoinedAt = p.joinedAt;
+            }
+          } else {
+            this.handleRoomPeerDiscovered(
+              {
+                peerId: p.peerId,
+                clientId: p.clientId || undefined,
+                playerName: p.name,
+                seed: p.seed,
+              },
+              p.joinedAt
+            );
+          }
+        }
+
+        this.roomPeersSynced = true;
+        const nextHost = this.getHostPeerId();
+        this.callbacks.onHostChanged?.(nextHost);
+        this.notifyPeersUpdated();
+        if (this.isLocalPeerHost() && this.lastRoomState) {
+          this.broadcastRoomState({
+            ...this.lastRoomState,
+            hostPeerId: this.localPeer.peerId,
+          });
+        }
+      } catch {
+        // ignore
+      }
+    });
+
+    sse.addEventListener('signal', (event) => {
+      if (this.sseSource !== sse) return;
+      this.lastSseActivityAt = Date.now();
+      try {
+        const payload = JSON.parse((event as MessageEvent).data) as {
+          fromPeerId: string;
+          targetPeerId: string;
+          signal: Record<string, unknown>;
+        };
+        if (payload.fromPeerId && payload.fromPeerId !== this.localPeer.peerId) {
+          if (payload.signal.type === 'p2p_relay') {
+            this.handleIncomingP2PMessage(
+              payload.signal.message as P2PMessage,
+              payload.fromPeerId
+            );
+          } else {
+            this.handleIncomingRoomSignal(payload.fromPeerId, payload.signal);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    });
+
+    sse.onerror = () => {
+      if (this.sseSource !== sse) return;
+      this.roomConnected = false;
+      this.notifyPeersUpdated();
+      if (sse.readyState === EventSource.CLOSED && this.roomCode === cleanCode) {
+        this.reconnectRoomSse(false);
+      }
+    };
+  }
+
   public leaveRoom(): void {
+    this.clearSseTimers();
     if (this.sseSource) {
       this.sseSource.close();
       this.sseSource = null;
@@ -775,6 +933,7 @@ export class PlatformMultiplayerManager {
     this.explicitHostPeerId = null;
     this.roomPeersSynced = false;
     this.lastRoomState = null;
+    this.activeSessionInfo = { sessionId: null, moveCount: 0 };
     this.roomConnected = false;
     this.roomCode = null;
     this.notifyPeersUpdated();
@@ -784,9 +943,11 @@ export class PlatformMultiplayerManager {
     if (!remotePeer.peerId || remotePeer.peerId === this.localPeer.peerId) return;
 
     const existingPeer = this.knownPeers.get(remotePeer.peerId);
+    const isNewPeer = !existingPeer;
     if (!existingPeer) {
       this.registerKnownPeer({
         peerId: remotePeer.peerId,
+        clientId: remotePeer.clientId,
         playerName: remotePeer.playerName,
         seed: remotePeer.seed,
         connectionState: 'connected',
@@ -796,6 +957,9 @@ export class PlatformMultiplayerManager {
     } else {
       existingPeer.playerName = remotePeer.playerName || existingPeer.playerName;
       existingPeer.seed = remotePeer.seed || existingPeer.seed;
+      if (remotePeer.clientId) {
+        existingPeer.clientId = remotePeer.clientId;
+      }
       existingPeer.connectionState = 'connected';
       if (typeof joinedAt === 'number') {
         existingPeer.joinedAt = joinedAt;
@@ -803,20 +967,40 @@ export class PlatformMultiplayerManager {
       this.notifyPeersUpdated();
     }
 
-    const existingConn = this.findConnectionByPeerId(remotePeer.peerId);
+    let existingConn = this.findConnectionByPeerId(remotePeer.peerId);
+    let recreated = false;
+    if (
+      existingConn &&
+      (existingConn.pc.connectionState === 'failed' ||
+        existingConn.pc.connectionState === 'closed' ||
+        existingConn.pc.connectionState === 'disconnected')
+    ) {
+      try {
+        existingConn.dc?.close();
+        existingConn.pc.close();
+      } catch {
+        // ignore
+      }
+      this.connections.delete(existingConn.connId);
+      existingConn = undefined;
+      recreated = true;
+    }
+
     if (existingConn) return;
 
     if (this.localPeer.peerId < remotePeer.peerId) {
       void this.initiateRoomWebRTCOffer(remotePeer.peerId);
     }
 
-    this.sendRoomRelayMessage(remotePeer.peerId, {
-      type: 'HELLO_PEER',
-      peer: this.localPeer,
-      joinedAt: this.localJoinedAt,
-      activeSessionId: this.activeSessionInfo.sessionId,
-      moveCount: this.activeSessionInfo.moveCount,
-    });
+    if (isNewPeer || recreated) {
+      this.sendRoomRelayMessage(remotePeer.peerId, {
+        type: 'HELLO_PEER',
+        peer: this.localPeer,
+        joinedAt: this.localJoinedAt,
+        activeSessionId: this.activeSessionInfo.sessionId,
+        moveCount: this.activeSessionInfo.moveCount,
+      });
+    }
   }
 
   private async initiateRoomWebRTCOffer(targetPeerId: string): Promise<void> {
@@ -856,6 +1040,7 @@ export class PlatformMultiplayerManager {
       const p = signal.peer as PeerSeedEntry;
       this.registerKnownPeer({
         peerId: p.peerId || fromPeerId,
+        clientId: p.clientId,
         playerName: p.playerName || 'Player',
         seed: p.seed || '',
         connectionState: 'connected',
@@ -917,7 +1102,8 @@ export class PlatformMultiplayerManager {
   }
 
   private sendRoomSignal(targetPeerId: string | null, signal: Record<string, unknown>): void {
-    if (!this.roomCode) return;
+    const activeCode = this.roomCode;
+    if (!activeCode) return;
 
     if (this.broadcastChannel) {
       try {
@@ -932,7 +1118,7 @@ export class PlatformMultiplayerManager {
       }
     }
 
-    fetch(`/api/rooms/${encodeURIComponent(this.roomCode)}/signal`, {
+    fetch(`/api/rooms/${encodeURIComponent(activeCode)}/signal`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -940,9 +1126,25 @@ export class PlatformMultiplayerManager {
         targetPeerId,
         signal,
       }),
-    }).catch(() => {
-      // ignore if offline
-    });
+    })
+      .then(async (res) => {
+        if (this.roomCode !== activeCode) return;
+        if (res.status === 404) {
+          this.reconnectRoomSse(true);
+          return;
+        }
+        if (res.ok) {
+          const data = (await res.json().catch(() => null)) as
+            | { ok?: boolean; senderInRoom?: boolean }
+            | null;
+          if (data && data.senderInRoom === false) {
+            this.reconnectRoomSse(true);
+          }
+        }
+      })
+      .catch(() => {
+        // ignore if offline
+      });
   }
 
   private sendRoomRelayMessage(targetPeerId: string | null, message: P2PMessage): void {
@@ -983,6 +1185,15 @@ export class PlatformMultiplayerManager {
 
     entry.pc.onconnectionstatechange = () => {
       const state = entry.pc.connectionState;
+      if ((state === 'failed' || state === 'closed') && entry.connId.startsWith('room-')) {
+        try {
+          entry.dc?.close();
+          entry.pc.close();
+        } catch {
+          // ignore
+        }
+        this.connections.delete(entry.connId);
+      }
       if (entry.remotePeerId) {
         const peer = this.knownPeers.get(entry.remotePeerId);
         if (peer) {
@@ -1060,6 +1271,7 @@ export class PlatformMultiplayerManager {
         const prevHost = this.getHostPeerId();
         this.registerKnownPeer({
           peerId: p.peerId,
+          clientId: p.clientId ?? existingPeer?.clientId,
           playerName: p.playerName,
           seed: p.seed,
           connectionState: 'connected',
@@ -1083,13 +1295,19 @@ export class PlatformMultiplayerManager {
           const remoteMoves = msg.moveCount ?? 0;
           if (remoteMoves > this.activeSessionInfo.moveCount) {
             this.requestSessionSync(this.activeSessionInfo.sessionId);
-          } else if (remoteMoves < this.activeSessionInfo.moveCount) {
+          } else if (remoteMoves < this.activeSessionInfo.moveCount || this.isLocalPeerHost()) {
             this.callbacks.onSyncRequested(
               this.activeSessionInfo.sessionId,
               p.peerId,
               remoteMoves
             );
           }
+        } else if (this.activeSessionInfo.sessionId && this.isLocalPeerHost()) {
+          this.callbacks.onSyncRequested(
+            this.activeSessionInfo.sessionId,
+            p.peerId,
+            msg.moveCount ?? 0
+          );
         } else if (!this.activeSessionInfo.sessionId && msg.activeSessionId) {
           this.requestSessionSync(msg.activeSessionId);
         }
@@ -1137,23 +1355,20 @@ export class PlatformMultiplayerManager {
       }
 
       case 'START_GAME': {
-        const fp = `START:${msg.session.id}:${msg.session.updatedAt}`;
-        if (this.seenMessageFingerprints.has(fp)) return;
-        this.seenMessageFingerprints.add(fp);
+        if (!this.markSeen(`START:${msg.session.id}:${msg.session.updatedAt}`)) return;
         this.callbacks.onStartGameReceived(msg.session);
         break;
       }
 
       case 'MOVE_RECORD': {
-        const fp = `MOVE:${msg.sessionId}:${msg.move.seq}:${msg.move.stateHash}`;
-        if (this.seenMessageFingerprints.has(fp)) return;
-        this.seenMessageFingerprints.add(fp);
+        if (!this.markSeen(`MOVE:${msg.sessionId}:${msg.move.seq}:${msg.move.stateHash}`)) return;
         this.callbacks.onMoveReceived(msg.sessionId, msg.move, fromPeerId);
         break;
       }
 
       case 'SYNC_REQUEST': {
         if (msg.fromPeerId === this.localPeer.peerId) return;
+        if (msg.requestId && !this.markSeen(`SYNCREQ:${msg.requestId}`)) return;
         this.callbacks.onSyncRequested(msg.sessionId, msg.fromPeerId, msg.moveCount);
         break;
       }
@@ -1164,6 +1379,7 @@ export class PlatformMultiplayerManager {
       }
 
       case 'ROLLBACK_PROPOSE': {
+        if (!this.markSeen(`RB_PROP:${msg.proposal.proposalId}`)) return;
         this.currentProposal = msg.proposal;
         this.callbacks.onRollbackProposalUpdated(this.currentProposal);
         break;
@@ -1182,9 +1398,7 @@ export class PlatformMultiplayerManager {
       }
 
       case 'ROLLBACK_EXECUTE': {
-        const fp = `RB_EXEC:${msg.proposalId}:${msg.targetMoveCount}`;
-        if (this.seenMessageFingerprints.has(fp)) return;
-        this.seenMessageFingerprints.add(fp);
+        if (!this.markSeen(`RB_EXEC:${msg.proposalId}:${msg.targetMoveCount}`)) return;
         this.currentProposal = null;
         this.callbacks.onRollbackProposalUpdated(null);
         this.callbacks.onRollbackExecuted(msg.targetMoveCount);
@@ -1192,14 +1406,13 @@ export class PlatformMultiplayerManager {
       }
 
       case 'BOARD_REACTION': {
-        const fp = `REACT:${msg.reaction.id}`;
-        if (this.seenMessageFingerprints.has(fp)) return;
-        this.seenMessageFingerprints.add(fp);
+        if (!this.markSeen(`REACT:${msg.reaction.id}`)) return;
         this.callbacks.onReactionReceived?.(msg.reaction);
         break;
       }
 
       case 'GUEST_SEAT_ACTION': {
+        if (msg.actionId && !this.markSeen(`SEAT:${msg.actionId}`)) return;
         if (this.isLocalPeerHost()) {
           this.callbacks.onGuestSeatAction?.(msg.peerId || fromPeerId, msg.action);
         }
@@ -1210,22 +1423,19 @@ export class PlatformMultiplayerManager {
 
   public broadcastMessage(msg: P2PMessage): void {
     const raw = JSON.stringify(msg);
-    let sentViaAllWebRTC = this.knownPeers.size > 0;
 
     for (const peer of this.knownPeers.values()) {
       const conn = this.findConnectionByPeerId(peer.peerId);
-      if (conn && conn.dc && conn.dc.readyState === 'open') {
+      if (conn && conn.dc && conn.dc.readyState === 'open' && conn.pc.connectionState === 'connected') {
         try {
           conn.dc.send(raw);
         } catch {
-          sentViaAllWebRTC = false;
+          // SSE relay below guarantees delivery
         }
-      } else {
-        sentViaAllWebRTC = false;
       }
     }
 
-    if (this.roomCode && !sentViaAllWebRTC) {
+    if (this.roomCode) {
       this.sendRoomRelayMessage(null, msg);
     }
   }
@@ -1253,6 +1463,7 @@ export class PlatformMultiplayerManager {
       sessionId,
       fromPeerId: this.localPeer.peerId,
       moveCount: this.activeSessionInfo.moveCount,
+      requestId: `sr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     });
   }
 
@@ -1372,6 +1583,8 @@ export class PlatformMultiplayerManager {
   }
 
   public destroy(): void {
+    this.cleanupLifecycleListeners?.();
+    this.cleanupLifecycleListeners = null;
     this.leaveRoom();
     for (const entry of this.connections.values()) {
       try {

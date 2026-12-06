@@ -120,6 +120,7 @@ const PLATFORM_MESSAGES_EN = {
   'mode.allSaves': 'All Saves ({{count}})',
   'mode.savedGames': 'Saved Games ({{count}})',
   'mode.resume': 'Resume',
+  'mode.joinRoom': 'Join Room',
   'mode.delete': 'Delete',
   'mode.movesShort': '{{count}}m',
 
@@ -193,6 +194,8 @@ const PLATFORM_MESSAGES_EN = {
   'saves.local': 'Local',
   'saves.moves': '{{count}} moves',
   'saves.resume': 'Resume',
+  'saves.joinRoom': 'Join Room',
+  'saves.playLocal': 'Play Locally',
   'saves.loadHere': 'Load Here',
   'saves.needsSeats': 'Needs {{count}}+ seats',
   'saves.hostOnly': 'Host only',
@@ -274,6 +277,7 @@ const PLATFORM_MESSAGES_RU: Record<PlatformMessageKey, string> = {
   'mode.allSaves': 'Все ({{count}})',
   'mode.savedGames': 'Сохранения ({{count}})',
   'mode.resume': 'Продолжить',
+  'mode.joinRoom': 'Войти в комнату',
   'mode.delete': 'Удалить',
   'mode.movesShort': '{{count}} х.',
 
@@ -347,6 +351,8 @@ const PLATFORM_MESSAGES_RU: Record<PlatformMessageKey, string> = {
   'saves.local': 'Локально',
   'saves.moves': '{{count}} х.',
   'saves.resume': 'Продолжить',
+  'saves.joinRoom': 'В комнату',
+  'saves.playLocal': 'Локально',
   'saves.loadHere': 'Загрузить',
   'saves.needsSeats': 'Нужно мест: {{count}}+',
   'saves.hostOnly': 'Только хост',

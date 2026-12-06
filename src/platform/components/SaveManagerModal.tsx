@@ -25,6 +25,7 @@ interface SaveManagerModalProps {
   } | null;
   initialGameFilter?: string;
   onResumeLocal: (save: UniversalSaveRecord) => void;
+  onJoinRoom?: (roomCode: string) => void;
   onResumeInRoom?: (save: UniversalSaveRecord) => void;
   onRename: (id: string, newName: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
@@ -36,6 +37,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   activeRoomContext = null,
   initialGameFilter = 'all',
   onResumeLocal,
+  onJoinRoom,
   onResumeInRoom,
   onRename,
   onDelete,
@@ -157,16 +159,36 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
         </div>
 
         <div className="flex items-center justify-end gap-2 shrink-0">
-          {!activeRoomContext && (
-            <button
-              type="button"
-              onClick={() => onResumeLocal(s)}
-              className="min-w-[7.25rem] px-3 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
-            >
-              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>{t('saves.resume')}</span>
-            </button>
-          )}
+          {!activeRoomContext &&
+            (s.mode === 'webrtc' && s.roomCode && onJoinRoom ? (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onJoinRoom(s.roomCode!)}
+                  className="min-w-[7.25rem] px-3 h-9 rounded-xl bg-orange-400 hover:bg-orange-300 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+                >
+                  <Globe className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('saves.joinRoom')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onResumeLocal(s)}
+                  title={t('saves.playLocal')}
+                  className="play-chip w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                >
+                  <Monitor className="w-4 h-4 text-amber-500" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onResumeLocal(s)}
+                className="min-w-[7.25rem] px-3 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"
+              >
+                <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span>{t('saves.resume')}</span>
+              </button>
+            ))}
 
           {activeRoomContext &&
             (canPushToRoom ? (

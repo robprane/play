@@ -57,6 +57,7 @@ interface BoardCanvasProps {
   cameraTransformRef?: React.MutableRefObject<{
     worldToScreen: (wx: number, wy: number) => { x: number; y: number } | null;
     screenToWorld: (sx: number, sy: number) => { x: number; y: number } | null;
+    panToWorld: (wx: number, wy: number) => void;
   } | null>;
 }
 
@@ -300,6 +301,12 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   const tilePlacementAnimRef = useRef<{
     place: Place;
     colorHex: string;
+    startTime: number;
+    duration: number;
+  } | null>(null);
+  const reactionFocusRef = useRef<{
+    x: number;
+    y: number;
     startTime: number;
     duration: number;
   } | null>(null);
@@ -624,6 +631,16 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         }
       }
 
+      if (reactionFocusRef.current) {
+        if (now - reactionFocusRef.current.startTime < reactionFocusRef.current.duration) {
+          setRenderTick((tick) => tick + 1);
+          needsNextFrame = true;
+        } else {
+          reactionFocusRef.current = null;
+          setRenderTick((tick) => tick + 1);
+        }
+      }
+
       if (needsNextFrame) {
         rafId = requestAnimationFrame(step);
       }
@@ -632,7 +649,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     if (
       cameraAnimRef.current ||
       tilePlacementAnimRef.current ||
-      scoreAnimsRef.current.length > 0
+      scoreAnimsRef.current.length > 0 ||
+      reactionFocusRef.current
     ) {
       rafId = requestAnimationFrame(step);
     }
@@ -733,11 +751,35 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         const { wx, wy } = screenToWorld(sx, sy, canvas);
         return { x: wx, y: wy };
       },
+      panToWorld: (wx: number, wy: number) => {
+        pinchStateRef.current = null;
+        if (animationsEnabled) {
+          const now = performance.now();
+          cameraAnimRef.current = {
+            startX: cameraRef.current.x,
+            startY: cameraRef.current.y,
+            targetX: -wx,
+            targetY: -wy,
+            startTime: now,
+            duration: 450,
+          };
+          reactionFocusRef.current = {
+            x: wx,
+            y: wy,
+            startTime: now,
+            duration: 950,
+          };
+          triggerRepaint();
+        } else {
+          cameraAnimRef.current = null;
+          setCamera((prev) => ({ ...prev, x: -wx, y: -wy }));
+        }
+      },
     };
     return () => {
       cameraTransformRef.current = null;
     };
-  }, [cameraTransformRef, worldToScreen, screenToWorld]);
+  }, [cameraTransformRef, worldToScreen, screenToWorld, animationsEnabled, triggerRepaint]);
 
   const worldToTilePlace = (wx: number, wy: number): Place => {
     const x = Math.floor((wx + TILE_SIZE / 2) / TILE_SIZE);
@@ -1554,6 +1596,28 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         ctx.font = 'bold 12px sans-serif';
         ctx.fillText(subText, floatX, floatY + 16);
 
+        ctx.restore();
+      }
+    }
+
+    if (reactionFocusRef.current) {
+      const rf = reactionFocusRef.current;
+      const elapsed = performance.now() - rf.startTime;
+      const p = Math.max(0, Math.min(1, elapsed / rf.duration));
+      if (p < 1) {
+        const radius = 14 + p * 52;
+        const alpha = (1 - p) * 0.9;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rf.x, rf.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(249, 115, 22, ${alpha})`;
+        ctx.lineWidth = Math.max(2, (5 * (1 - p)) / Math.max(0.4, camera.zoom));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(rf.x, rf.y, 10 / Math.max(0.5, camera.zoom), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(251, 146, 60, ${alpha * 0.45})`;
+        ctx.fill();
         ctx.restore();
       }
     }

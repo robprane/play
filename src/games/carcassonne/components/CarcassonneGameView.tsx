@@ -166,6 +166,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   const cameraTransformRef = useRef<{
     worldToScreen: (wx: number, wy: number) => { x: number; y: number } | null;
     screenToWorld: (sx: number, sy: number) => { x: number; y: number } | null;
+    panToWorld: (wx: number, wy: number) => void;
   } | null>(null);
   const [externalPickerRequest, setExternalPickerRequest] = useState<{
     anchor: ReactionAnchor;
@@ -1318,6 +1319,25 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               return null;
             }}
             onSubmitReaction={onSendReaction}
+            onNavigateReaction={(reaction) => {
+              if (reaction.anchor.scope === 'board-world') {
+                setShowRulesModal(false);
+                setShowSettingsModal(false);
+                setShowDeckModal(false);
+                cameraTransformRef.current?.panToWorld(reaction.anchor.x, reaction.anchor.y);
+                return true;
+              }
+              if (
+                reaction.anchor.scope === 'lobby-card' &&
+                reaction.anchor.contextKey === 'rules'
+              ) {
+                setShowSettingsModal(false);
+                setShowDeckModal(false);
+                setShowRulesModal(true);
+                return true;
+              }
+              return false;
+            }}
           />
         )}
 

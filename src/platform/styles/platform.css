@@ -72,6 +72,9 @@
   --game-accent-border: rgba(245, 158, 11, 0.62);
   --game-modal-backdrop: rgba(0, 0, 0, 0.75);
   --game-header-grad: linear-gradient(90deg, rgba(69, 26, 3, 0.55) 0%, #1c1917 50%, rgba(69, 26, 3, 0.55) 100%);
+  --game-logo-0: #fde047;
+  --game-logo-1: #f59e0b;
+  --game-logo-2: #b45309;
   --game-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.78);
 }
 
@@ -125,6 +128,9 @@
   --game-accent-border: rgba(217, 119, 6, 0.62);
   --game-modal-backdrop: rgba(28, 25, 23, 0.45);
   --game-header-grad: linear-gradient(90deg, #fef3c7 0%, #fffcf7 50%, #fef3c7 100%);
+  --game-logo-0: #f59e0b;
+  --game-logo-1: #d97706;
+  --game-logo-2: #92400e;
   --game-shadow: 0 20px 45px -18px rgba(45, 26, 18, 0.2);
 }
 
@@ -629,13 +635,15 @@ canvas {
   }
 }
 
-[data-reaction-ping="true"] {
+[data-reaction-ping="true"],
+[data-reaction-focus="true"] {
   animation: reactionTargetPing 1.15s ease-in-out infinite;
   border-color: rgba(249, 115, 22, 0.9) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reaction-ping="true"] {
+  [data-reaction-ping="true"],
+  [data-reaction-focus="true"] {
     animation: none !important;
   }
 }

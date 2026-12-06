@@ -195,6 +195,7 @@ interface BoardReactionsOverlayProps {
     clientY: number,
     containerRect: DOMRect
   ) => ReactionAnchor | null;
+  onNavigateReaction?: (reaction: BoardReaction) => boolean | void;
   hideTriggerButton?: boolean;
   triggerBottomOffset?: string;
 }
@@ -217,6 +218,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   externalPickMode,
   onExternalPickModeChange,
   screenToAnchor,
+  onNavigateReaction,
   hideTriggerButton = false,
   triggerBottomOffset = 'calc(0.85rem + env(safe-area-inset-bottom, 0px))',
 }) => {
@@ -244,10 +246,101 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   const arrowIconNodesRef = useRef<Map<string, SVGSVGElement>>(new Map());
   const badgeNodesRef = useRef<Map<string, HTMLSpanElement>>(new Map());
   const pingedElementsRef = useRef<Set<HTMLElement>>(new Set());
+  const focusTimerRef = useRef<number | null>(null);
+  const focusRetryTimerRef = useRef<number | null>(null);
+  const focusedElRef = useRef<HTMLElement | null>(null);
   const reactionsRef = useRef(reactions);
   reactionsRef.current = reactions;
   const resolveAnchorRef = useRef(resolveAnchorPosition);
   resolveAnchorRef.current = resolveAnchorPosition;
+
+  const clearFocusPulse = useCallback(() => {
+    if (focusTimerRef.current !== null) {
+      window.clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = null;
+    }
+    if (focusRetryTimerRef.current !== null) {
+      window.clearTimeout(focusRetryTimerRef.current);
+      focusRetryTimerRef.current = null;
+    }
+    if (focusedElRef.current) {
+      focusedElRef.current.removeAttribute('data-reaction-focus');
+      focusedElRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearFocusPulse();
+  }, [clearFocusPulse]);
+
+  const pulseFocusElement = useCallback(
+    (el: HTMLElement) => {
+      clearFocusPulse();
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      el.setAttribute('data-reaction-focus', 'true');
+      focusedElRef.current = el;
+      focusTimerRef.current = window.setTimeout(() => {
+        el.removeAttribute('data-reaction-focus');
+        if (focusedElRef.current === el) {
+          focusedElRef.current = null;
+        }
+        focusTimerRef.current = null;
+      }, 1400);
+    },
+    [clearFocusPulse]
+  );
+
+  const scrollToTargetWithRetry = useCallback(
+    (targetId: string, maxAttempts = 12) => {
+      let attempt = 0;
+      const tryFind = () => {
+        const el = findReactionTargetElement(targetId);
+        if (el) {
+          pulseFocusElement(el);
+          return;
+        }
+        attempt += 1;
+        if (attempt < maxAttempts) {
+          focusRetryTimerRef.current = window.setTimeout(tryFind, 45);
+        }
+      };
+      tryFind();
+    },
+    [pulseFocusElement]
+  );
+
+  const handleBubbleClick = useCallback(
+    (reaction: BoardReaction) => {
+      const handled = onNavigateReaction?.(reaction);
+      if (handled === true) {
+        if (reaction.anchor.scope === 'lobby-card') {
+          scrollToTargetWithRetry(reaction.anchor.targetId);
+        }
+        return;
+      }
+
+      if (reaction.anchor.scope === 'lobby-card') {
+        const target = findReactionTargetElement(reaction.anchor.targetId);
+        if (target) {
+          pulseFocusElement(target);
+          return;
+        }
+        const fallbackEl = findFallbackTargetElement(reaction.anchor.fallbackTargetId);
+        if (fallbackEl) {
+          if (
+            reaction.anchor.contextKey === 'rules' &&
+            fallbackEl.getAttribute('data-reaction-target') === 'rules-btn'
+          ) {
+            fallbackEl.click();
+            scrollToTargetWithRetry(reaction.anchor.targetId);
+          } else {
+            pulseFocusElement(fallbackEl);
+          }
+        }
+      }
+    },
+    [onNavigateReaction, pulseFocusElement, scrollToTargetWithRetry]
+  );
 
   const computeViewportPoint = useCallback(
     (reaction: BoardReaction, rect: DOMRect): ReactionScreenPoint | null => {
@@ -618,6 +711,9 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                 flipY: false,
               };
           const hasRulesContext = r.anchor.scope === 'lobby-card' && r.anchor.contextKey === 'rules';
+          const isNavigable =
+            Boolean(onNavigateReaction && r.anchor.scope === 'board-world') ||
+            r.anchor.scope === 'lobby-card';
           const durationMs = getReactionDurationMs(r);
 
           return (
@@ -664,7 +760,34 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
                       }
                     }}
                     data-reaction-offscreen={projected.offscreen ? 'true' : undefined}
-                    className="relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[240px]"
+                    role={isNavigable ? 'button' : undefined}
+                    tabIndex={isNavigable ? 0 : undefined}
+                    title={isNavigable ? t('reactions.jumpTo') : undefined}
+                    onPointerDown={isNavigable ? (e) => e.stopPropagation() : undefined}
+                    onClick={
+                      isNavigable
+                        ? (e) => {
+                            e.stopPropagation();
+                            handleBubbleClick(r);
+                          }
+                        : undefined
+                    }
+                    onKeyDown={
+                      isNavigable
+                        ? (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleBubbleClick(r);
+                            }
+                          }
+                        : undefined
+                    }
+                    className={`relative play-glass border-2 rounded-2xl px-3 py-1.5 shadow-2xl flex items-center gap-2 max-w-[240px] ${
+                      isNavigable
+                        ? 'pointer-events-auto cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-transform'
+                        : ''
+                    }`}
                     style={{ borderColor: r.colorHex }}
                   >
                     <span

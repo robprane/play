@@ -42,6 +42,9 @@
   --game-accent-border: rgba(56, 189, 248, 0.58);
   --game-modal-backdrop: rgba(4, 9, 18, 0.78);
   --game-header-grad: linear-gradient(90deg, rgba(12, 74, 110, 0.45) 0%, #101b30 50%, rgba(12, 74, 110, 0.45) 100%);
+  --game-logo-0: #7dd3fc;
+  --game-logo-1: #38bdf8;
+  --game-logo-2: #2563eb;
   color: var(--game-text-primary);
   transition:
     color 350ms ease,
@@ -81,6 +84,9 @@
   --game-accent-border: rgba(2, 132, 199, 0.52);
   --game-modal-backdrop: rgba(15, 23, 42, 0.45);
   --game-header-grad: linear-gradient(90deg, #e0f2fe 0%, #ffffff 50%, #e0f2fe 100%);
+  --game-logo-0: #38bdf8;
+  --game-logo-1: #0284c7;
+  --game-logo-2: #1d4ed8;
 }
 
 :root[data-theme="light"] .game-theme-four-in-a-row {

@@ -225,6 +225,7 @@ const PLATFORM_MESSAGES_EN = {
   'reactions.phrase.4': 'Good luck!',
   'reactions.phrase.5': 'GG!',
   'reactions.context.rules': 'In Rules',
+  'reactions.jumpTo': 'Go to reaction',
 
   // App Misc & Loading
   'app.loadingGame': 'Loading {{title}}…',
@@ -382,6 +383,7 @@ const PLATFORM_MESSAGES_RU: Record<PlatformMessageKey, string> = {
   'reactions.phrase.4': 'Удачи!',
   'reactions.phrase.5': 'GG!',
   'reactions.context.rules': 'В правилах',
+  'reactions.jumpTo': 'Перейти к реакции',
 
   // App Misc & Loading
   'app.loadingGame': 'Загрузка {{title}}…',

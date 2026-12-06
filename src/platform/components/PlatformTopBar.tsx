@@ -2,6 +2,7 @@ import React from 'react';
 import { Settings, User } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { UserProfile } from '../types';
+import { PlatformLogo } from './PlatformLogo';
 
 export type WizardBreadcrumbKey =
   | 'identity'
@@ -62,13 +63,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
           title={t('nav.home')}
           className="flex items-center shrink-0 rounded-full p-1 hover:opacity-90"
         >
-          <img
-            src="/icons/icon.svg?v=3"
-            alt="PLAY"
-            width={36}
-            height={36}
-            className="w-9 h-9 shrink-0"
-          />
+          <PlatformLogo themed={insideGameTheme} className="w-9 h-9 shrink-0" />
         </button>
 
         {/* Center: Step Progress (hidden for now)

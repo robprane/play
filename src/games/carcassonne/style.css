@@ -25,6 +25,9 @@
 .game-theme-carcassonne-shell {
   --carc-accent: var(--game-accent, #f59e0b);
   --carc-surface: var(--game-panel-bg, rgba(24, 16, 10, 0.94));
+  --game-logo-0: #fde047;
+  --game-logo-1: #f59e0b;
+  --game-logo-2: #b45309;
   color: var(--game-text-primary, #f5f5f4);
   transition: color 450ms ease;
 }
@@ -37,6 +40,9 @@
 .game-theme-carcassonne {
   --carc-accent: var(--game-accent, #f59e0b);
   --carc-surface: var(--game-panel-bg, rgba(24, 16, 10, 0.94));
+  --game-logo-0: #fde047;
+  --game-logo-1: #f59e0b;
+  --game-logo-2: #b45309;
   font-family: 'Clarendon', Georgia, 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--game-bg-solid, #18100a);
   background-image:
@@ -47,6 +53,13 @@
   transition:
     color 350ms ease,
     background-color 350ms ease;
+}
+
+:root[data-theme="light"] .game-theme-carcassonne-shell,
+:root[data-theme="light"] .game-theme-carcassonne {
+  --game-logo-0: #f59e0b;
+  --game-logo-1: #d97706;
+  --game-logo-2: #92400e;
 }
 
 :root[data-theme="light"] .game-theme-carcassonne {

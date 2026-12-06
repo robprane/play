@@ -644,6 +644,17 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
             onExternalPickModeChange={setReactionPickMode}
             hideTriggerButton
             onSubmitReaction={onSendReaction}
+            onNavigateReaction={(reaction) => {
+              if (
+                reaction.anchor.scope === 'lobby-card' &&
+                reaction.anchor.contextKey === 'rules'
+              ) {
+                setShowSettingsModal(false);
+                setShowRulesModal(true);
+                return true;
+              }
+              return false;
+            }}
           />
         )}
 

@@ -156,11 +156,11 @@ export class MancalaEngine {
       });
     }
     let cursor = pitIndex;
+    let lastDropPit = pitIndex;
     let relayCount = 0;
 
     while (true) {
       while (stones > 0) {
-        const prevPit = cursor;
         cursor = (cursor + 1) % 14;
         if (cursor === oppStore) continue;
         pitsArr[cursor] += 1;
@@ -169,12 +169,13 @@ export class MancalaEngine {
         if (recordSteps) {
           steps.push({
             type: 'DROP',
-            fromPit: prevPit,
+            fromPit: lastDropPit,
             toPit: cursor,
             remainingInHand: stones,
             pitsAfter: [...pitsArr],
           });
         }
+        lastDropPit = cursor;
       }
 
       if (

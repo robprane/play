@@ -8,7 +8,7 @@ export interface FlyingStoneVisual {
   fromPit: number;
   toPit: number;
   progress: number; // 0..1
-  paletteIdx: number;
+  targetSlotIndex: number;
 }
 
 export interface ActiveMancalaAnimFrame {
@@ -262,6 +262,40 @@ function buildMancalaLayout(isPortrait: boolean): MancalaLayout {
 const LANDSCAPE_LAYOUT = buildMancalaLayout(false);
 const PORTRAIT_LAYOUT = buildMancalaLayout(true);
 
+function getStoneSlotOffset(
+  pitIndex: number,
+  slotIndex: number,
+  isStore: boolean,
+  isPortrait: boolean
+): { dx: number; dy: number; paletteIdx: number } {
+  const goldenAngle = 2.399963229728653;
+  const paletteIdx = (pitIndex * 3 + slotIndex) % JEWEL_PALETTE.length;
+  const theta = slotIndex * goldenAngle + pitIndex * 0.73;
+
+  if (isStore) {
+    const layerIdx = slotIndex % 28;
+    const t = Math.sqrt((layerIdx + 0.45) / 28);
+    const rx = (isPortrait ? 88 : 25) * t;
+    const ry = (isPortrait ? 21 : 88) * t;
+    return {
+      dx: Math.cos(theta) * rx,
+      dy: Math.sin(theta) * ry,
+      paletteIdx,
+    };
+  }
+
+  if (slotIndex === 0) {
+    return { dx: 0, dy: 0, paletteIdx };
+  }
+  const ringIdx = slotIndex <= 12 ? slotIndex : ((slotIndex - 1) % 12) + 1;
+  const r = Math.min(25, 7.2 * Math.sqrt(ringIdx));
+  return {
+    dx: Math.cos(theta) * r,
+    dy: Math.sin(theta) * r,
+    paletteIdx,
+  };
+}
+
 function getStoneOffsets(
   pitIndex: number,
   count: number,
@@ -271,27 +305,8 @@ function getStoneOffsets(
   const maxRender = isStore ? 42 : 24;
   const shown = Math.min(count, maxRender);
   const out: { dx: number; dy: number; paletteIdx: number }[] = [];
-  const goldenAngle = 2.399963229728653;
-
   for (let i = 0; i < shown; i++) {
-    const theta = i * goldenAngle + pitIndex * 0.7;
-    if (isStore) {
-      const t = Math.sqrt((i + 0.5) / Math.max(1, shown));
-      const rx = (isPortrait ? 88 : 25) * t;
-      const ry = (isPortrait ? 21 : 88) * t;
-      out.push({
-        dx: Math.cos(theta) * rx,
-        dy: Math.sin(theta) * ry,
-        paletteIdx: (pitIndex * 3 + i) % JEWEL_PALETTE.length,
-      });
-    } else {
-      const r = shown === 1 ? 0 : 24 * Math.sqrt((i + 0.4) / shown);
-      out.push({
-        dx: Math.cos(theta) * r,
-        dy: Math.sin(theta) * r,
-        paletteIdx: (pitIndex * 3 + i) % JEWEL_PALETTE.length,
-      });
-    }
+    out.push(getStoneSlotOffset(pitIndex, i, isStore, isPortrait));
   }
   return out;
 }
@@ -440,20 +455,23 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
       const from = layout.pitsByIndex[fs.fromPit];
       const to = layout.pitsByIndex[fs.toPit];
       if (from && to) {
+        const toSlot = getStoneSlotOffset(fs.toPit, fs.targetSlotIndex, to.isStore, isPortrait);
+        const destX = to.cx + toSlot.dx;
+        const destY = to.cy + toSlot.dy;
         const ease = 1 - Math.pow(1 - fs.progress, 3);
         const arc = Math.sin(fs.progress * Math.PI) * 26;
         return {
-          x: from.cx + (to.cx - from.cx) * ease,
-          y: from.cy + (to.cy - from.cy) * ease - arc - 20,
+          x: from.cx + (destX - from.cx) * ease,
+          y: from.cy + (destY - from.cy) * ease - arc - 26,
         };
       }
     }
     if (animFrame.activePit !== null) {
       const p = layout.pitsByIndex[animFrame.activePit];
-      if (p) return { x: p.cx, y: p.cy - 34 };
+      if (p) return { x: p.cx, y: p.cy - 26 };
     }
     return null;
-  }, [animFrame, layout]);
+  }, [animFrame, layout, isPortrait]);
 
   return (
     <div
@@ -786,13 +804,21 @@ export const MancalaBoard: React.FC<MancalaBoardProps> = ({
               const from = layout.pitsByIndex[fs.fromPit];
               const to = layout.pitsByIndex[fs.toPit];
               if (!from || !to) return null;
+              const toSlot = getStoneSlotOffset(
+                fs.toPit,
+                fs.targetSlotIndex,
+                to.isStore,
+                isPortrait
+              );
+              const destX = to.cx + toSlot.dx;
+              const destY = to.cy + toSlot.dy;
               const tVal = Math.max(0, Math.min(1, fs.progress));
               const ease = 1 - Math.pow(1 - tVal, 3);
               const arc = Math.sin(tVal * Math.PI) * 26;
-              const x = from.cx + (to.cx - from.cx) * ease;
-              const y = from.cy + (to.cy - from.cy) * ease - arc;
-              const stoneR = 10 + Math.sin(tVal * Math.PI) * 2.5;
-              const palIdx = fs.paletteIdx % JEWEL_PALETTE.length;
+              const x = from.cx + (destX - from.cx) * ease;
+              const y = from.cy + (destY - from.cy) * ease - arc;
+              const stoneR = 8 + Math.sin(tVal * Math.PI) * 3;
+              const palIdx = toSlot.paletteIdx;
 
               return (
                 <g key={`fly-${idx}`} transform={`translate(${x}, ${y})`}>

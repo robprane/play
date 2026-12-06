@@ -302,10 +302,24 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
     setIsAnimating(true);
 
     const { pitsBefore, steps, playerId, preview, isGameOver, winnerId, isDraw } = item;
+    const firstStep = steps[0];
+    setAnimFrame({
+      displayedPits: pitsBefore,
+      flyingStones: [],
+      activePit: firstStep && firstStep.type === 'PICKUP' ? firstStep.pit : null,
+      activeKind:
+        firstStep && firstStep.type === 'PICKUP'
+          ? firstStep.relay
+            ? 'relay'
+            : 'pickup'
+          : null,
+      handCount: firstStep && firstStep.type === 'PICKUP' ? firstStep.count : null,
+    });
+
     let stepIdx = 0;
     let dropAudioCount = 0;
     let prevPits = pitsBefore;
-    let stepStartedAt = performance.now();
+    let stepStartedAt: number | null = null;
     let landedFired = false;
     let startedPickupFired = false;
 
@@ -326,6 +340,9 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
 
     const tick = (now: number) => {
       if (!animRunningRef.current) return;
+      if (stepStartedAt === null) {
+        stepStartedAt = now;
+      }
       if (stepIdx >= steps.length) {
         const actor = engineRef.current.players.find((p) => p.id === playerId);
         if (preview?.earnedExtraTurn && !isGameOver) {
@@ -374,7 +391,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
                   fromPit: step.fromPit,
                   toPit: step.toPit,
                   progress: progress / 0.88,
-                  paletteIdx: (step.fromPit * 3 + dropAudioCount) % 6,
+                  targetSlotIndex: prevPits[step.toPit] ?? 0,
                 },
               ],
           activePit: step.toPit,
@@ -396,6 +413,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
             );
           }
         }
+        const baseStoreCount = prevPits[step.toStore] ?? 0;
         setAnimFrame({
           displayedPits: hasLanded ? step.pitsAfter : prevPits,
           flyingStones: hasLanded
@@ -405,13 +423,13 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
                   fromPit: step.fromPit,
                   toPit: step.toStore,
                   progress: progress / 0.86,
-                  paletteIdx: 1,
+                  targetSlotIndex: baseStoreCount,
                 },
                 {
                   fromPit: step.oppPit,
                   toPit: step.toStore,
                   progress: progress / 0.86,
-                  paletteIdx: 3,
+                  targetSlotIndex: baseStoreCount + 1,
                 },
               ],
           activePit: hasLanded ? step.toStore : step.oppPit,

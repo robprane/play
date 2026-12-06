@@ -1074,32 +1074,34 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               </button>
             )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setExternalPickerRequest(null);
-              setReactionPickMode((v) => !v);
-            }}
-            title={t('game.reactTitle')}
-            aria-label={reactionPickMode ? t('game.cancelReaction') : t('game.placeReaction')}
-            className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-28 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
-              reactionPickMode
-                ? 'bg-amber-400 border-amber-300 text-stone-950'
-                : 'game-control'
-            }`}
-          >
-            {reactionPickMode ? (
-              <>
-                <X className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{t('game.cancel')}</span>
-              </>
-            ) : (
-              <>
-                <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
-                <span className="hidden sm:inline">{t('game.react')}</span>
-              </>
-            )}
-          </button>
+          {save.mode === 'webrtc' && (
+            <button
+              type="button"
+              onClick={() => {
+                setExternalPickerRequest(null);
+                setReactionPickMode((v) => !v);
+              }}
+              title={t('game.reactTitle')}
+              aria-label={reactionPickMode ? t('game.cancelReaction') : t('game.placeReaction')}
+              className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-28 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
+                reactionPickMode
+                  ? 'bg-amber-400 border-amber-300 text-stone-950'
+                  : 'game-control'
+              }`}
+            >
+              {reactionPickMode ? (
+                <>
+                  <X className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">{t('game.cancel')}</span>
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
+                  <span className="hidden sm:inline">{t('game.react')}</span>
+                </>
+              )}
+            </button>
+          )}
 
           <button
             onClick={() => {
@@ -1208,53 +1210,59 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           animationsEnabled={animationsEnabled}
           resolvedTheme={resolvedTheme}
           cameraTransformRef={cameraTransformRef}
-          onRequestReactionAtWorld={(worldPos, screenPos) => {
-            setExternalPickerRequest({
-              anchor: { scope: 'board-world', x: worldPos.x, y: worldPos.y },
-              screenPos,
-              nonce: Date.now(),
-            });
-          }}
+          onRequestReactionAtWorld={
+            save.mode === 'webrtc'
+              ? (worldPos, screenPos) => {
+                  setExternalPickerRequest({
+                    anchor: { scope: 'board-world', x: worldPos.x, y: worldPos.y },
+                    screenPos,
+                    nonce: Date.now(),
+                  });
+                }
+              : undefined
+          }
         />
 
-        {/* World-Anchored Emoji & Message Bubbles Overlay */}
-        <BoardReactionsOverlay
-          reactions={reactions}
-          defaultScope="board-world"
-          externalPickerRequest={externalPickerRequest}
-          externalPickMode={reactionPickMode}
-          onExternalPickModeChange={setReactionPickMode}
-          hideTriggerButton
-          screenToAnchor={(clientX, clientY, rect) => {
-            const sx = clientX - rect.left;
-            const sy = clientY - rect.top;
-            const worldPt = cameraTransformRef.current?.screenToWorld(sx, sy);
-            if (worldPt) {
-              return { scope: 'board-world', x: worldPt.x, y: worldPt.y };
-            }
-            return {
-              scope: 'board-normalized',
-              x: sx / Math.max(1, rect.width),
-              y: sy / Math.max(1, rect.height),
-            };
-          }}
-          resolveAnchorPosition={(anchor, rect): ReactionScreenPoint | null => {
-            if (anchor.scope === 'board-world') {
-              const scr = cameraTransformRef.current?.worldToScreen(anchor.x, anchor.y);
-              if (!scr) return null;
-              return { x: scr.x, y: scr.y, visible: true };
-            }
-            if (anchor.scope === 'board-normalized') {
+        {/* World-Anchored Emoji & Message Bubbles Overlay (Online Rooms Only) */}
+        {save.mode === 'webrtc' && (
+          <BoardReactionsOverlay
+            reactions={reactions}
+            defaultScope="board-world"
+            externalPickerRequest={externalPickerRequest}
+            externalPickMode={reactionPickMode}
+            onExternalPickModeChange={setReactionPickMode}
+            hideTriggerButton
+            screenToAnchor={(clientX, clientY, rect) => {
+              const sx = clientX - rect.left;
+              const sy = clientY - rect.top;
+              const worldPt = cameraTransformRef.current?.screenToWorld(sx, sy);
+              if (worldPt) {
+                return { scope: 'board-world', x: worldPt.x, y: worldPt.y };
+              }
               return {
-                x: anchor.x * rect.width,
-                y: anchor.y * rect.height,
-                visible: true,
+                scope: 'board-normalized',
+                x: sx / Math.max(1, rect.width),
+                y: sy / Math.max(1, rect.height),
               };
-            }
-            return null;
-          }}
-          onSubmitReaction={onSendReaction}
-        />
+            }}
+            resolveAnchorPosition={(anchor, rect): ReactionScreenPoint | null => {
+              if (anchor.scope === 'board-world') {
+                const scr = cameraTransformRef.current?.worldToScreen(anchor.x, anchor.y);
+                if (!scr) return null;
+                return { x: scr.x, y: scr.y, visible: true };
+              }
+              if (anchor.scope === 'board-normalized') {
+                return {
+                  x: anchor.x * rect.width,
+                  y: anchor.y * rect.height,
+                  visible: true,
+                };
+              }
+              return null;
+            }}
+            onSubmitReaction={onSendReaction}
+          />
+        )}
 
         {/* Bottom-Left Current Tile & Remaining Count */}
         {engine.turnPhase !== 'GAME_OVER' && (

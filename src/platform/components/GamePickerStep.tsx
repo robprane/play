@@ -63,6 +63,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
           return (
             <button
               key={game.id}
+              data-reaction-target={`game:${game.id}`}
               type="button"
               disabled={!canSelect}
               onClick={() => onSelectGame(game.id)}

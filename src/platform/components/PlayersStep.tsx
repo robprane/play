@@ -262,6 +262,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
             return (
               <div
                 key={idx}
+                data-reaction-target={`player-slot:${idx}`}
                 className="game-surface rounded-xl p-3 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3"
               >
                 {/* Left: Avatar + Role Badge + Name / Bot / Peer Assignment */}
@@ -518,7 +519,10 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               players.some((p) => p.isAI));
 
           return (
-            <div className="pt-3 border-t game-divider flex flex-wrap items-center justify-between gap-2 text-sm game-text-secondary">
+            <div
+              data-reaction-target="spectators"
+              className="pt-3 border-t game-divider flex flex-wrap items-center justify-between gap-2 text-sm game-text-secondary"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 game-text-muted">
                   <Eye className="w-4 h-4 text-sky-500 dark:text-sky-400" />

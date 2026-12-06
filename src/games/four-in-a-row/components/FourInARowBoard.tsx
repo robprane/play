@@ -135,6 +135,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
   return (
     <div className="w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 select-none">
       <svg
+        data-reaction-target="f4-board"
         viewBox={`0 0 ${totalW} ${totalH}`}
         preserveAspectRatio="xMidYMid meet"
         className="w-full h-full max-w-[min(100%,46rem)] max-h-[calc(100dvh-11.5rem)] overflow-visible drop-shadow-[0_24px_45px_rgba(2,6,23,0.45)]"

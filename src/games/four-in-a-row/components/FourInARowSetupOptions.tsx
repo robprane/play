@@ -73,6 +73,7 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
             return (
               <button
                 key={`${preset.width}x${preset.height}`}
+                data-reaction-target={`f4-size:${preset.width}x${preset.height}`}
                 type="button"
                 disabled={readOnly}
                 onClick={() => update({ width: preset.width, height: preset.height })}
@@ -92,7 +93,10 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
 
       {/* Winning Line & Pop Out */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl game-surface space-y-2.5">
+        <div
+          data-reaction-target="f4-winline"
+          className="p-3.5 rounded-xl game-surface space-y-2.5"
+        >
           <div className="flex items-center gap-2 text-sm font-medium game-text-muted">
             <Layers className="w-4 h-4 game-accent-text shrink-0" />
             <span>{t('setup.winLine')}</span>
@@ -118,6 +122,7 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
         </div>
 
         <button
+          data-reaction-target="f4-popout"
           type="button"
           disabled={readOnly}
           onClick={() => update({ popOut: !safeCfg.popOut })}

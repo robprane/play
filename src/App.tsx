@@ -26,7 +26,10 @@ import {
 } from './platform/i18n';
 import { PlatformThemeContext, usePlatformTheme } from './platform/theme';
 import { AutosaveConflictModal } from './platform/components/AutosaveConflictModal';
-import { BoardReactionsOverlay } from './platform/components/BoardReactionsOverlay';
+import {
+  BoardReactionsOverlay,
+  resolveDomReactionAnchor,
+} from './platform/components/BoardReactionsOverlay';
 import { GameOptionsStep } from './platform/components/GameOptionsStep';
 import { GamePickerStep } from './platform/components/GamePickerStep';
 import { IdentityStep } from './platform/components/IdentityStep';
@@ -223,6 +226,7 @@ export const App: React.FC = () => {
   const [lobbyPickerRequest, setLobbyPickerRequest] = useState<{
     anchor: ReactionAnchor;
     screenPos: { x: number; y: number };
+    clientPos?: { x: number; y: number };
     nonce: number;
   } | null>(null);
 
@@ -1025,11 +1029,11 @@ export const App: React.FC = () => {
     if (!inRoomSetup || !roomAreaRef.current) return;
     window.getSelection?.()?.removeAllRanges?.();
     const rect = roomAreaRef.current.getBoundingClientRect();
-    const nx = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / Math.max(1, rect.width)));
-    const ny = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / Math.max(1, rect.height)));
+    const anchor = resolveDomReactionAnchor(clientX, clientY, rect);
     setLobbyPickerRequest({
-      anchor: { scope: 'board-normalized', x: nx, y: ny },
+      anchor,
       screenPos: { x: clientX - rect.left, y: clientY - rect.top },
+      clientPos: { x: clientX, y: clientY },
       nonce: Date.now(),
     });
   };

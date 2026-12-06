@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { PlatformMessageKey, useI18n } from '../i18n';
 import { BoardReaction, ReactionAnchor } from '../types';
@@ -7,6 +8,49 @@ export interface ReactionScreenPoint {
   x: number;
   y: number;
   visible?: boolean;
+}
+
+export function resolveDomReactionAnchor(
+  clientX: number,
+  clientY: number,
+  containerRect: DOMRect
+): ReactionAnchor {
+  if (typeof document !== 'undefined' && typeof document.elementsFromPoint === 'function') {
+    const stack = document.elementsFromPoint(clientX, clientY);
+    for (const el of stack) {
+      if (el.closest('[data-reaction-overlay="true"]')) continue;
+      const targetEl = el.closest('[data-reaction-target]') as HTMLElement | null;
+      const targetId = targetEl?.getAttribute('data-reaction-target');
+      if (targetEl && targetId) {
+        const tRect = targetEl.getBoundingClientRect();
+        const nx = Math.max(0.04, Math.min(0.96, (clientX - tRect.left) / Math.max(1, tRect.width)));
+        const ny = Math.max(0.04, Math.min(0.96, (clientY - tRect.top) / Math.max(1, tRect.height)));
+        return {
+          scope: 'lobby-card',
+          targetId,
+          x: nx,
+          y: ny,
+        };
+      }
+    }
+  }
+  const nx = Math.max(0.05, Math.min(0.95, (clientX - containerRect.left) / Math.max(1, containerRect.width)));
+  const ny = Math.max(0.05, Math.min(0.95, (clientY - containerRect.top) / Math.max(1, containerRect.height)));
+  return { scope: 'board-normalized', x: nx, y: ny };
+}
+
+function findReactionTargetElement(targetId: string): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return document.querySelector(`[data-reaction-target="${CSS.escape(targetId)}"]`) as HTMLElement | null;
+  }
+  const all = document.querySelectorAll('[data-reaction-target]');
+  for (const el of all) {
+    if (el.getAttribute('data-reaction-target') === targetId) {
+      return el as HTMLElement;
+    }
+  }
+  return null;
 }
 
 interface BoardReactionsOverlayProps {
@@ -24,6 +68,7 @@ interface BoardReactionsOverlayProps {
   externalPickerRequest?: {
     anchor: ReactionAnchor;
     screenPos: { x: number; y: number };
+    clientPos?: { x: number; y: number };
     nonce: number;
   } | null;
   /** Controlled pick-mode toggle (used in online room banner so only one React button exists) */
@@ -71,9 +116,10 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
 
   const [pickerState, setPickerState] = useState<{
     anchor: ReactionAnchor;
-    screenPos: { x: number; y: number };
+    clientPos: { x: number; y: number };
   } | null>(null);
   const [customText, setCustomText] = useState('');
+  const pickerOpenedAtRef = useRef(0);
   const bubbleNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const reactionsRef = useRef(reactions);
   reactionsRef.current = reactions;
@@ -83,7 +129,20 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
   const computeScreenPoint = useCallback(
     (reaction: BoardReaction, rect: DOMRect): ReactionScreenPoint | null => {
       if (resolveAnchorRef.current) {
-        return resolveAnchorRef.current(reaction.anchor, rect);
+        const custom = resolveAnchorRef.current(reaction.anchor, rect);
+        if (custom) return custom;
+      }
+      if (reaction.anchor.scope === 'lobby-card') {
+        const target = findReactionTargetElement(reaction.anchor.targetId);
+        if (!target) {
+          return { x: 0, y: 0, visible: false };
+        }
+        const tRect = target.getBoundingClientRect();
+        return {
+          x: tRect.left - rect.left + reaction.anchor.x * tRect.width,
+          y: tRect.top - rect.top + reaction.anchor.y * tRect.height,
+          visible: true,
+        };
       }
       if (reaction.anchor.scope === 'board-normalized') {
         return {
@@ -135,9 +194,19 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     if (!externalPickerRequest) return;
     window.getSelection?.()?.removeAllRanges?.();
     setPickMode(false);
+    const elRect = containerRef.current?.getBoundingClientRect();
+    const clientPos =
+      externalPickerRequest.clientPos ??
+      (elRect
+        ? {
+            x: elRect.left + externalPickerRequest.screenPos.x,
+            y: elRect.top + externalPickerRequest.screenPos.y,
+          }
+        : externalPickerRequest.screenPos);
+    pickerOpenedAtRef.current = Date.now();
     setPickerState({
       anchor: externalPickerRequest.anchor,
-      screenPos: externalPickerRequest.screenPos,
+      clientPos,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalPickerRequest]);
@@ -147,19 +216,14 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
     if (!el) return;
     window.getSelection?.()?.removeAllRanges?.();
     const rect = el.getBoundingClientRect();
-    let anchor: ReactionAnchor | null = null;
-    if (screenToAnchor) {
-      anchor = screenToAnchor(clientX, clientY, rect);
-    }
-    if (!anchor) {
-      const nx = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / Math.max(1, rect.width)));
-      const ny = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / Math.max(1, rect.height)));
-      anchor = { scope: 'board-normalized', x: nx, y: ny };
-    }
+    const anchor =
+      screenToAnchor?.(clientX, clientY, rect) ??
+      resolveDomReactionAnchor(clientX, clientY, rect);
     setPickMode(false);
+    pickerOpenedAtRef.current = Date.now();
     setPickerState({
       anchor,
-      screenPos: { x: clientX - rect.left, y: clientY - rect.top },
+      clientPos: { x: clientX, y: clientY },
     });
   };
 
@@ -174,9 +238,123 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
 
   const rect = containerRef.current?.getBoundingClientRect() ?? null;
 
+  const pickerModal = (() => {
+    if (!pickerState) return null;
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 400;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 600;
+    const pickerW = Math.min(304, vw - 24);
+    const pickerH = 290;
+    const left = Math.max(12, Math.min(vw - pickerW - 12, pickerState.clientPos.x - pickerW / 2));
+    const top =
+      pickerState.clientPos.y + 18 + pickerH <= vh - 12
+        ? pickerState.clientPos.y + 18
+        : Math.max(12, pickerState.clientPos.y - pickerH - 18);
+
+    const content = (
+      <div
+        data-reaction-overlay="true"
+        className="no-touch-select pointer-events-auto fixed inset-0 z-50"
+        onClick={() => {
+          if (Date.now() - pickerOpenedAtRef.current < 380) return;
+          setPickerState(null);
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            left: `${pickerState.clientPos.x - 6}px`,
+            top: `${pickerState.clientPos.y - 6}px`,
+          }}
+          className="pointer-events-none fixed w-3 h-3 rounded-full bg-orange-400 ring-4 ring-orange-400/35 shadow"
+        />
+
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${pickerW}px`,
+          }}
+          className="no-touch-select fixed play-glass border-2 border-orange-500/70 rounded-2xl p-3 space-y-2.5 play-modal-enter"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-medium text-orange-600 dark:text-orange-200 flex items-center gap-1.5">
+              <MessageCircle className="w-4 h-4 text-orange-500 dark:text-orange-300" />
+              {t('reactions.title')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPickerState(null)}
+              className="w-7 h-7 rounded-lg play-chip flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-8 gap-1">
+            {PRESET_EMOJIS.map((em) => (
+              <button
+                key={em}
+                type="button"
+                onClick={() => handleSend('emoji', em)}
+                className="h-9 rounded-lg play-surface hover:bg-orange-500/20 hover:border-orange-400 text-xl flex items-center justify-center"
+              >
+                {em}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {PRESET_PHRASE_KEYS.map((key) => {
+              const ph = t(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSend('phrase', ph)}
+                  className="px-2.5 h-8 rounded-lg play-chip hover:bg-orange-400 hover:text-zinc-950 text-sm font-medium"
+                >
+                  {ph}
+                </button>
+              );
+            })}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (customText.trim()) handleSend('text', customText);
+            }}
+            className="flex gap-1.5"
+          >
+            <input
+              type="text"
+              maxLength={60}
+              value={customText}
+              onChange={(e) => setCustomText(e.target.value)}
+              placeholder={t('reactions.placeholder')}
+              className="flex-1 min-w-0 play-input rounded-lg px-2.5 h-9 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={!customText.trim()}
+              className="w-10 h-9 rounded-lg bg-orange-400 hover:bg-orange-300 disabled:opacity-40 text-zinc-950 font-medium text-sm flex items-center justify-center shrink-0"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+
+    if (typeof document === 'undefined') return content;
+    return createPortal(content, document.body);
+  })();
+
   return (
     <div
       ref={containerRef}
+      data-reaction-overlay="true"
       className={`no-touch-select absolute inset-0 z-25 ${
         pickMode ? 'pointer-events-auto cursor-crosshair bg-slate-950/25' : 'pointer-events-none'
       }`}
@@ -256,88 +434,7 @@ export const BoardReactionsOverlay: React.FC<BoardReactionsOverlayProps> = ({
         );
       })}
 
-      {pickerState && (
-        <div
-          className="no-touch-select pointer-events-auto fixed inset-0 z-40"
-          onClick={() => setPickerState(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              left: `${Math.max(16, Math.min((rect?.width ?? 400) - 310, pickerState.screenPos.x - 140))}px`,
-              top: `${Math.max(16, Math.min((rect?.height ?? 500) - 240, pickerState.screenPos.y - 110))}px`,
-            }}
-            className="no-touch-select absolute w-76 max-w-[calc(100vw-2rem)] play-glass border-2 border-orange-500/70 rounded-2xl p-3 space-y-2.5 play-modal-enter"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-orange-600 dark:text-orange-200 flex items-center gap-1.5">
-                <MessageCircle className="w-4 h-4 text-orange-500 dark:text-orange-300" />
-                {t('reactions.title')}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPickerState(null)}
-                className="w-7 h-7 rounded-lg play-chip flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-8 gap-1">
-              {PRESET_EMOJIS.map((em) => (
-                <button
-                  key={em}
-                  type="button"
-                  onClick={() => handleSend('emoji', em)}
-                  className="h-9 rounded-lg play-surface hover:bg-orange-500/20 hover:border-orange-400 text-xl flex items-center justify-center"
-                >
-                  {em}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_PHRASE_KEYS.map((key) => {
-                const ph = t(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSend('phrase', ph)}
-                    className="px-2.5 h-8 rounded-lg play-chip hover:bg-orange-400 hover:text-zinc-950 text-sm font-medium"
-                  >
-                    {ph}
-                  </button>
-                );
-              })}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (customText.trim()) handleSend('text', customText);
-              }}
-              className="flex gap-1.5"
-            >
-              <input
-                type="text"
-                maxLength={60}
-                value={customText}
-                onChange={(e) => setCustomText(e.target.value)}
-                placeholder={t('reactions.placeholder')}
-                className="flex-1 min-w-0 play-input rounded-lg px-2.5 h-9 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={!customText.trim()}
-                className="w-10 h-9 rounded-lg bg-orange-400 hover:bg-orange-300 disabled:opacity-40 text-zinc-950 font-medium text-sm flex items-center justify-center shrink-0"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      {pickerModal}
 
       {!hideTriggerButton && (
         <div

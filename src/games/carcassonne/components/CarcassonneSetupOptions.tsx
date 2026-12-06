@@ -382,7 +382,10 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
       </div>
 
       {/* Per-player starting figures summary */}
-      <div className="px-3 py-2 rounded-xl game-surface flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div
+        data-reaction-target="carc-figures"
+        className="px-3 py-2 rounded-xl game-surface flex flex-wrap items-center justify-between gap-2 text-sm"
+      >
         <span className="game-text-muted font-medium">{t('setup.figuresPerPlayer')}</span>
         <div className="flex flex-wrap items-center gap-2.5 game-text-primary font-medium tabular-nums">
           <span className="inline-flex items-center gap-1">
@@ -443,6 +446,7 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
           return (
             <div
               key={exp.deck}
+              data-reaction-target={`carc-deck:${exp.deck}`}
               role={canToggle ? 'button' : undefined}
               onClick={() => {
                 if (canToggle) setDeckCount(exp.deck, count > 0 ? 0 : 1);

@@ -17,10 +17,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { getPlatformColorMeta } from '../../../platform/colors';
-import { BoardReactionsOverlay } from '../../../platform/components/BoardReactionsOverlay';
+import {
+  BoardReactionsOverlay,
+  resolveDomReactionAnchor,
+} from '../../../platform/components/BoardReactionsOverlay';
 import { QuickSettingsModal } from '../../../platform/components/QuickSettingsModal';
 import {
   ActiveGameBridge,
+  ReactionAnchor,
   UniversalRecordedMove,
   UniversalSaveRecord,
 } from '../../../platform/types';
@@ -103,6 +107,14 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [hideGameOverModal, setHideGameOverModal] = useState(false);
   const [reactionPickMode, setReactionPickMode] = useState(false);
+  const [externalPickerRequest, setExternalPickerRequest] = useState<{
+    anchor: ReactionAnchor;
+    screenPos: { x: number; y: number };
+    clientPos?: { x: number; y: number };
+    nonce: number;
+  } | null>(null);
+  const mainStageRef = useRef<HTMLElement | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
   const modalStateRef = useRef({ showSettingsModal: false, showRulesModal: false });
   modalStateRef.current = { showSettingsModal, showRulesModal };
 
@@ -394,6 +406,20 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
 
   const currentPlayer = engine.getCurrentPlayer();
   const isLocalHumanTurn = !engine.isGameOver() && canLocalUserControlPlayer(currentPlayer);
+  const reactionsEnabled = save.mode === 'webrtc';
+
+  const openStageReactionAt = (clientX: number, clientY: number) => {
+    if (!reactionsEnabled || !mainStageRef.current) return;
+    window.getSelection?.()?.removeAllRanges?.();
+    const rect = mainStageRef.current.getBoundingClientRect();
+    const anchor = resolveDomReactionAnchor(clientX, clientY, rect);
+    setExternalPickerRequest({
+      anchor,
+      screenPos: { x: clientX - rect.left, y: clientY - rect.top },
+      clientPos: { x: clientX, y: clientY },
+      nonce: Date.now(),
+    });
+  };
 
   return (
     <div className="game-theme-four-in-a-row play-game-enter no-touch-select relative w-screen app-dvh overflow-hidden flex flex-col">
@@ -463,29 +489,34 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => setReactionPickMode((v) => !v)}
-            title={t('game.reactTitle')}
-            aria-label={reactionPickMode ? t('game.cancelReaction') : t('game.placeReaction')}
-            className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-28 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
-              reactionPickMode
-                ? 'bg-sky-400 border-sky-300 text-slate-950'
-                : 'game-control'
-            }`}
-          >
-            {reactionPickMode ? (
-              <>
-                <X className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{t('game.cancel')}</span>
-              </>
-            ) : (
-              <>
-                <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
-                <span className="hidden sm:inline">{t('game.react')}</span>
-              </>
-            )}
-          </button>
+          {reactionsEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                setExternalPickerRequest(null);
+                setReactionPickMode((v) => !v);
+              }}
+              title={t('game.reactTitle')}
+              aria-label={reactionPickMode ? t('game.cancelReaction') : t('game.placeReaction')}
+              className={`cursor-pointer flex items-center justify-center gap-1.5 px-3 sm:px-0 sm:w-28 py-2 rounded-xl border text-sm font-medium whitespace-nowrap shrink-0 transition ${
+                reactionPickMode
+                  ? 'bg-sky-400 border-sky-300 text-slate-950'
+                  : 'game-control'
+              }`}
+            >
+              {reactionPickMode ? (
+                <>
+                  <X className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">{t('game.cancel')}</span>
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="w-4 h-4 game-accent-text shrink-0" />
+                  <span className="hidden sm:inline">{t('game.react')}</span>
+                </>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -502,7 +533,42 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
       </header>
 
       {/* Main Board Stage */}
-      <main className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center">
+      <main
+        ref={mainStageRef}
+        onContextMenu={(e) => {
+          if (!reactionsEnabled) return;
+          e.preventDefault();
+          openStageReactionAt(e.clientX, e.clientY);
+        }}
+        onTouchStart={(e) => {
+          if (!reactionsEnabled || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          const cx = touch.clientX;
+          const cy = touch.clientY;
+          longPressTimerRef.current = window.setTimeout(() => {
+            openStageReactionAt(cx, cy);
+          }, 480);
+        }}
+        onTouchMove={() => {
+          if (longPressTimerRef.current !== null) {
+            window.clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+          }
+        }}
+        onTouchEnd={() => {
+          if (longPressTimerRef.current !== null) {
+            window.clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+          }
+        }}
+        onTouchCancel={() => {
+          if (longPressTimerRef.current !== null) {
+            window.clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+          }
+        }}
+        className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center"
+      >
         <FourInARowBoard
           engine={engine}
           version={version}
@@ -514,15 +580,18 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
           onPopOutDisc={(col) => commitMoveAction(currentPlayer.id, { type: 'POP_OUT', col })}
         />
 
-        {/* Reactions Overlay */}
-        <BoardReactionsOverlay
-          reactions={reactions}
-          defaultScope="board-normalized"
-          externalPickMode={reactionPickMode}
-          onExternalPickModeChange={setReactionPickMode}
-          hideTriggerButton
-          onSubmitReaction={onSendReaction}
-        />
+        {/* Reactions Overlay (Online Rooms Only) */}
+        {reactionsEnabled && (
+          <BoardReactionsOverlay
+            reactions={reactions}
+            defaultScope="board-normalized"
+            externalPickerRequest={externalPickerRequest}
+            externalPickMode={reactionPickMode}
+            onExternalPickModeChange={setReactionPickMode}
+            hideTriggerButton
+            onSubmitReaction={onSendReaction}
+          />
+        )}
 
         {/* Turn / Status Pill */}
         {!engine.isGameOver() && (

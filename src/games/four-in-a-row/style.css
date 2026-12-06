@@ -145,10 +145,27 @@
   animation: f4WinPulse 1.5s ease-in-out infinite;
 }
 
+.f4-popout-btn {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.f4-popout-btn:hover {
+  filter: brightness(1.12);
+}
+
+.f4-popout-btn:active {
+  transform: scale(0.92);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .f4-disc-drop,
   .f4-disc-shift,
   .f4-win-halo {
     animation: none !important;
+  }
+  .f4-popout-btn {
+    transition: none !important;
   }
 }

@@ -399,7 +399,8 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
               onMouseLeave={() => {
                 setHoveredCol((prev) => (prev === c ? null : prev));
               }}
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 if (playable) onDropDisc(c);
               }}
             />
@@ -413,32 +414,44 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
               const allowed = popOutColumns.includes(c);
               if (!allowed) return null;
               const cx = cellCenterX(c);
-              const cy = boardY + boardH + STAND_H + 22;
+              const cy = boardY + boardH + STAND_H + 24;
               return (
-                <g
-                  key={`popout-${c}`}
-                  transform={`translate(${cx}, ${cy})`}
-                  role="button"
-                  aria-label={t('game.popOutBtn', { col: c + 1 })}
-                  className="cursor-pointer"
-                  onClick={() => onPopOutDisc(c)}
-                >
-                  <title>{t('game.popOutBtn', { col: c + 1 })}</title>
-                  <circle
-                    r="18"
-                    fill={activeColor.hex}
-                    fillOpacity="0.22"
-                    stroke={activeColor.hex}
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M0 -7 V6 M-6 1 L0 7 L6 1"
-                    fill="none"
-                    stroke={isLight ? '#0f172a' : '#f8fafc'}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                <g key={`popout-${c}`} transform={`translate(${cx}, ${cy})`}>
+                  <g
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t('game.popOutBtn', { col: c + 1 })}
+                    className="cursor-pointer f4-popout-btn focus:outline-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPopOutDisc(c);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onPopOutDisc(c);
+                      }
+                    }}
+                  >
+                    <title>{t('game.popOutBtn', { col: c + 1 })}</title>
+                    <circle r="32" fill="transparent" />
+                    <circle
+                      r="21"
+                      fill={activeColor.hex}
+                      fillOpacity="0.28"
+                      stroke={activeColor.hex}
+                      strokeWidth="2.2"
+                    />
+                    <path
+                      d="M0 -8 V7 M-6.5 1.5 L0 8 L6.5 1.5"
+                      fill="none"
+                      stroke={isLight ? '#0f172a' : '#f8fafc'}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </g>
                 </g>
               );
             })}

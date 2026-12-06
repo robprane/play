@@ -102,7 +102,7 @@ const server = http.createServer((req, res) => {
 
     if (req.method === 'GET' && action === 'events') {
       const peerId = parsedUrl.searchParams.get('peerId') || '';
-      const name = parsedUrl.searchParams.get('name') || 'Игрок';
+      const name = parsedUrl.searchParams.get('name') || 'Player';
       const seed = parsedUrl.searchParams.get('seed') || '';
 
       if (!peerId) {
@@ -228,15 +228,15 @@ const server = http.createServer((req, res) => {
 
   if (!fs.existsSync(filePath)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Сначала выполните сборку проекта: npm run build');
+    res.end('Build not found. Run: npm run build');
     return;
   }
 
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-  // Never aggressively cache index.html or Service Worker script
-  if (ext === '.html' || parsedUrl.pathname === '/sw.js') {
+  // Never aggressively cache index.html, Service Worker script, or PWA manifest
+  if (ext === '.html' || ext === '.webmanifest' || parsedUrl.pathname === '/sw.js') {
     res.writeHead(200, {
       'Content-Type': contentType,
       'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -258,7 +258,9 @@ const server = http.createServer((req, res) => {
   const cacheControl =
     ext === '.js' || ext === '.css'
       ? 'public, max-age=31536000, immutable'
-      : 'public, max-age=86400';
+      : parsedUrl.pathname.startsWith('/icons/')
+        ? 'public, max-age=300, must-revalidate'
+        : 'public, max-age=86400';
 
   // Full HTTP Byte-Range support (required by iOS / iPadOS Safari AVFoundation for audio playback)
   const rangeHeader = req.headers.range;

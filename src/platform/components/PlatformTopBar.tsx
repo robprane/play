@@ -67,7 +67,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
           className="flex items-center gap-2.5 text-left shrink-0 rounded-full pr-3 py-1 hover:bg-white/5"
         >
           <img
-            src="/icons/icon.svg"
+            src="/icons/icon.svg?v=3"
             alt="PLAY"
             width={36}
             height={36}

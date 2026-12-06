@@ -1,12 +1,12 @@
-const CACHE_NAME = 'play-oreki-v3';
+const CACHE_NAME = 'play-oreki-v4';
 const CORE_SHELL = [
   '/',
-  '/manifest.webmanifest',
-  '/icons/icon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
+  '/manifest.webmanifest?v=3',
+  '/icons/icon.svg?v=3',
+  '/icons/icon-192.png?v=3',
+  '/icons/icon-512.png?v=3',
+  '/icons/icon-maskable-512.png?v=3',
+  '/icons/apple-touch-icon.png?v=3',
 ];
 
 self.addEventListener('install', (event) => {

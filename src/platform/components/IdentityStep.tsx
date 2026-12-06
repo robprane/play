@@ -26,7 +26,7 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
         className="play-glass w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-6 text-center"
       >
         <img
-          src="/icons/icon.svg"
+          src="/icons/icon.svg?v=3"
           alt="PLAY"
           width={80}
           height={80}

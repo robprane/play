@@ -1,0 +1,124 @@
+/* Isolated Cyan-Sapphire Prism theme for Hex */
+
+.game-backdrop-hex {
+  background-color: var(--game-bg-solid, #07161c);
+  background-image:
+    radial-gradient(circle at 20% 22%, rgba(6, 182, 212, 0.18) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(59, 130, 246, 0.14) 0%, transparent 52%),
+    linear-gradient(160deg, #051116 0%, #0a1f28 55%, #040d12 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-hex {
+  background-color: var(--game-bg-solid, #ecfeff);
+  background-image:
+    radial-gradient(circle at 20% 22%, rgba(6, 182, 212, 0.16) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(59, 130, 246, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, #f0fdff 0%, #cffafe 55%, #ecfeff 100%);
+}
+
+.game-theme-hex-shell,
+.game-theme-hex {
+  --game-bg-solid: #07161c;
+  --game-header-bg: rgba(7, 22, 28, 0.86);
+  --game-panel-bg: rgba(11, 34, 43, 0.92);
+  --game-panel-solid: #0b222b;
+  --game-surface-bg: rgba(8, 25, 32, 0.82);
+  --game-surface-hover: rgba(16, 48, 60, 0.94);
+  --game-control-bg: rgba(16, 48, 60, 0.88);
+  --game-control-hover: #154051;
+  --game-input-bg: #0b222b;
+  --game-border: rgba(34, 211, 238, 0.38);
+  --game-border-subtle: rgba(148, 163, 184, 0.16);
+  --game-border-strong: rgba(34, 211, 238, 0.48);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #cffafe;
+  --game-text-primary: #f8fafc;
+  --game-text-secondary: #cbd5e1;
+  --game-text-muted: #94a3b8;
+  --game-accent: #22d3ee;
+  --game-accent-text: #67e8f9;
+  --game-accent-soft: rgba(8, 145, 178, 0.38);
+  --game-accent-soft-hover: rgba(8, 145, 178, 0.56);
+  --game-accent-border: rgba(34, 211, 238, 0.56);
+  --game-modal-backdrop: rgba(4, 12, 16, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(22, 78, 99, 0.45) 0%, #0b222b 50%, rgba(22, 78, 99, 0.45) 100%);
+  --game-logo-0: #67e8f9;
+  --game-logo-1: #06b6d4;
+  --game-logo-2: #0e7490;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-hex {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(6, 182, 212, 0.16) 0%, transparent 56%),
+    linear-gradient(160deg, #051116 0%, #0a1f28 55%, #040d12 100%);
+}
+
+:root[data-theme="light"] .game-theme-hex-shell,
+:root[data-theme="light"] .game-theme-hex {
+  --game-bg-solid: #ecfeff;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(236, 254, 255, 0.92);
+  --game-surface-hover: rgba(207, 250, 254, 0.95);
+  --game-control-bg: rgba(224, 249, 254, 0.96);
+  --game-control-hover: #a5f3fc;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(8, 145, 178, 0.28);
+  --game-border-subtle: rgba(15, 23, 42, 0.12);
+  --game-border-strong: rgba(8, 145, 178, 0.42);
+  --game-divider: rgba(15, 23, 42, 0.11);
+  --game-text: #164e63;
+  --game-text-primary: #0f172a;
+  --game-text-secondary: #334155;
+  --game-text-muted: #64748b;
+  --game-accent: #0891b2;
+  --game-accent-text: #0e7490;
+  --game-accent-soft: rgba(6, 182, 212, 0.14);
+  --game-accent-soft-hover: rgba(6, 182, 212, 0.24);
+  --game-accent-border: rgba(8, 145, 178, 0.5);
+  --game-modal-backdrop: rgba(15, 23, 42, 0.45);
+  --game-header-grad: linear-gradient(90deg, #cffafe 0%, #ffffff 50%, #cffafe 100%);
+  --game-logo-0: #22d3ee;
+  --game-logo-1: #0891b2;
+  --game-logo-2: #155e75;
+}
+
+:root[data-theme="light"] .game-theme-hex {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(6, 182, 212, 0.15) 0%, transparent 58%),
+    linear-gradient(160deg, #f0fdff 0%, #cffafe 55%, #ecfeff 100%);
+}
+
+@keyframes hexStonePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hex-stone-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hexStonePop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-stone-pop {
+    animation: none !important;
+  }
+}

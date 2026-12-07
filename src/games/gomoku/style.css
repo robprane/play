@@ -1,0 +1,124 @@
+/* Isolated Crimson-Sakura & Warm Cedar Goban theme for Gomoku */
+
+.game-backdrop-gomoku {
+  background-color: var(--game-bg-solid, #180c10);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(244, 63, 94, 0.18) 0%, transparent 48%),
+    radial-gradient(circle at 84% 78%, rgba(217, 119, 6, 0.14) 0%, transparent 52%),
+    linear-gradient(160deg, #13090d 0%, #221017 55%, #10070a 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-gomoku {
+  background-color: var(--game-bg-solid, #fff5f6);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(244, 63, 94, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 84% 78%, rgba(245, 158, 11, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, #fff7f8 0%, #ffe4e8 55%, #fff5f6 100%);
+}
+
+.game-theme-gomoku-shell,
+.game-theme-gomoku {
+  --game-bg-solid: #180c10;
+  --game-header-bg: rgba(24, 12, 16, 0.86);
+  --game-panel-bg: rgba(36, 18, 24, 0.92);
+  --game-panel-solid: #241218;
+  --game-surface-bg: rgba(26, 13, 17, 0.82);
+  --game-surface-hover: rgba(54, 26, 35, 0.94);
+  --game-control-bg: rgba(54, 26, 35, 0.88);
+  --game-control-hover: #47202c;
+  --game-input-bg: #241218;
+  --game-border: rgba(251, 113, 133, 0.38);
+  --game-border-subtle: rgba(148, 163, 184, 0.16);
+  --game-border-strong: rgba(251, 113, 133, 0.48);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #ffe4e6;
+  --game-text-primary: #f8fafc;
+  --game-text-secondary: #e2e8f0;
+  --game-text-muted: #94a3b8;
+  --game-accent: #fb7185;
+  --game-accent-text: #fda4af;
+  --game-accent-soft: rgba(190, 18, 60, 0.38);
+  --game-accent-soft-hover: rgba(190, 18, 60, 0.56);
+  --game-accent-border: rgba(251, 113, 133, 0.56);
+  --game-modal-backdrop: rgba(14, 6, 9, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(136, 19, 55, 0.45) 0%, #241218 50%, rgba(136, 19, 55, 0.45) 100%);
+  --game-logo-0: #fda4af;
+  --game-logo-1: #f43f5e;
+  --game-logo-2: #9f1239;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-gomoku {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(244, 63, 94, 0.16) 0%, transparent 56%),
+    linear-gradient(160deg, #13090d 0%, #221017 55%, #10070a 100%);
+}
+
+:root[data-theme="light"] .game-theme-gomoku-shell,
+:root[data-theme="light"] .game-theme-gomoku {
+  --game-bg-solid: #fff5f6;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(255, 241, 242, 0.92);
+  --game-surface-hover: rgba(255, 228, 230, 0.95);
+  --game-control-bg: rgba(255, 236, 239, 0.96);
+  --game-control-hover: #fecdd3;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(225, 29, 72, 0.28);
+  --game-border-subtle: rgba(15, 23, 42, 0.12);
+  --game-border-strong: rgba(225, 29, 72, 0.42);
+  --game-divider: rgba(15, 23, 42, 0.11);
+  --game-text: #881337;
+  --game-text-primary: #0f172a;
+  --game-text-secondary: #334155;
+  --game-text-muted: #64748b;
+  --game-accent: #e11d48;
+  --game-accent-text: #be123c;
+  --game-accent-soft: rgba(244, 63, 94, 0.14);
+  --game-accent-soft-hover: rgba(244, 63, 94, 0.24);
+  --game-accent-border: rgba(225, 29, 72, 0.5);
+  --game-modal-backdrop: rgba(15, 23, 42, 0.45);
+  --game-header-grad: linear-gradient(90deg, #ffe4e6 0%, #ffffff 50%, #ffe4e6 100%);
+  --game-logo-0: #fb7185;
+  --game-logo-1: #e11d48;
+  --game-logo-2: #881337;
+}
+
+:root[data-theme="light"] .game-theme-gomoku {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(244, 63, 94, 0.14) 0%, transparent 58%),
+    linear-gradient(160deg, #fff7f8 0%, #ffe4e8 55%, #fff5f6 100%);
+}
+
+@keyframes gomokuStoneDrop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gomoku-stone-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gomokuStoneDrop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gomoku-stone-drop {
+    animation: none !important;
+  }
+}

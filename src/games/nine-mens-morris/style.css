@@ -1,0 +1,124 @@
+/* Isolated Royal Lavender-Slate & Carved Walnut theme for Nine Men's Morris */
+
+.game-backdrop-nine-mens-morris {
+  background-color: var(--game-bg-solid, #130f1e);
+  background-image:
+    radial-gradient(circle at 20% 22%, rgba(167, 139, 250, 0.18) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(217, 119, 6, 0.13) 0%, transparent 52%),
+    linear-gradient(160deg, #0f0c18 0%, #1c152b 55%, #0c0914 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-nine-mens-morris {
+  background-color: var(--game-bg-solid, #f6f3ff);
+  background-image:
+    radial-gradient(circle at 20% 22%, rgba(167, 139, 250, 0.16) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, #f9f7ff 0%, #ede9fe 55%, #f6f3ff 100%);
+}
+
+.game-theme-nine-mens-morris-shell,
+.game-theme-nine-mens-morris {
+  --game-bg-solid: #130f1e;
+  --game-header-bg: rgba(19, 15, 30, 0.86);
+  --game-panel-bg: rgba(30, 23, 46, 0.92);
+  --game-panel-solid: #1e172e;
+  --game-surface-bg: rgba(21, 16, 34, 0.82);
+  --game-surface-hover: rgba(44, 34, 68, 0.94);
+  --game-control-bg: rgba(44, 34, 68, 0.88);
+  --game-control-hover: #3b2d5c;
+  --game-input-bg: #1e172e;
+  --game-border: rgba(196, 181, 253, 0.36);
+  --game-border-subtle: rgba(148, 163, 184, 0.16);
+  --game-border-strong: rgba(196, 181, 253, 0.48);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #f3e8ff;
+  --game-text-primary: #f8fafc;
+  --game-text-secondary: #cbd5e1;
+  --game-text-muted: #94a3b8;
+  --game-accent: #c4b5fd;
+  --game-accent-text: #ddd6fe;
+  --game-accent-soft: rgba(124, 58, 237, 0.38);
+  --game-accent-soft-hover: rgba(124, 58, 237, 0.56);
+  --game-accent-border: rgba(196, 181, 253, 0.56);
+  --game-modal-backdrop: rgba(10, 7, 16, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(91, 33, 182, 0.42) 0%, #1e172e 50%, rgba(91, 33, 182, 0.42) 100%);
+  --game-logo-0: #ddd6fe;
+  --game-logo-1: #a78bfa;
+  --game-logo-2: #6d28d9;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-nine-mens-morris {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 16%, rgba(167, 139, 250, 0.16) 0%, transparent 56%),
+    linear-gradient(160deg, #0f0c18 0%, #1c152b 55%, #0c0914 100%);
+}
+
+:root[data-theme="light"] .game-theme-nine-mens-morris-shell,
+:root[data-theme="light"] .game-theme-nine-mens-morris {
+  --game-bg-solid: #f6f3ff;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(245, 243, 255, 0.92);
+  --game-surface-hover: rgba(237, 233, 254, 0.95);
+  --game-control-bg: rgba(243, 238, 255, 0.96);
+  --game-control-hover: #ddd6fe;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(109, 40, 217, 0.28);
+  --game-border-subtle: rgba(15, 23, 42, 0.12);
+  --game-border-strong: rgba(109, 40, 217, 0.42);
+  --game-divider: rgba(15, 23, 42, 0.11);
+  --game-text: #4c1d95;
+  --game-text-primary: #0f172a;
+  --game-text-secondary: #334155;
+  --game-text-muted: #64748b;
+  --game-accent: #7c3aed;
+  --game-accent-text: #6d28d9;
+  --game-accent-soft: rgba(139, 92, 246, 0.14);
+  --game-accent-soft-hover: rgba(139, 92, 246, 0.24);
+  --game-accent-border: rgba(109, 40, 217, 0.5);
+  --game-modal-backdrop: rgba(15, 23, 42, 0.45);
+  --game-header-grad: linear-gradient(90deg, #ede9fe 0%, #ffffff 50%, #ede9fe 100%);
+  --game-logo-0: #c4b5fd;
+  --game-logo-1: #7c3aed;
+  --game-logo-2: #4c1d95;
+}
+
+:root[data-theme="light"] .game-theme-nine-mens-morris {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 16%, rgba(167, 139, 250, 0.15) 0%, transparent 58%),
+    linear-gradient(160deg, #f9f7ff 0%, #ede9fe 55%, #f6f3ff 100%);
+}
+
+@keyframes nmmStonePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nmm-stone-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nmmStonePop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nmm-stone-pop {
+    animation: none !important;
+  }
+}

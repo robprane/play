@@ -53,6 +53,50 @@ const SYNTH_PRESETS: Record<string, { intervalMs: number; noteDuration: number; 
       { chord: [220.0, 293.66, 329.63, 392.0], bell: 587.33 },
     ],
   },
+  // Crisp indigo polyrhythm progression (Ultimate Tic-Tac-Toe): Fm9 -> DbMaj7 -> Bbm9 -> C7sus4
+  indigo: {
+    intervalMs: 3600,
+    noteDuration: 3.9,
+    bars: [
+      { chord: [174.61, 261.63, 311.13, 392.0], bell: 698.46 },
+      { chord: [138.59, 207.65, 261.63, 329.63], bell: 622.25 },
+      { chord: [233.08, 277.18, 349.23, 415.3], bell: 783.99 },
+      { chord: [130.81, 196.0, 233.08, 349.23], bell: 659.25 },
+    ],
+  },
+  // Tranquil bamboo zen progression (Gomoku): Amaj9 -> F#m7 -> Dmaj7 -> E6
+  zen: {
+    intervalMs: 4400,
+    noteDuration: 4.7,
+    bars: [
+      { chord: [220.0, 277.18, 329.63, 493.88], bell: 659.25 },
+      { chord: [185.0, 277.18, 329.63, 440.0], bell: 554.37 },
+      { chord: [146.83, 220.0, 277.18, 369.99], bell: 739.99 },
+      { chord: [164.81, 246.94, 329.63, 415.3], bell: 659.25 },
+    ],
+  },
+  // Shimmering crystalline prism progression (Hex): EbMaj9 -> Cm9 -> AbMaj7 -> Bbadd9
+  prism: {
+    intervalMs: 3500,
+    noteDuration: 3.8,
+    bars: [
+      { chord: [155.56, 233.08, 293.66, 392.0], bell: 783.99 },
+      { chord: [130.81, 196.0, 233.08, 293.66], bell: 622.25 },
+      { chord: [207.65, 261.63, 311.13, 392.0], bell: 698.46 },
+      { chord: [233.08, 293.66, 349.23, 523.25], bell: 783.99 },
+    ],
+  },
+  // Classic parchment-velvet progression (Nine Men's Morris): Gm9 -> Ebmaj7 -> Cm7 -> D7sus4
+  velvet: {
+    intervalMs: 4100,
+    noteDuration: 4.4,
+    bars: [
+      { chord: [196.0, 233.08, 293.66, 440.0], bell: 587.33 },
+      { chord: [155.56, 233.08, 293.66, 392.0], bell: 622.25 },
+      { chord: [130.81, 196.0, 233.08, 311.13], bell: 587.33 },
+      { chord: [146.83, 220.0, 261.63, 392.0], bell: 659.25 },
+    ],
+  },
 };
 
 class SoundService {

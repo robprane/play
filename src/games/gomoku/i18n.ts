@@ -1,0 +1,186 @@
+import { createGameTranslator } from '../../platform/i18n';
+
+const GOMOKU_MESSAGES_EN = {
+  // Setup Options
+  'setup.title': 'Board & Rules',
+  'setup.rules': 'Rules',
+  'setup.summary': '{{size}}×{{size}} • Free-style',
+  'setup.summaryExact': '{{size}}×{{size}} • Exact 5',
+  'setup.boardSize': 'Board Dimensions',
+  'setup.size11': '11 × 11',
+  'setup.size15': '15 × 15',
+  'setup.size19': '19 × 19',
+  'setup.fast': 'Quick match',
+  'setup.standard': 'Tournament standard',
+  'setup.grand': 'Full Go board',
+  'setup.exactFiveTitle': 'Exact 5-in-a-Row Only',
+  'setup.exactFiveDesc':
+    'Overlines of 6 or more consecutive stones do not count as a win (classic Renju rule).',
+  'setup.on': 'On',
+  'setup.off': 'Off',
+
+  // Rules Modal
+  'rules.title': 'How to Play Gomoku',
+  'rules.goalTitle': 'Objective',
+  'rules.goalBody':
+    'Be the first player to form an unbroken line of 5 (or more) stones horizontally, vertically, or diagonally on the {{size}}×{{size}} board.',
+  'rules.goalBodyExact':
+    'Exact-5 mode is active: form an unbroken line of EXACTLY 5 stones (lines of 6+ stones do not win).',
+  'rules.turnTitle': 'Alternating Stones',
+  'rules.turnBody':
+    'Players take turns placing one stone on any empty intersection. Stones never move or get captured once placed.',
+  'rules.controlsTitle': 'Controls',
+  'rules.controlsBody':
+    'Click or tap any empty intersection to place a stone, or use Arrow keys and Enter/Space on desktop. Right-click or long-press in online rooms to react.',
+
+  // In-Game HUD & Prompts
+  'game.you': '(You)',
+  'game.undo': 'Undo',
+  'game.react': 'React',
+  'game.cancel': 'Cancel',
+  'game.cancelReaction': 'Cancel reaction',
+  'game.placeReaction': 'Place reaction',
+  'game.reactTitle': 'Place a reaction bubble (or right-click / long-press board)',
+  'game.menu': 'Menu',
+  'game.yourTurn': 'Your turn — place a stone',
+  'game.aiThinking': 'AI Thinking: {{name}}…',
+  'game.turnOf': 'Turn: {{name}}…',
+  'game.stonesCount': '{{count}} stones',
+  'game.exactBadge': 'Exact 5',
+  'game.quickSettingsTitle': 'Quick Settings — Gomoku',
+  'game.rulesGuide': 'Rules Guide',
+  'game.gameplay': 'Gameplay',
+  'game.animTitle': 'Stone Animations',
+  'game.animDesc': 'Smooth stone placement pop and winning line highlight',
+  'game.savesHistory': 'Saves & History ({{count}} moves)',
+  'game.roomLabel': 'Room {{code}}',
+  'game.localMatch': 'Local Match',
+  'game.undoMove': 'Undo Move',
+  'game.saveSnapshot': 'Save Snapshot',
+  'game.snapshotSaved': 'Saved to a new manual slot.',
+  'game.savedGames': 'Saved Games',
+  'game.roomConnected': 'Room {{code}} • Connected: {{count}}',
+  'game.roomLobby': 'Room Lobby',
+  'game.leaveMatch': 'Leave Match (Auto-Saved)',
+  'game.syncedState': 'Synced state ({{count}} moves).',
+  'game.undoFailed': 'Undo failed!',
+  'game.moveUndone': 'Move undone ({{count}} moves).',
+  'game.undoVote': 'Undo Vote',
+  'game.yesCount': 'Yes: {{yes}} / {{total}}',
+  'game.undoRequestText': 'requests reverting to move #{{count}}.',
+  'game.undoRejected': 'Undo request rejected.',
+  'game.decline': 'Decline',
+  'game.accept': 'Accept',
+  'game.waitingPlayers': 'Waiting for other players…',
+  'game.matchResults': 'Match Results',
+
+  // Game Over Modal
+  'gameOver.winTitle': 'Victory!',
+  'gameOver.defeatTitle': 'Defeat',
+  'gameOver.completeTitle': 'Match Complete',
+  'gameOver.drawTitle': 'Draw Game',
+  'gameOver.winner': 'Winner:',
+  'gameOver.drawDesc': 'The board is completely filled without a winning five-in-a-row line.',
+  'gameOver.totalMoves': 'Total Moves',
+  'gameOver.boardSummary': 'Board',
+  'gameOver.inspectBoard': 'Inspect Board',
+  'gameOver.backToRoom': 'Back to Room',
+  'gameOver.backToMenu': 'Back to Menu',
+  'gameOver.playAgain': 'Play Again',
+} as const;
+
+export type GomokuMessageKey = keyof typeof GOMOKU_MESSAGES_EN;
+
+const GOMOKU_MESSAGES_RU: Record<GomokuMessageKey, string> = {
+  // Setup Options
+  'setup.title': 'Доска и правила',
+  'setup.rules': 'Правила',
+  'setup.summary': '{{size}}×{{size}} • Свободный ряд',
+  'setup.summaryExact': '{{size}}×{{size}} • Ровно 5',
+  'setup.boardSize': 'Размер поля',
+  'setup.size11': '11 × 11',
+  'setup.size15': '15 × 15',
+  'setup.size19': '19 × 19',
+  'setup.fast': 'Быстрая партия',
+  'setup.standard': 'Турнирный стандарт',
+  'setup.grand': 'Полный гобан 19×19',
+  'setup.exactFiveTitle': 'Только ровно 5 в ряд',
+  'setup.exactFiveDesc':
+    'Длинный ряд из 6 и более камней не засчитывается как победа (классическое правило Рэндзю).',
+  'setup.on': 'Вкл',
+  'setup.off': 'Выкл',
+
+  // Rules Modal
+  'rules.title': 'Правила «Гомоку»',
+  'rules.goalTitle': 'Цель игры',
+  'rules.goalBody':
+    'Первым выстроить непрерывный ряд из 5 (или более) своих камней по горизонтали, вертикали или диагонали на поле {{size}}×{{size}}.',
+  'rules.goalBodyExact':
+    'Активен режим «Ровно 5»: необходимо собрать линию ровно из 5 камней (ряды из 6+ камней победу не приносят).',
+  'rules.turnTitle': 'Ходы игроков',
+  'rules.turnBody':
+    'Игроки по очереди ставят по одному камню на любое свободное пересечение. Выставленные камни не передвигаются и не снимаются.',
+  'rules.controlsTitle': 'Управление',
+  'rules.controlsBody':
+    'Нажмите на свободное пересечение, чтобы поставить камень, или используйте стрелки и Enter/Пробел. ПКМ или долгое удержание по полю в онлайн-комнате открывает реакцию.',
+
+  // In-Game HUD & Prompts
+  'game.you': '(Вы)',
+  'game.undo': 'Отмена',
+  'game.react': 'Реакция',
+  'game.cancel': 'Отмена',
+  'game.cancelReaction': 'Отменить реакцию',
+  'game.placeReaction': 'Поставить реакцию',
+  'game.reactTitle': 'Поставить реакцию (или ПКМ / долгое удержание по полю)',
+  'game.menu': 'Меню',
+  'game.yourTurn': 'Ваш ход — поставьте камень',
+  'game.aiThinking': 'Думает ИИ: {{name}}…',
+  'game.turnOf': 'Ход: {{name}}…',
+  'game.stonesCount': 'Камней: {{count}}',
+  'game.exactBadge': 'Ровно 5',
+  'game.quickSettingsTitle': 'Настройки — Гомоку',
+  'game.rulesGuide': 'Правила игры',
+  'game.gameplay': 'Игровой процесс',
+  'game.animTitle': 'Анимации камней',
+  'game.animDesc': 'Плавное появление камней и подсветка победной пятёрки',
+  'game.savesHistory': 'Сохранения и история ({{count}} х.)',
+  'game.roomLabel': 'Комната {{code}}',
+  'game.localMatch': 'Локальная партия',
+  'game.undoMove': 'Отменить ход',
+  'game.saveSnapshot': 'Сохранить слот',
+  'game.snapshotSaved': 'Сохранено в новый ручной слот.',
+  'game.savedGames': 'Все сохранения',
+  'game.roomConnected': 'Комната {{code}} • В сети: {{count}}',
+  'game.roomLobby': 'В лобби комнаты',
+  'game.leaveMatch': 'Выйти в меню (автосохранение)',
+  'game.syncedState': 'Состояние синхронизировано ({{count}} х.).',
+  'game.undoFailed': 'Не удалось отменить ход!',
+  'game.moveUndone': 'Ход отменён ({{count}} х.).',
+  'game.undoVote': 'Голосование за отмену',
+  'game.yesCount': 'За: {{yes}} / {{total}}',
+  'game.undoRequestText': 'предлагает откатиться к ходу #{{count}}.',
+  'game.undoRejected': 'Запрос на откат отклонён.',
+  'game.decline': 'Отклонить',
+  'game.accept': 'Принять',
+  'game.waitingPlayers': 'Ожидание остальных игроков…',
+  'game.matchResults': 'Итоги партии',
+
+  // Game Over Modal
+  'gameOver.winTitle': 'Победа!',
+  'gameOver.defeatTitle': 'Поражение',
+  'gameOver.completeTitle': 'Партия завершена',
+  'gameOver.drawTitle': 'Ничья',
+  'gameOver.winner': 'Победитель:',
+  'gameOver.drawDesc': 'Всё поле заполнено, но никто не собрал пять в ряд.',
+  'gameOver.totalMoves': 'Всего ходов',
+  'gameOver.boardSummary': 'Доска',
+  'gameOver.inspectBoard': 'Осмотреть доску',
+  'gameOver.backToRoom': 'В комнату',
+  'gameOver.backToMenu': 'В меню',
+  'gameOver.playAgain': 'Сыграть снова',
+};
+
+export const useGomokuT = createGameTranslator<Record<GomokuMessageKey, string>>({
+  en: GOMOKU_MESSAGES_EN,
+  ru: GOMOKU_MESSAGES_RU,
+});

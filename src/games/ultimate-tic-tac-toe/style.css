@@ -1,0 +1,122 @@
+/* Isolated Indigo-Violet Meta-Grid theme for Ultimate Tic-Tac-Toe */
+
+.game-backdrop-ultimate-tic-tac-toe {
+  background-color: var(--game-bg-solid, #0e0c1d);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.2) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.14) 0%, transparent 52%),
+    linear-gradient(160deg, #0b0a17 0%, #15122a 55%, #090814 100%);
+}
+
+:root[data-theme="light"] .game-backdrop-ultimate-tic-tac-toe {
+  background-color: var(--game-bg-solid, #f4f2ff);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.16) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, #f7f5ff 0%, #ede9fe 55%, #f5f3ff 100%);
+}
+
+.game-theme-ultimate-tic-tac-toe-shell,
+.game-theme-ultimate-tic-tac-toe {
+  --game-bg-solid: #0e0c1d;
+  --game-header-bg: rgba(14, 12, 29, 0.86);
+  --game-panel-bg: rgba(24, 21, 46, 0.92);
+  --game-panel-solid: #18152e;
+  --game-surface-bg: rgba(17, 15, 34, 0.82);
+  --game-surface-hover: rgba(34, 29, 64, 0.94);
+  --game-control-bg: rgba(34, 29, 64, 0.88);
+  --game-control-hover: #2d2654;
+  --game-input-bg: #18152e;
+  --game-border: rgba(167, 139, 250, 0.38);
+  --game-border-subtle: rgba(148, 163, 184, 0.16);
+  --game-border-strong: rgba(167, 139, 250, 0.5);
+  --game-divider: rgba(255, 255, 255, 0.1);
+  --game-text: #ede9fe;
+  --game-text-primary: #f8fafc;
+  --game-text-secondary: #cbd5e1;
+  --game-text-muted: #94a3b8;
+  --game-accent: #a78bfa;
+  --game-accent-text: #c4b5fd;
+  --game-accent-soft: rgba(109, 40, 217, 0.4);
+  --game-accent-soft-hover: rgba(109, 40, 217, 0.58);
+  --game-accent-border: rgba(167, 139, 250, 0.56);
+  --game-modal-backdrop: rgba(8, 7, 16, 0.78);
+  --game-header-grad: linear-gradient(90deg, rgba(76, 29, 149, 0.45) 0%, #18152e 50%, rgba(76, 29, 149, 0.45) 100%);
+  --game-logo-0: #c4b5fd;
+  --game-logo-1: #8b5cf6;
+  --game-logo-2: #5b21b6;
+  color: var(--game-text-primary);
+  transition:
+    color 350ms ease,
+    background-color 350ms ease;
+}
+
+.game-theme-ultimate-tic-tac-toe {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(139, 92, 246, 0.18) 0%, transparent 56%),
+    linear-gradient(160deg, #0b0a17 0%, #15122a 55%, #090814 100%);
+}
+
+:root[data-theme="light"] .game-theme-ultimate-tic-tac-toe-shell,
+:root[data-theme="light"] .game-theme-ultimate-tic-tac-toe {
+  --game-bg-solid: #f4f2ff;
+  --game-header-bg: rgba(255, 255, 255, 0.88);
+  --game-panel-bg: rgba(255, 255, 255, 0.94);
+  --game-panel-solid: #ffffff;
+  --game-surface-bg: rgba(245, 243, 255, 0.92);
+  --game-surface-hover: rgba(237, 233, 254, 0.96);
+  --game-control-bg: rgba(240, 236, 255, 0.96);
+  --game-control-hover: #e4ddff;
+  --game-input-bg: #ffffff;
+  --game-border: rgba(124, 58, 237, 0.28);
+  --game-border-subtle: rgba(15, 23, 42, 0.12);
+  --game-border-strong: rgba(124, 58, 237, 0.42);
+  --game-divider: rgba(15, 23, 42, 0.11);
+  --game-text: #4c1d95;
+  --game-text-primary: #0f172a;
+  --game-text-secondary: #334155;
+  --game-text-muted: #64748b;
+  --game-accent: #7c3aed;
+  --game-accent-text: #6d28d9;
+  --game-accent-soft: rgba(139, 92, 246, 0.14);
+  --game-accent-soft-hover: rgba(139, 92, 246, 0.24);
+  --game-accent-border: rgba(124, 58, 237, 0.5);
+  --game-modal-backdrop: rgba(15, 23, 42, 0.45);
+  --game-header-grad: linear-gradient(90deg, #ede9fe 0%, #ffffff 50%, #ede9fe 100%);
+  --game-logo-0: #a78bfa;
+  --game-logo-1: #7c3aed;
+  --game-logo-2: #4c1d95;
+}
+
+:root[data-theme="light"] .game-theme-ultimate-tic-tac-toe {
+  background-color: var(--game-bg-solid);
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(139, 92, 246, 0.16) 0%, transparent 58%),
+    linear-gradient(160deg, #f7f5ff 0%, #ede9fe 55%, #f5f3ff 100%);
+}
+
+@keyframes utttPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.58);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.uttt-mark-pop {
+  animation: utttPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uttt-mark-pop {
+    animation: none !important;
+  }
+}

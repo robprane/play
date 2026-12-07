@@ -49,6 +49,17 @@ export const GameIcon: React.FC<GameIconProps> = ({ gameId, className = 'w-11 h-
         </svg>
       );
 
+    case 'ultimate-tic-tac-toe':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#1e1b4b" />
+          <path d="M25 13v38M39 13v38M13 25h38M13 39h38" stroke="#8b5cf6" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M16 16l6 6M22 16l-6 6" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="32" cy="32" r="4" fill="none" stroke="#fb7185" strokeWidth="2.5" />
+          <path d="M42 42l6 6M48 42l-6 6" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+
     default:
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

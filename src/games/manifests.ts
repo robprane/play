@@ -99,6 +99,27 @@ export const HEX_MANIFEST: GameManifest<{ boardSize: 7 | 9 | 11; swapRule: boole
   modes: STANDARD_2P_MODES,
 };
 
+export const ULTIMATE_TIC_TAC_TOE_MANIFEST: GameManifest<{ allowFreeChoiceOnWon: boolean }> = {
+  id: 'ultimate-tic-tac-toe',
+  title: { en: 'Ultimate Tic-Tac-Toe', ru: 'Мега крестики-нолики' },
+  subtitle: { en: 'Meta 9-Board Strategy', ru: 'Стратегия на 9 полях' },
+  shortDescription: {
+    en: 'Win three 3×3 sub-boards in a row while each move dictates where your opponent plays next.',
+    ru: 'Выиграйте три мини-поля 3×3 в ряд — каждый ход задаёт поле для следующего хода соперника.',
+  },
+  enabled: false,
+  status: 'coming-soon',
+  releaseStage: 3,
+  minPlayers: 2,
+  maxPlayers: 2,
+  ratingSupported: true,
+  boardCoordSpace: 'normalized',
+  accentHex: '#8b5cf6',
+  themeClass: 'game-theme-ultimate-tic-tac-toe',
+  defaultConfig: { allowFreeChoiceOnWon: true },
+  modes: STANDARD_2P_MODES,
+};
+
 export const ALL_GAME_MANIFESTS: GameManifest<unknown>[] = [
   CARCASSONNE_MANIFEST as GameManifest<unknown>,
   FOUR_IN_A_ROW_MANIFEST as GameManifest<unknown>,
@@ -107,6 +128,7 @@ export const ALL_GAME_MANIFESTS: GameManifest<unknown>[] = [
   NINE_MENS_MORRIS_MANIFEST as GameManifest<unknown>,
   GOMOKU_MANIFEST as GameManifest<unknown>,
   HEX_MANIFEST as GameManifest<unknown>,
+  ULTIMATE_TIC_TAC_TOE_MANIFEST as GameManifest<unknown>,
 ];
 
 export const ACTIVE_GAME_MANIFESTS: GameManifest<unknown>[] = ALL_GAME_MANIFESTS.filter(

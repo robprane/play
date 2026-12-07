@@ -30,12 +30,6 @@ export const ModeStep: React.FC<ModeStepProps> = ({
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-4xl flex flex-col gap-8">
-        <div className="text-center space-y-1">
-          <h1 className="play-text text-3xl sm:text-4xl font-medium tracking-tight">
-            {t('mode.title')}
-          </h1>
-        </div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Local Play */}
           <button

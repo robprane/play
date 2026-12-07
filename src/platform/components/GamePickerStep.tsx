@@ -22,8 +22,8 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-6">
-      <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
-        {onBack ? (
+      {onBack && (
+        <div className="w-full flex items-center justify-start min-h-[2.5rem]">
           <button
             type="button"
             onClick={onBack}
@@ -32,16 +32,8 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>{t('nav.back')}</span>
           </button>
-        ) : (
-          <div className="w-[5.25rem]" />
-        )}
-
-        <h1 className="play-text text-2xl sm:text-3xl font-medium text-center truncate">
-          {t('gamePicker.title')}
-        </h1>
-
-        <div className="w-[5.25rem]" />
-      </div>
+        </div>
+      )}
 
       {!canSelect && (
         <div className="play-accent-pill text-center text-sm py-2 px-4 rounded-xl mx-auto">

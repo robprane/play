@@ -1677,7 +1677,14 @@ export const App: React.FC = () => {
                   onBack={
                     screen.playMode === 'local'
                       ? () => goBackOrNavigate({ kind: 'mode' })
-                      : undefined
+                      : () => {
+                          voluntarySpectatorsRef.current.clear();
+                          if (mpManager.roomCode) {
+                            mpManager.leaveRoom();
+                          }
+                          setActiveSave(null);
+                          goBackOrNavigate({ kind: 'room-entry' });
+                        }
                   }
                 />
               )}

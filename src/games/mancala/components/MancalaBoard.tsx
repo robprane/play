@@ -395,8 +395,11 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
           startPit.dataset.count = String(startPit.querySelectorAll('.mancala-marble').length);
         }
 
-        await runUpdatePitLayout(targetPit, true, pebble, firstRect, durationMs);
-        targetPit.style.zIndex = '';
+        try {
+          await runUpdatePitLayout(targetPit, true, pebble, firstRect, durationMs);
+        } finally {
+          targetPit.style.zIndex = '';
+        }
 
         try {
           if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -597,7 +600,7 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
           paddingLeft: '0.75rem',
           paddingRight: '0.75rem',
         }}
-        className="w-full h-full flex flex-col items-center justify-center gap-2 select-none"
+        className="relative z-0 isolate w-full h-full flex flex-col items-center justify-center gap-2 select-none"
       >
         {/* Top Side Ownership Label (Player 1) */}
         <div className="flex items-center justify-center gap-2 text-sm font-medium shrink-0">

@@ -97,6 +97,8 @@
     "store1 house00 house01 house02 house03 house04 house05 store0";
   gap: var(--mancala-gap);
   position: relative;
+  z-index: 0;
+  isolation: isolate;
   user-select: none;
 }
 

@@ -50,7 +50,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
 
   return (
     <header
-      className={`w-full z-20 shrink-0 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`sticky top-0 w-full z-20 shrink-0 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         insideGameTheme ? 'game-header' : 'play-header'
       }`}
     >

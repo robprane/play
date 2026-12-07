@@ -1379,9 +1379,14 @@ export const App: React.FC = () => {
           gameBridgeRef={gameBridgeRef}
           onPersistSave={(updated) => {
             setActiveSave(updated);
-            void saveRepository.putSave(updated).then(refreshPersistence);
+            if (updated.isFinished) {
+              void saveRepository.deleteSave(updated.id).then(refreshPersistence);
+            } else {
+              void saveRepository.putSave(updated).then(refreshPersistence);
+            }
           }}
           onCloneToManualSlot={() => {
+            if (activeSave.isFinished) return;
             void saveRepository
               .cloneSaveToManual(activeSave.id)
               .then(() => refreshPersistence());

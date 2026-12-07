@@ -75,10 +75,16 @@ class SoundService {
   })();
   private musicTrackUrl: string | null = null;
   private musicAudio: HTMLAudioElement | null = null;
+  private musicSavedTime = 0;
+  private musicSavedTrackUrl: string | null = null;
+  private musicOpSeq = 0;
   private audioCtx: AudioContext | null = null;
   private synthTimer: number | null = null;
   private synthMasterGain: GainNode | null = null;
+  private synthFilter: BiquadFilterNode | null = null;
   private synthActivePreset: string | null = null;
+  private synthLastPreset: string | null = null;
+  private synthNextBarCtxTime = 0;
   private synthStep = 0;
   private pendingMusicResume = false;
   private bufferCache: Map<string, AudioBuffer> = new Map();
@@ -101,7 +107,7 @@ class SoundService {
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           this.handleAppBackgrounded();
-        } else if (typeof document.hasFocus !== 'function' || document.hasFocus()) {
+        } else {
           this.handleAppForegrounded();
         }
       });
@@ -113,9 +119,39 @@ class SoundService {
     }
   }
 
+  private saveCurrentAudioPosition(): void {
+    if (
+      this.musicAudio &&
+      this.musicTrackUrl &&
+      !this.musicTrackUrl.startsWith('synth:') &&
+      Number.isFinite(this.musicAudio.currentTime) &&
+      this.musicAudio.currentTime > 0
+    ) {
+      this.musicSavedTime = this.musicAudio.currentTime;
+      this.musicSavedTrackUrl = this.musicTrackUrl;
+    }
+  }
+
+  private restoreMusicPosition(audio: HTMLAudioElement): void {
+    if (this.musicSavedTrackUrl !== this.musicTrackUrl || this.musicSavedTime <= 0) return;
+    const safeTime =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? this.musicSavedTime % audio.duration
+        : this.musicSavedTime;
+    if (Math.abs(audio.currentTime - safeTime) > 0.5) {
+      try {
+        audio.currentTime = safeTime;
+      } catch {
+        // ignore seek error before metadata loads
+      }
+    }
+  }
+
   private handleAppBackgrounded(): void {
     this.isAppActive = false;
-    this.stopSynthMusic();
+    this.musicOpSeq++;
+    this.pauseSynthMusic();
+    this.saveCurrentAudioPosition();
     if (this.musicAudio && !this.musicAudio.paused) {
       this.musicAudio.pause();
     }
@@ -269,6 +305,12 @@ class SoundService {
       return;
     }
     this.musicTrackUrl = normalized;
+    this.musicOpSeq++;
+    this.musicSavedTime = 0;
+    this.musicSavedTrackUrl = normalized;
+    this.synthStep = 0;
+    this.synthLastPreset = null;
+    this.stopSynthMusic();
     if (this.musicAudio && normalized && !normalized.startsWith('synth:')) {
       this.musicAudio.pause();
       try {
@@ -285,14 +327,20 @@ class SoundService {
     return this.musicEnabled;
   }
 
-  private stopSynthMusic(): void {
+  private pauseSynthMusic(): void {
     if (this.synthTimer !== null) {
-      window.clearInterval(this.synthTimer);
+      window.clearTimeout(this.synthTimer);
       this.synthTimer = null;
     }
+  }
+
+  private stopSynthMusic(): void {
+    this.pauseSynthMusic();
     const master = this.synthMasterGain;
     this.synthMasterGain = null;
+    this.synthFilter = null;
     this.synthActivePreset = null;
+    this.synthNextBarCtxTime = 0;
     if (master && this.audioCtx) {
       try {
         const now = this.audioCtx.currentTime;
@@ -320,6 +368,7 @@ class SoundService {
     const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
     const bar = preset.bars[this.synthStep % preset.bars.length];
     this.synthStep += 1;
+    this.synthNextBarCtxTime = ctx.currentTime + preset.intervalMs / 1000;
 
     const now = ctx.currentTime;
     const dur = preset.noteDuration;
@@ -354,6 +403,28 @@ class SoundService {
     bellOsc.stop(bellStart + 1.6);
   }
 
+  private scheduleNextSynthBar(presetKey: string, delayMs: number): void {
+    this.pauseSynthMusic();
+    this.synthTimer = window.setTimeout(() => {
+      this.synthTimer = null;
+      if (
+        !this.isAppActive ||
+        (typeof document !== 'undefined' && document.hidden) ||
+        !this.musicEnabled ||
+        this.synthActivePreset !== presetKey ||
+        !this.audioCtx ||
+        !this.synthFilter
+      ) {
+        return;
+      }
+      if (this.audioCtx.state === 'running') {
+        this.scheduleSynthBar(this.audioCtx, this.synthFilter, presetKey);
+        const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
+        this.scheduleNextSynthBar(presetKey, preset.intervalMs);
+      }
+    }, Math.max(0, delayMs));
+  }
+
   private startSynthMusic(presetKey: string): void {
     const ctx = this.getAudioContext();
     if (!ctx) return;
@@ -378,17 +449,24 @@ class SoundService {
 
     if (
       this.synthActivePreset === presetKey &&
-      this.synthTimer !== null &&
-      this.synthMasterGain
+      this.synthMasterGain &&
+      this.synthFilter
     ) {
       this.pendingMusicResume = false;
+      if (this.synthTimer === null) {
+        const remainingMs = Math.max(0, (this.synthNextBarCtxTime - ctx.currentTime) * 1000);
+        this.scheduleNextSynthBar(presetKey, remainingMs);
+      }
       return;
     }
 
+    const keepStep = this.synthLastPreset === presetKey;
+    const savedStep = this.synthStep;
     this.stopSynthMusic();
     this.pendingMusicResume = false;
     this.synthActivePreset = presetKey;
-    this.synthStep = 0;
+    this.synthLastPreset = presetKey;
+    this.synthStep = keepStep ? savedStep : 0;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -401,42 +479,38 @@ class SoundService {
     filter.connect(master);
     master.connect(ctx.destination);
     this.synthMasterGain = master;
+    this.synthFilter = filter;
 
     const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
     this.scheduleSynthBar(ctx, filter, presetKey);
-    this.synthTimer = window.setInterval(() => {
-      if (
-        !this.isAppActive ||
-        (typeof document !== 'undefined' && document.hidden) ||
-        !this.musicEnabled ||
-        this.synthActivePreset !== presetKey ||
-        !this.audioCtx
-      ) {
-        return;
-      }
-      if (this.audioCtx.state === 'running') {
-        this.scheduleSynthBar(this.audioCtx, filter, presetKey);
-      }
-    }, preset.intervalMs);
+    this.scheduleNextSynthBar(presetKey, preset.intervalMs);
   }
 
   private syncMusicPlayback(): void {
-    if (
-      !this.musicEnabled ||
-      !this.musicTrackUrl ||
-      !this.isAppActive ||
-      (typeof document !== 'undefined' && document.hidden)
-    ) {
+    if (!this.musicEnabled || !this.musicTrackUrl) {
+      this.musicOpSeq++;
       this.stopSynthMusic();
-      if (this.musicAudio) {
+      this.saveCurrentAudioPosition();
+      if (this.musicAudio && !this.musicAudio.paused) {
         this.musicAudio.pause();
       }
-      this.pendingMusicResume = this.musicEnabled && Boolean(this.musicTrackUrl);
+      this.pendingMusicResume = false;
+      return;
+    }
+
+    if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) {
+      this.musicOpSeq++;
+      this.pauseSynthMusic();
+      this.saveCurrentAudioPosition();
+      if (this.musicAudio && !this.musicAudio.paused) {
+        this.musicAudio.pause();
+      }
+      this.pendingMusicResume = true;
       return;
     }
 
     if (this.musicTrackUrl.startsWith('synth:')) {
-      if (this.musicAudio) {
+      if (this.musicAudio && !this.musicAudio.paused) {
         this.musicAudio.pause();
       }
       const presetKey = this.musicTrackUrl.slice('synth:'.length);
@@ -453,6 +527,27 @@ class SoundService {
       audio.volume = 0.25;
       audio.setAttribute('playsinline', '');
       audio.src = this.musicTrackUrl;
+      audio.addEventListener('playing', () => {
+        this.pendingMusicResume = false;
+      });
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.paused && Number.isFinite(audio.currentTime) && audio.currentTime > 0) {
+          this.musicSavedTime = audio.currentTime;
+          this.musicSavedTrackUrl = this.musicTrackUrl;
+        }
+      });
+      audio.addEventListener('pause', () => {
+        if (
+          this.musicEnabled &&
+          this.musicTrackUrl &&
+          !this.musicTrackUrl.startsWith('synth:') &&
+          Number.isFinite(audio.currentTime) &&
+          audio.currentTime > 0
+        ) {
+          this.musicSavedTime = audio.currentTime;
+          this.musicSavedTrackUrl = this.musicTrackUrl;
+        }
+      });
       this.musicAudio = audio;
     } else {
       const resolvedUrl = new URL(this.musicTrackUrl, window.location.href).href;
@@ -461,14 +556,40 @@ class SoundService {
       }
     }
 
-    if (this.musicAudio.paused) {
-      this.musicAudio
+    const audio = this.musicAudio;
+    if (audio.paused) {
+      const seq = ++this.musicOpSeq;
+      this.restoreMusicPosition(audio);
+      if (
+        audio.readyState < 1 &&
+        this.musicSavedTrackUrl === this.musicTrackUrl &&
+        this.musicSavedTime > 0
+      ) {
+        audio.addEventListener('loadedmetadata', () => this.restoreMusicPosition(audio), {
+          once: true,
+        });
+      }
+      audio
         .play()
         .then(() => {
+          if (
+            seq !== this.musicOpSeq ||
+            !this.musicEnabled ||
+            !this.isAppActive ||
+            (typeof document !== 'undefined' && document.hidden)
+          ) {
+            if (!audio.paused) {
+              audio.pause();
+            }
+            return;
+          }
           this.pendingMusicResume = false;
+          this.restoreMusicPosition(audio);
         })
         .catch(() => {
-          this.pendingMusicResume = true;
+          if (seq === this.musicOpSeq) {
+            this.pendingMusicResume = true;
+          }
         });
     } else {
       this.pendingMusicResume = false;
@@ -529,6 +650,7 @@ class SoundService {
 
   public play(soundName: string, volume = 0.5, basePath = '/audio'): void {
     if (!this.sfxEnabled) return;
+    if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) return;
     const cleanBase = basePath.replace(/\/+$/, '');
     const url = `${cleanBase}/${soundName}.wav`;
     const ctx = this.getAudioContext();
@@ -564,6 +686,7 @@ class SoundService {
    */
   public playReactionPop(): void {
     if (!this.sfxEnabled) return;
+    if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) return;
     const ctx = this.getAudioContext();
     if (!ctx) return;
     try {
@@ -593,6 +716,7 @@ class SoundService {
    */
   public runSynthesized(fn: (ctx: AudioContext) => void): void {
     if (!this.sfxEnabled) return;
+    if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) return;
     const ctx = this.getAudioContext();
     if (!ctx) return;
     try {

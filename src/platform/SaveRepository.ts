@@ -183,6 +183,16 @@ class IndexedDBSaveRepository implements SaveRepository {
       ? await txGetAll<UniversalSaveRecord>(db, STORE_SAVES)
       : readLsArray<UniversalSaveRecord>(LS_FALLBACK_SAVES);
 
+    const finishedIds = all.filter((s) => s.isFinished).map((s) => s.id);
+    if (finishedIds.length > 0) {
+      all = all.filter((s) => !s.isFinished);
+      if (db) {
+        await Promise.all(finishedIds.map((id) => txDelete(db, STORE_SAVES, id)));
+      } else {
+        writeLsArray(LS_FALLBACK_SAVES, all);
+      }
+    }
+
     if (filter?.gameId) {
       all = all.filter((s) => s.gameId === filter.gameId);
     }
@@ -201,11 +211,18 @@ class IndexedDBSaveRepository implements SaveRepository {
 
   public async getSave(id: string): Promise<UniversalSaveRecord | null> {
     const db = await this.getDb();
+    let found: UniversalSaveRecord | null = null;
     if (db) {
-      return txGet<UniversalSaveRecord>(db, STORE_SAVES, id);
+      found = await txGet<UniversalSaveRecord>(db, STORE_SAVES, id);
+    } else {
+      const all = readLsArray<UniversalSaveRecord>(LS_FALLBACK_SAVES);
+      found = all.find((s) => s.id === id) || null;
     }
-    const all = readLsArray<UniversalSaveRecord>(LS_FALLBACK_SAVES);
-    return all.find((s) => s.id === id) || null;
+    if (found?.isFinished) {
+      await this.deleteSave(id);
+      return null;
+    }
+    return found;
   }
 
   public async getAutosave(
@@ -216,6 +233,10 @@ class IndexedDBSaveRepository implements SaveRepository {
   }
 
   public async putSave(record: UniversalSaveRecord): Promise<void> {
+    if (record.isFinished) {
+      await this.deleteSave(record.id);
+      return;
+    }
     const db = await this.getDb();
     if (db) {
       await txPut(db, STORE_SAVES, record);
@@ -233,7 +254,7 @@ class IndexedDBSaveRepository implements SaveRepository {
     customName?: string
   ): Promise<UniversalSaveRecord | null> {
     const src = await this.getSave(sourceId);
-    if (!src) return null;
+    if (!src || src.isFinished) return null;
 
     const now = Date.now();
     const rand = Math.random().toString(36).slice(2, 7);

@@ -382,15 +382,19 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         );
         if (!verification.valid || !verification.engine) return;
 
+        const verifiedSave: UniversalSaveRecord<CarcassonneMoveAction, CarcassonneGameConfig> = {
+          ...remoteSave,
+          isFinished: verification.engine.turnPhase === 'GAME_OVER',
+        };
         engineRef.current = verification.engine;
-        activeSaveRef.current = remoteSave;
-        onPersistSave(remoteSave);
+        activeSaveRef.current = verifiedSave;
+        onPersistSave(verifiedSave);
         prevScoreEventsLenRef.current = verification.engine.scoreEvents.length;
         setEngine(verification.engine);
         setPendingPlacement(null);
         setFestivalReturnMode(false);
-        mpManager.setActiveSessionMeta(remoteSave.id, remoteSave.moveHistory.length);
-        showTemporaryNotice(tRef.current('game.syncedState', { count: remoteSave.moveHistory.length }));
+        mpManager.setActiveSessionMeta(verifiedSave.id, verifiedSave.moveHistory.length);
+        showTemporaryNotice(tRef.current('game.syncedState', { count: verifiedSave.moveHistory.length }));
         bumpVersion();
       },
       onRollbackExecuted: (targetMoveCount) => {
@@ -939,7 +943,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   return (
     <div className="game-theme-carcassonne play-game-enter no-touch-select relative w-screen app-dvh overflow-hidden flex flex-col">
       {/* Header */}
-      <header className="z-20 game-header px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
+      <header className="shrink-0 z-20 game-header px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
         <div className="flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 px-0.5">
           {engine.players.map((pl, idx) => {
             const isCurrent =
@@ -1779,12 +1783,13 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
+                disabled={engine.turnPhase === 'GAME_OVER'}
                 onClick={() => {
                   onCloneToManualSlot();
                   setShowSettingsModal(false);
                   showTemporaryNotice(t('game.snapshotSaved'));
                 }}
-                className="h-10 px-3 rounded-lg bg-emerald-500/18 dark:bg-emerald-950/70 hover:bg-emerald-500/28 dark:hover:bg-emerald-900 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 text-sm font-medium flex items-center justify-center gap-1.5"
+                className="h-10 px-3 rounded-lg bg-emerald-500/18 dark:bg-emerald-950/70 hover:bg-emerald-500/28 dark:hover:bg-emerald-900 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 disabled:opacity-40 text-sm font-medium flex items-center justify-center gap-1.5"
               >
                 <Archive className="w-4 h-4 shrink-0" />
                 <span>{t('game.saveSnapshot')}</span>

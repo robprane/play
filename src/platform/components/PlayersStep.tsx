@@ -159,22 +159,38 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
   const difficultyLabel = (d: AIDifficulty) =>
     d === 'low' ? t('players.diffLow') : d === 'high' ? t('players.diffHigh') : t('players.diffMedium');
 
+  const hasAutosaveBtn = Boolean(autosave && !autosave.isFinished && isHost);
+
   return (
     <div className="w-full flex flex-col gap-6">
-      <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-3 min-h-[2.75rem]">
+      <div
+        className={`w-full grid grid-cols-[auto_1fr] ${
+          hasAutosaveBtn ? 'lg:grid-cols-[auto_1fr_auto]' : 'md:grid-cols-[auto_1fr_auto]'
+        } items-center gap-x-3 gap-y-3 min-h-[2.75rem]`}
+      >
         <button
           type="button"
           onClick={onBack}
-          className="h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          className="order-1 justify-self-start h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-4 h-4 game-accent-text shrink-0" />
           <span>{t('nav.back')}</span>
         </button>
 
-        <div className="flex items-center justify-center gap-2.5 min-w-0">
+        <div
+          className={`order-3 col-span-2 ${
+            hasAutosaveBtn
+              ? 'lg:order-2 lg:col-span-1 lg:justify-center'
+              : 'md:order-2 md:col-span-1 md:justify-center'
+          } flex items-center justify-start gap-2.5 min-w-0`}
+        >
           <GameIcon gameId={manifest.id} className="w-9 h-9 rounded-xl shrink-0 shadow-md" />
           <div className="min-w-0 text-left">
-            <h1 className="text-xl sm:text-2xl font-medium game-text truncate">
+            <h1
+              className={`text-xl sm:text-2xl font-medium game-text leading-snug ${
+                hasAutosaveBtn ? 'lg:truncate' : 'md:truncate'
+              }`}
+            >
               {t('players.title', {
                 title: localize(manifest.title),
                 count: players.length,
@@ -184,12 +200,16 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 shrink-0">
-          {autosave && !autosave.isFinished && isHost && (
+        <div
+          className={`order-2 ${
+            hasAutosaveBtn ? 'lg:order-3' : 'md:order-3'
+          } flex flex-wrap items-center justify-end gap-2 justify-self-end shrink-0`}
+        >
+          {hasAutosaveBtn && autosave && (
             <button
               type="button"
               onClick={() => onResumeAutosave(autosave)}
-              className="h-10 min-w-[8.5rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
+              className="h-10 sm:min-w-[8.5rem] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums shadow shrink-0"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{t('players.resume', { count: autosave.moveHistory.length })}</span>
@@ -202,13 +222,13 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
               type="button"
               disabled={!canStartMatch}
               onClick={onStartGame}
-              className="h-10 min-w-[8.5rem] px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0 disabled:opacity-45"
+              className="h-10 sm:min-w-[8.5rem] px-4 sm:px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg shrink-0 disabled:opacity-45"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{t('players.startMatch')}</span>
             </button>
           ) : (
-            <div className="min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
+            <div className="sm:min-w-[8.5rem] text-right text-sm game-accent-text whitespace-nowrap">
               {t('players.waitingHost')}
             </div>
           )}

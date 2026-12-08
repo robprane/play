@@ -16,11 +16,12 @@ class SoundService {
     }
   })();
   private musicEnabled = (() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined') return true;
     try {
-      return window.localStorage.getItem(MUSIC_STORAGE_KEY) === 'true';
+      const saved = window.localStorage.getItem(MUSIC_STORAGE_KEY);
+      return saved === 'false' ? false : true;
     } catch {
-      return false;
+      return true;
     }
   })();
   private musicTrackUrl: string | null = null;

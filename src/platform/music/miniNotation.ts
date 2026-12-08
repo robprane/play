@@ -544,3 +544,31 @@ export function transpose(
       value: transposeNote(ev.value, semitones),
     }));
 }
+
+/**
+ * Loops a sequence of `[cycleCount, patternOrNull]` segments seamlessly,
+ * resetting `localCycle` to `0` at the start of every section.
+ */
+export function arrange(segments: Array<[number, PatternFn | null]>): PatternFn {
+  const total = segments.reduce((sum, [len]) => sum + Math.max(1, Math.floor(len)), 0);
+  if (total <= 0) return () => [];
+
+  const ranges: Array<{ start: number; end: number; pat: PatternFn | null }> = [];
+  let cursor = 0;
+  for (const [len, pat] of segments) {
+    const cleanLen = Math.max(1, Math.floor(len));
+    ranges.push({ start: cursor, end: cursor + cleanLen, pat });
+    cursor += cleanLen;
+  }
+
+  return (cycle: number) => {
+    const c = ((Math.floor(cycle) % total) + total) % total;
+    for (const seg of ranges) {
+      if (c >= seg.start && c < seg.end) {
+        if (!seg.pat) return [];
+        return seg.pat(c - seg.start);
+      }
+    }
+    return [];
+  };
+}

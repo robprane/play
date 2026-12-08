@@ -156,33 +156,33 @@ export function createTrackBus(ctx: AudioContext, fx: TrackFxConfig): TrackBus {
   warmthFilter.frequency.value = 9500;
   warmthFilter.Q.value = 0.55;
 
-  const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -15;
-  compressor.knee.value = 18;
-  compressor.ratio.value = 3.8;
-  compressor.attack.value = 0.008;
-  compressor.release.value = 0.18;
-
   const fadeInSec = Math.max(0.05, fx.fadeInSec ?? 0.55);
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
   masterGain.gain.linearRampToValueAtTime(
-    Math.max(0.01, Math.min(0.6, fx.masterGain)),
+    Math.max(0.01, Math.min(0.85, fx.masterGain)),
     ctx.currentTime + fadeInSec
   );
 
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -12;
+  compressor.knee.value = 24;
+  compressor.ratio.value = 6;
+  compressor.attack.value = 0.012;
+  compressor.release.value = 0.22;
+
   input.connect(warmthFilter);
-  warmthFilter.connect(compressor);
-  compressor.connect(masterGain);
-  masterGain.connect(ctx.destination);
+  warmthFilter.connect(masterGain);
+  masterGain.connect(compressor);
+  compressor.connect(ctx.destination);
 
   const nodesToCleanup: AudioNode[] = [
     input,
     delaySend,
     reverbSend,
     warmthFilter,
-    compressor,
     masterGain,
+    compressor,
   ];
 
   if (fx.reverb && fx.reverb.wet > 0) {
@@ -333,9 +333,10 @@ export function triggerVoice(
     osc.type = 'sine';
     osc.frequency.setValueAtTime(128, time);
     osc.frequency.exponentialRampToValueAtTime(42, time + 0.085);
-    amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 1.15, time + 0.005);
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(g * 1.05, time + 0.008);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + 0.24);
+    amp.gain.linearRampToValueAtTime(0, time + 0.255);
     osc.connect(amp);
     connectVoiceOutput(ctx, bus, amp, params);
     osc.start(time);
@@ -528,9 +529,10 @@ export function triggerVoice(
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(params.cutoff ?? 2400, time);
 
-    amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.72, time + 0.014);
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(g * 0.7, time + 0.016);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
+    amp.gain.linearRampToValueAtTime(0, time + tail + 0.03);
 
     mod.connect(modGain);
     modGain.connect(carrier.frequency);
@@ -560,9 +562,10 @@ export function triggerVoice(
     overGain.gain.setValueAtTime(isKalimba ? 0.28 : 0.35, time);
     overGain.gain.exponentialRampToValueAtTime(0.001, time + (isKalimba ? 0.11 : 0.045));
 
-    amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.78, time + 0.005);
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(g * 0.76, time + 0.006);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
+    amp.gain.linearRampToValueAtTime(0, time + tail + 0.025);
 
     fund.connect(amp);
     over.connect(overGain);
@@ -704,9 +707,10 @@ export function triggerVoice(
     const subGain = ctx.createGain();
     subGain.gain.value = 0.7;
 
-    amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.82, time + 0.01);
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(g * 0.8, time + 0.012);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
+    amp.gain.linearRampToValueAtTime(0, time + tail + 0.025);
 
     osc1.connect(filter);
     filter.connect(amp);

@@ -47,6 +47,44 @@ const LOBBY_SHAKER_MAIN = mini('shaker(5,8)');
 const LOBBY_SHAKER_LIGHT = mini('shaker(3,8)');
 const LOBBY_SHAKER_VAR = mini('shaker(5,8,2)');
 
+const OASIS_GLASS_MAIN = every(
+  4,
+  rev,
+  mini('< [c5 ~ e5 g5?0.7] [b4 ~ d5 g5?0.7] [a4 ~ c5 e5?0.7] [g4 ~ b4 d5?0.7] >')
+);
+const OASIS_GLASS_ALT = every(
+  4,
+  rev,
+  mini('< [e5 ~ g5 c5?0.7] [d5 ~ g5 b4?0.7] [c5 ~ e5 a4?0.7] [b4 ~ d5 g4?0.7] >')
+);
+const OASIS_GLASS_BRIDGE = mini(
+  '< [c5 ~ a4 e5 g5?0.6 ~] [b4 ~ g4 d5 g5?0.6 ~] [a4 ~ f4 c5 e5?0.6 ~] [g4 ~ e4 b4 d5?0.6 ~] >'
+);
+const OASIS_KAL_MAIN = mini('< a4 g4 e4 f4 c5 >(5,12)');
+const OASIS_KAL_ALT = mini('< c5 a4 g4 e4 d5 >(5,12)');
+const OASIS_KAL_CHORDAL = mini(
+  '< [a4 ~ c5 ~ e5?0.7 ~] [g4 ~ b4 ~ d5?0.7 ~] [f4 ~ a4 ~ c5?0.7 ~] [e4 ~ g4 ~ b4?0.7 ~] >'
+);
+const OASIS_MAR_MAIN = slow(
+  2,
+  mini('< [f3 c4 a4 ~] [e3 b3 g4 ~] [d3 a3 f4 ~] [c3 g3 e4 ~] >')
+);
+const OASIS_MAR_PICKUPS = slow(
+  2,
+  mini('< [f3 c4 a4 g4] [e3 b3 g4 e4] [d3 a3 f4 d4] [c3 g3 e4 d4] >')
+);
+const OASIS_MAR_BRIDGE = mini(
+  '< [f3 ~ c4 a4] [e3 ~ b3 g4] [d3 ~ a3 f4] [c3 ~ g3 e4] >'
+);
+const OASIS_BASS_MAIN = slow(2, mini('< [f2 ~ c2 ~] [e2 ~ b1 ~] [d2 ~ a1 ~] [c2 ~ g1 ~] >'));
+const OASIS_BASS_ARP = slow(2, mini('< [f2 ~ a2 ~] [e2 ~ g2 ~] [d2 ~ f2 ~] [c2 ~ e2 ~] >'));
+const OASIS_BASS_WALK = mini('< [f2 ~ c2 ~] [e2 ~ b1 ~] [d2 ~ a1 ~] [c2 ~ g1 ~] >');
+const OASIS_WOOD_MAIN = mini('~ ~ ~ wood?0.45 ~ ~ wood?0.3 ~');
+const OASIS_WOOD_VAR = mini('~ ~ wood?0.4 ~ ~ wood?0.35 ~ wood?0.25');
+const OASIS_SHAKER_MAIN = mini('shaker(3,8)');
+const OASIS_SHAKER_VAR = mini('shaker(5,8)');
+const OASIS_SHAKER_LIGHT = mini('shaker(2,8)');
+
 export interface PatternLayer {
   voice: VoiceName;
   pattern: PatternFn;
@@ -325,28 +363,29 @@ export const TRACK_DEFINITIONS: Record<string, PatternTrack> = {
     delay: { time: 0.42, feedback: 0.28, wet: 0.22, filterHz: 2600 },
     layers: [
       {
-        voice: 'warmPad',
-        pattern: slow(2, mini('< [f2,c3,a3] [e2,b2,g3] [d2,a2,f3] [c2,g2,e3] >')),
-        gain: 0.15,
-        cutoff: 760,
-        reverbSend: 0.65,
-      },
-      {
         voice: 'glass',
-        pattern: every(
-          4,
-          rev,
-          mini('< [c5 ~ e5 g5?0.7] [b4 ~ d5 g5?0.7] [a4 ~ c5 e5?0.7] [g4 ~ b4 d5?0.7] >')
-        ),
-        gain: 0.11,
+        pattern: arrange([
+          [16, OASIS_GLASS_MAIN],
+          [8, OASIS_GLASS_ALT],
+          [8, OASIS_GLASS_MAIN],
+          [8, OASIS_GLASS_BRIDGE],
+          [8, restFirst(4, 8, OASIS_GLASS_MAIN)],
+        ]),
+        gain: 0.12,
         pan: (c, idx) => (((c + idx) % 2 === 0 ? -1 : 1) * 0.36),
         decay: 1.5,
         delaySend: 0.4,
-        reverbSend: 0.58,
+        reverbSend: 0.56,
       },
       {
         voice: 'kalimba',
-        pattern: mini('< a4 g4 e4 f4 c5 >(5,12)'),
+        pattern: arrange([
+          [16, OASIS_KAL_MAIN],
+          [8, OASIS_KAL_ALT],
+          [8, null],
+          [8, OASIS_KAL_CHORDAL],
+          [8, null],
+        ]),
         gain: 0.12,
         pan: -0.24,
         delaySend: 0.3,
@@ -354,22 +393,52 @@ export const TRACK_DEFINITIONS: Record<string, PatternTrack> = {
       },
       {
         voice: 'marimba',
-        pattern: slow(2, mini('< [f3 c4 a4 ~] [e3 b3 g4 ~] [d3 a3 f4 ~] [c3 g3 e4 ~] >')),
-        gain: 0.13,
+        pattern: arrange([
+          [16, OASIS_MAR_MAIN],
+          [8, OASIS_MAR_PICKUPS],
+          [8, OASIS_MAR_PICKUPS],
+          [8, OASIS_MAR_BRIDGE],
+          [8, OASIS_MAR_MAIN],
+        ]),
+        gain: 0.15,
         pan: 0.2,
         reverbSend: 0.42,
       },
       {
+        voice: 'upright',
+        pattern: arrange([
+          [16, OASIS_BASS_MAIN],
+          [8, OASIS_BASS_ARP],
+          [8, OASIS_BASS_MAIN],
+          [8, OASIS_BASS_WALK],
+          [8, OASIS_BASS_ARP],
+        ]),
+        gain: 0.16,
+        cutoff: 520,
+      },
+      {
         voice: 'wood',
-        pattern: mini('~ ~ ~ wood?0.45 ~ ~ wood?0.3 ~'),
-        gain: 0.075,
+        pattern: arrange([
+          [16, OASIS_WOOD_MAIN],
+          [8, OASIS_WOOD_VAR],
+          [8, OASIS_WOOD_MAIN],
+          [8, OASIS_WOOD_VAR],
+          [8, OASIS_WOOD_MAIN],
+        ]),
+        gain: 0.08,
         pan: 0.32,
-        reverbSend: 0.48,
+        reverbSend: 0.46,
       },
       {
         voice: 'shaker',
-        pattern: mini('shaker(3,8)'),
-        gain: 0.04,
+        pattern: arrange([
+          [16, OASIS_SHAKER_MAIN],
+          [8, OASIS_SHAKER_VAR],
+          [8, OASIS_SHAKER_LIGHT],
+          [8, OASIS_SHAKER_VAR],
+          [8, OASIS_SHAKER_MAIN],
+        ]),
+        gain: 0.045,
         pan: -0.26,
       },
     ],

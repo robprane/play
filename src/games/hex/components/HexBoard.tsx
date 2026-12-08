@@ -44,20 +44,24 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
       if (e.key === 'ArrowUp') {
         e.preventDefault();
+        setHovered(null);
         setCursor((c) => ({ ...c, row: Math.max(0, c.row - 1) }));
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
+        setHovered(null);
         setCursor((c) => ({ ...c, row: Math.min(n - 1, c.row + 1) }));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
+        setHovered(null);
         setCursor((c) => ({ ...c, col: Math.max(0, c.col - 1) }));
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
+        setHovered(null);
         setCursor((c) => ({ ...c, col: Math.min(n - 1, c.col + 1) }));
       } else if (e.key === 'Enter' || e.key === ' ') {
         if (engine.canPlace(cursor.row, cursor.col)) {
@@ -195,17 +199,17 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                     stroke={
                       isWinCell
                         ? '#fde047'
-                        : isCursor && val === -1
-                          ? currColor.hex
+                        : isCursor
+                          ? '#fbbf24'
                           : isLast
                             ? '#ffffff'
                             : emptyStroke
                     }
-                    strokeWidth={isWinCell ? 3 : isLast ? 2.2 : isCursor && val === -1 ? 2 : 1.2}
+                    strokeWidth={isWinCell ? 3 : isCursor ? 2.6 : isLast ? 2.2 : 1.2}
                     className={animationsEnabled && isLast && val !== -1 ? 'hex-stone-pop' : undefined}
                   />
 
-                  {isLegal && isHovered && (
+                  {isLegal && (isHovered || (isCursor && !hovered)) && (
                     <polygon
                       points={hexCornerPoints(x, y, r - 2.2)}
                       fill={currColor.hex}

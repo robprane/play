@@ -520,43 +520,61 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
           document.documentElement.dataset.inputModality === 'gamepad')
     );
 
-    useEffect(() => {
-      if (!canInteract) {
-        setHoveredPit(null);
-      }
-    }, [canInteract, version]);
-
     const activeVisualPits = useMemo(() => {
       return currentPlayer.id === 0 ? [0, 1, 2, 3, 4, 5] : [12, 11, 10, 9, 8, 7];
     }, [currentPlayer.id]);
 
     useEffect(() => {
-      if (!canInteract) return;
-      const focusedPit = activeVisualPits[focusedSlot] ?? activeVisualPits[0];
-      if (!engine.canSow(focusedPit, currentPlayer.id)) {
-        const firstLegal = activeVisualPits.findIndex((p) => engine.canSow(p, currentPlayer.id));
-        if (firstLegal !== -1) {
-          setFocusedSlot(firstLegal);
-        }
+      if (!canInteract) {
+        setHoveredPit(null);
+        return;
       }
-    }, [canInteract, activeVisualPits, focusedSlot, engine, currentPlayer.id, version]);
+      if (
+        typeof document !== 'undefined' &&
+        (document.documentElement.dataset.inputModality === 'keyboard' ||
+          document.documentElement.dataset.inputModality === 'gamepad')
+      ) {
+        setKeyboardActive(true);
+      }
+      setFocusedSlot((prev) => {
+        const focusedPit = activeVisualPits[prev] ?? activeVisualPits[0];
+        if (focusedPit !== undefined && engine.canSow(focusedPit, currentPlayer.id)) {
+          return prev;
+        }
+        const firstLegal = activeVisualPits.findIndex((p) => engine.canSow(p, currentPlayer.id));
+        return firstLegal !== -1 ? firstLegal : 0;
+      });
+    }, [canInteract, activeVisualPits, engine, currentPlayer.id, version]);
 
     useEffect(() => {
       if (!canInteract || modalOpen) return;
+      const stepLegalSlot = (delta: 1 | -1) => {
+        setFocusedSlot((prev) => {
+          for (let step = 1; step <= 6; step++) {
+            const nextIdx = (prev + delta * step + 6) % 6;
+            const pit = activeVisualPits[nextIdx];
+            if (pit !== undefined && engine.canSow(pit, currentPlayer.id)) {
+              return nextIdx;
+            }
+          }
+          return prev;
+        });
+      };
+
       const onKeyDown = (e: KeyboardEvent) => {
-        const target = e.target as HTMLElement | null;
+        const target = e.target instanceof Element ? e.target : null;
         if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
           setKeyboardActive(true);
           setHoveredPit(null);
-          setFocusedSlot((prev) => (prev - 1 + 6) % 6);
+          stepLegalSlot(-1);
         } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
           setKeyboardActive(true);
           setHoveredPit(null);
-          setFocusedSlot((prev) => (prev + 1) % 6);
+          stepLegalSlot(1);
         } else if (e.key === 'Enter' || e.key === ' ') {
           const pit = activeVisualPits[focusedSlot];
           if (pit !== undefined && engine.canSow(pit, currentPlayer.id)) {
@@ -644,7 +662,8 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
             const ownerId = pitIndex <= 6 ? 0 : 1;
             const playable = !isStore && canInteract && engine.canSow(pitIndex, currentPlayer.id);
             const visualIndex = !isStore ? activeVisualPits.indexOf(pitIndex) : -1;
-            const isKeyboardFocused = canInteract && visualIndex === focusedSlot;
+            const isKeyboardFocused =
+              canInteract && keyboardActive && hoveredPit === null && visualIndex === focusedSlot;
             const inPreviewPath = !isStore && showPreview && previewVisitedSet.has(pitIndex);
             const isPreviewLanding = showPreview && hoverPreview?.landingPit === pitIndex;
             const isPreviewCapture = showPreview && hoverPreview?.capturedPit === pitIndex;

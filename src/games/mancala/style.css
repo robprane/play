@@ -142,7 +142,7 @@
   cursor: default;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: outline-color 150ms ease, filter 150ms ease;
+  transition: outline-color 150ms ease, filter 150ms ease, transform 150ms ease;
 }
 
 .mancala-concave {
@@ -172,8 +172,7 @@
   transition: opacity 150ms ease, border-width 150ms ease;
 }
 
-.mancala-pit-playable:hover::before,
-.mancala-pit-focused::before {
+.mancala-pit-playable:hover::before {
   opacity: 0.9;
 }
 
@@ -201,6 +200,25 @@
   inset: 2px;
   border-radius: 50vw;
   border: 3px solid #fb7185;
+  pointer-events: none;
+}
+
+.mancala-pit.mancala-pit-focused {
+  transform: scale(1.045);
+  z-index: 4;
+}
+
+.mancala-pit.mancala-pit-focused::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50vw;
+  border: 3.5px solid #fbbf24;
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px rgba(251, 191, 36, 0.34),
+    0 0 18px rgba(251, 191, 36, 0.65),
+    inset 0 0 12px rgba(251, 191, 36, 0.25);
   pointer-events: none;
 }
 

@@ -1585,7 +1585,7 @@ export const App: React.FC = () => {
               }}
               onTouchStart={(e) => {
                 if (!inRoomSetup || e.touches.length !== 1) return;
-                const target = e.target as HTMLElement | null;
+                const target = e.target instanceof Element ? e.target : null;
                 if (target?.closest('input, textarea, select')) return;
                 const t = e.touches[0];
                 const cx = t.clientX;

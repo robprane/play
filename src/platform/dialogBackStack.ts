@@ -51,7 +51,7 @@ function ensureEscapeListener(): void {
     if (!isEsc && !isZ) return;
 
     const top = stack[stack.length - 1];
-    const target = e.target as HTMLElement | null;
+    const target = e.target instanceof HTMLElement ? e.target : null;
     const inInput = Boolean(
       target &&
         (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)

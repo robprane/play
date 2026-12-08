@@ -428,7 +428,7 @@ export const HexGameView: React.FC<HexGameViewProps> = ({
   useEffect(() => {
     if (!canSwapNow || showSettingsModal || showRulesModal || reactionPickMode) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
       if (e.key === 's' || e.key === 'S') {
         e.preventDefault();
@@ -578,6 +578,7 @@ export const HexGameView: React.FC<HexGameViewProps> = ({
       <main
         ref={mainStageRef}
         data-board-anchor="root"
+        data-board-interactive={engine.isGameOver() ? 'false' : 'true'}
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();
@@ -685,6 +686,8 @@ export const HexGameView: React.FC<HexGameViewProps> = ({
           >
             <button
               type="button"
+              data-match-results-btn="true"
+              data-autofocus="primary"
               onClick={() => setHideGameOverModal(false)}
               className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium text-base shadow-2xl"
             >

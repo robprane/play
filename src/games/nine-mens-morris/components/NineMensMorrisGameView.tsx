@@ -639,6 +639,7 @@ export const NineMensMorrisGameView: React.FC<NineMensMorrisGameViewProps> = ({
       <main
         ref={mainStageRef}
         data-board-anchor="root"
+        data-board-interactive={engine.isGameOver() ? 'false' : 'true'}
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();
@@ -725,6 +726,8 @@ export const NineMensMorrisGameView: React.FC<NineMensMorrisGameViewProps> = ({
           >
             <button
               type="button"
+              data-match-results-btn="true"
+              data-autofocus="primary"
               onClick={() => setHideGameOverModal(false)}
               className="px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-medium text-base shadow-2xl"
             >

@@ -38,13 +38,24 @@ function isElementVisible(el: HTMLElement): boolean {
   return st.display !== 'none' && st.visibility !== 'hidden';
 }
 
+function isBoardInteractive(): boolean {
+  if (typeof document === 'undefined') return false;
+  const boardRoot = document.querySelector<HTMLElement>('[data-board-anchor="root"]');
+  if (!boardRoot || !isElementVisible(boardRoot)) return false;
+  return boardRoot.getAttribute('data-board-interactive') !== 'false';
+}
+
 function isGameBoardActive(): boolean {
   if (typeof document === 'undefined') return false;
   if (getTopOpenModal()) return false;
-  const boardRoot = document.querySelector<HTMLElement>('[data-board-anchor="root"]');
-  if (!boardRoot || !isElementVisible(boardRoot)) return false;
+  if (!isBoardInteractive()) return false;
+  const modality = document.documentElement.dataset.inputModality;
   const active = document.activeElement;
-  if (active instanceof HTMLElement && active.closest('header')) {
+  if (
+    (modality === 'keyboard' || modality === 'gamepad') &&
+    active instanceof HTMLElement &&
+    active.closest('header')
+  ) {
     return false;
   }
   return true;
@@ -158,6 +169,16 @@ function findSpatialNeighbor(
   return bestAligned ?? bestCone;
 }
 
+function triggerExitInspectBoard(): boolean {
+  if (typeof document === 'undefined') return false;
+  const btn = document.querySelector<HTMLElement>('[data-match-results-btn="true"]');
+  if (btn && !(btn as HTMLButtonElement).disabled && isElementVisible(btn)) {
+    btn.click();
+    return true;
+  }
+  return false;
+}
+
 function triggerNavigateBack(): boolean {
   if (typeof document === 'undefined') return false;
   const backBtn = Array.from(
@@ -213,11 +234,11 @@ export function focusInitialElementIfKeyboardOrGamepad(): boolean {
   if (modality !== 'keyboard' && modality !== 'gamepad') return false;
 
   const modal = getTopOpenModal();
-  const hasBoard = Boolean(document.querySelector('[data-board-anchor="root"]'));
-  if (!modal && hasBoard) return false;
+  const boardInteractive = isBoardInteractive();
+  if (!modal && boardInteractive) return false;
 
   const scope = modal ?? document.body;
-  const candidates = getFocusableCandidates(scope, !modal && hasBoard);
+  const candidates = getFocusableCandidates(scope, !modal && boardInteractive);
   if (candidates.length === 0) return false;
 
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -237,8 +258,8 @@ function moveSpatialFocus(dir: NavDir, modality: InputModality): boolean {
   setInputModality(modality);
   const modal = getTopOpenModal();
   const scope = modal ?? document.body;
-  const hasBoard = Boolean(document.querySelector('[data-board-anchor="root"]'));
-  const candidates = getFocusableCandidates(scope, !modal && hasBoard);
+  const boardInteractive = isBoardInteractive();
+  const candidates = getFocusableCandidates(scope, !modal && boardInteractive);
   if (candidates.length === 0) {
     if (modal && (dir === 'up' || dir === 'down')) {
       return scrollModalBy(modal, dir === 'down' ? 180 : -180);
@@ -256,8 +277,8 @@ function moveSpatialFocus(dir: NavDir, modality: InputModality): boolean {
     return true;
   }
 
-  // Allow Down arrow from in-game top header to return control back to the board
-  if (!modal && hasBoard && dir === 'down' && active.closest('header')) {
+  // Allow Down arrow from in-game top header to return control back to an interactive board
+  if (!modal && boardInteractive && dir === 'down' && active.closest('header')) {
     const inMain = candidates.find((el) => Boolean(el.closest('main')));
     if (!inMain) {
       active.blur();
@@ -281,13 +302,15 @@ function moveSpatialFocus(dir: NavDir, modality: InputModality): boolean {
 }
 
 function dispatchSyntheticKey(key: string): boolean {
-  if (typeof window === 'undefined') return true;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
   const ev = new KeyboardEvent('keydown', {
     key,
     bubbles: true,
     cancelable: true,
   });
-  return window.dispatchEvent(ev);
+  const target =
+    document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
+  return target.dispatchEvent(ev);
 }
 
 /**
@@ -309,7 +332,7 @@ export function installSpatialAndGamepadNavigation(): () => void {
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const inTextInput = isTextEditable(active);
 
-    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.code === 'KeyX') {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') {
       if (!inTextInput) {
         setInputModality('keyboard');
       }
@@ -360,17 +383,18 @@ export function installSpatialAndGamepadNavigation(): () => void {
 
     // X key -> Confirm active element or trigger board confirm
     if (e.code === 'KeyX' && !inTextInput) {
+      const boardActive = isGameBoardActive();
       setInputModality('keyboard');
       e.preventDefault();
       e.stopPropagation();
-      if (isGameBoardActive()) {
+      if (boardActive) {
         dispatchSyntheticKey('Enter');
         return;
       }
       const modal = getTopOpenModal();
       const scope = modal ?? document.body;
-      const hasBoard = Boolean(document.querySelector('[data-board-anchor="root"]'));
-      const candidates = getFocusableCandidates(scope, !modal && hasBoard);
+      const boardInteractive = isBoardInteractive();
+      const candidates = getFocusableCandidates(scope, !modal && boardInteractive);
       if (active && scope.contains(active) && active !== document.body && candidates.includes(active)) {
         active.click();
       } else {
@@ -396,6 +420,15 @@ export function installSpatialAndGamepadNavigation(): () => void {
         }
         return;
       }
+      if (e.key === 'Escape' && e.isTrusted) {
+        setInputModality('keyboard');
+        // Check defaultPrevented after all synchronous board keydown handlers finish
+        queueMicrotask(() => {
+          if (!e.defaultPrevented && !getTopOpenModal() && isGameBoardActive()) {
+            document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]')?.click();
+          }
+        });
+      }
       return;
     }
 
@@ -408,18 +441,15 @@ export function installSpatialAndGamepadNavigation(): () => void {
         }
         return;
       }
-      if (
-        active &&
-        active.closest('header') &&
-        document.querySelector('[data-board-anchor="root"]')
-      ) {
+      setInputModality('keyboard');
+      if (active && active.closest('header') && isBoardInteractive()) {
         e.preventDefault();
         e.stopPropagation();
         active.blur();
         playFocusTick();
         return;
       }
-      if (triggerNavigateBack()) {
+      if (triggerExitInspectBoard() || triggerNavigateBack()) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -433,23 +463,14 @@ export function installSpatialAndGamepadNavigation(): () => void {
       const modal = getTopOpenModal();
       if (modal) {
         dispatchSyntheticKey('Escape');
-      } else {
+      } else if (!triggerExitInspectBoard()) {
         triggerNavigateBack();
       }
     }
   };
 
-  // Bubble-phase fallback: pressing Escape on a game board when nothing needed cancelling opens pause menu
-  const onBubbleKeyDown = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || !e.isTrusted) return;
-    if (e.key === 'Escape' && !getTopOpenModal() && isGameBoardActive()) {
-      document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]')?.click();
-    }
-  };
-
   window.addEventListener('pointerdown', onPointerDown, true);
   window.addEventListener('keydown', onKeyDown, true);
-  window.addEventListener('keydown', onBubbleKeyDown, false);
 
   // ---------------- GAMEPAD API POLLING (ACTIVE ONLY WHEN CONNECTED) ----------------
   let rafId: number | null = null;
@@ -550,8 +571,11 @@ export function installSpatialAndGamepadNavigation(): () => void {
           if (active && scope.contains(active) && active !== document.body) {
             active.click();
           } else {
-            const hasBoard = Boolean(document.querySelector('[data-board-anchor="root"]'));
-            const first = pickInitialFocus(getFocusableCandidates(scope, !modal && hasBoard), modal);
+            const boardInteractive = isBoardInteractive();
+            const first = pickInitialFocus(
+              getFocusableCandidates(scope, !modal && boardInteractive),
+              modal
+            );
             first?.focus();
             if (first) playFocusTick();
           }
@@ -580,14 +604,10 @@ export function installSpatialAndGamepadNavigation(): () => void {
           }
         } else {
           const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          if (
-            active &&
-            active.closest('header') &&
-            document.querySelector('[data-board-anchor="root"]')
-          ) {
+          if (active && active.closest('header') && isBoardInteractive()) {
             active.blur();
             playFocusTick();
-          } else {
+          } else if (!triggerExitInspectBoard()) {
             triggerNavigateBack();
           }
         }
@@ -654,7 +674,6 @@ export function installSpatialAndGamepadNavigation(): () => void {
   return () => {
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('keydown', onKeyDown, true);
-    window.removeEventListener('keydown', onBubbleKeyDown, false);
     window.removeEventListener('gamepadconnected', onGamepadConnected);
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);

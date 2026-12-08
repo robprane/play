@@ -65,7 +65,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
       const popOutAllowed = popOut && !engine.isGameOver();

@@ -147,7 +147,7 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (target && target.closest('header')) return;
 

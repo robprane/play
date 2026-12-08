@@ -843,7 +843,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!engine || showSettingsModal || showDeckModal || showRulesModal) return;
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
         return;
       }
@@ -869,7 +869,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         };
         const vec = arrowVecs[e.key];
         if (vec) {
-          const slots = engine.getBorderSlots();
+          const slots = engine.getBorderSlots().filter((s) => s.validRotations.length > 0);
           if (slots.length > 0) {
             e.preventDefault();
             if (!pendingPlacement) {
@@ -915,6 +915,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           e.preventDefault();
           const slot = engine
             .getBorderSlots()
+            .filter((s) => s.validRotations.length > 0)
             .find(
               (s) =>
                 s.place.x === pendingPlacement.place.x &&
@@ -1310,7 +1311,11 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       </header>
 
       {/* Main Board Area */}
-      <main data-board-anchor="root" className="relative flex-1 w-full overflow-hidden">
+      <main
+        data-board-anchor="root"
+        data-board-interactive={engine.turnPhase === 'GAME_OVER' ? 'false' : 'true'}
+        className="relative flex-1 w-full overflow-hidden"
+      >
         <BoardCanvas
           engine={engine}
           version={version}
@@ -1611,6 +1616,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
               </button>
             )}
             <button
+              type="button"
+              data-match-results-btn="true"
+              data-autofocus="primary"
               onClick={() => setHideGameOverModal(false)}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-medium text-base shadow-2xl"
             >

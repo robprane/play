@@ -87,13 +87,20 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
     return out;
   }, [legalMoveMap, size]);
 
-  // Snap keyboard focus to a legal move automatically if current focus isn't legal
+  // Snap keyboard focus to a legal move only on turn changes (never block crossing cells with arrows)
   useEffect(() => {
     if (!canInteract || legalList.length === 0) return;
-    if (!legalMoveMap.has(`${focusedCell.row},${focusedCell.col}`)) {
-      setFocusedCell(legalList[0]);
+    if (
+      typeof document !== 'undefined' &&
+      (document.documentElement.dataset.inputModality === 'keyboard' ||
+        document.documentElement.dataset.inputModality === 'gamepad')
+    ) {
+      setKeyboardActive(true);
     }
-  }, [canInteract, legalList, legalMoveMap, focusedCell.row, focusedCell.col]);
+    setFocusedCell((prev) =>
+      legalMoveMap.has(`${prev.row},${prev.col}`) ? prev : legalList[0]
+    );
+  }, [canInteract, legalList, legalMoveMap]);
 
   const previewCoord = useMemo(() => {
     if (!canInteract) return null;
@@ -125,7 +132,7 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
       if (e.key === 'ArrowUp') {
@@ -465,6 +472,21 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
               strokeWidth="2"
             />
           </g>
+        )}
+
+        {/* Keyboard cursor outline (visible across both legal and non-legal cells) */}
+        {canInteract && keyboardActive && (
+          <rect
+            x={FRAME_PAD + focusedCell.col * cellSize + 3}
+            y={FRAME_PAD + focusedCell.row * cellSize + 3}
+            width={cellSize - 6}
+            height={cellSize - 6}
+            rx="8"
+            fill="none"
+            stroke="#fbbf24"
+            strokeWidth="3"
+            className="pointer-events-none"
+          />
         )}
 
         {/* Interactive Cell Hit Targets */}

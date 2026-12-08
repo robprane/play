@@ -41,34 +41,46 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
         document.documentElement.dataset.inputModality === 'gamepad')
   );
 
-  // Keep keyboard cursor inside valid active sub-board when forced
+  // Snap keyboard cursor only on turn/board changes (never while arrowing across occupied cells)
   useEffect(() => {
     if (!canInteract) {
       setHoveredCell(null);
       return;
     }
-    if (engine.activeBoard !== null) {
-      const targetBoard = engine.activeBoard;
-      if (cursor.boardIndex !== targetBoard || !engine.canPlace(cursor.boardIndex, cursor.cellIndex)) {
+    if (
+      typeof document !== 'undefined' &&
+      (document.documentElement.dataset.inputModality === 'keyboard' ||
+        document.documentElement.dataset.inputModality === 'gamepad')
+    ) {
+      setShowCursor(true);
+    }
+    setCursor((prev) => {
+      if (engine.activeBoard !== null) {
+        const targetBoard = engine.activeBoard;
+        if (prev.boardIndex === targetBoard && engine.canPlace(prev.boardIndex, prev.cellIndex)) {
+          return prev;
+        }
         const nextCell = engine.boards[targetBoard]?.findIndex((v) => v === -1) ?? 4;
-        setCursor({ boardIndex: targetBoard, cellIndex: nextCell >= 0 ? nextCell : 4 });
+        return { boardIndex: targetBoard, cellIndex: nextCell >= 0 ? nextCell : 4 };
       }
-    } else if (!engine.canPlace(cursor.boardIndex, cursor.cellIndex)) {
+      if (engine.canPlace(prev.boardIndex, prev.cellIndex)) {
+        return prev;
+      }
       for (let b = 0; b < 9; b++) {
         if (!engine.isSubBoardPlayable(b)) continue;
         const cIdx = engine.boards[b].findIndex((v) => v === -1);
         if (cIdx !== -1) {
-          setCursor({ boardIndex: b, cellIndex: cIdx });
-          break;
+          return { boardIndex: b, cellIndex: cIdx };
         }
       }
-    }
-  }, [canInteract, version, engine, cursor.boardIndex, cursor.cellIndex]);
+      return prev;
+    });
+  }, [canInteract, version, engine]);
 
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (target && target.closest('header')) return;
 
@@ -100,8 +112,8 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
           nextCell = (gr % 3) * 3 + (gc % 3);
         }
         const nextPos = { boardIndex: nextBoard, cellIndex: nextCell };
+        setHoveredCell(null);
         setCursor(nextPos);
-        handleHover(nextBoard, nextCell);
         return;
       }
 
@@ -121,39 +133,47 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
   const currentPlayer = engine.getCurrentPlayer();
   const activeColor = currentPlayer.id === 0 ? p0Color : p1Color;
 
+  const activePreviewCell = useMemo(() => {
+    if (!canInteract) return null;
+    if (hoveredCell) return hoveredCell;
+    if (showCursor) return cursor;
+    return null;
+  }, [canInteract, hoveredCell, showCursor, cursor]);
+
+  const computeRoutingTarget = (boardIndex: number, cellIndex: number): number | null => {
+    if (!canInteract || !engine.canPlace(boardIndex, cellIndex)) return null;
+    if (cellIndex !== boardIndex) {
+      return engine.isSubBoardPlayable(cellIndex) ? cellIndex : -1;
+    }
+    const remainsPlayable = engine.boards[cellIndex].some(
+      (v, idx) => v === -1 && idx !== cellIndex
+    );
+    return remainsPlayable ? cellIndex : -1;
+  };
+
   const destinationPreviewBoard = useMemo(() => {
-    if (!showRoutingHints || !canInteract || !hoveredCell) return null;
-    if (!engine.canPlace(hoveredCell.boardIndex, hoveredCell.cellIndex)) return null;
-    // Preview where the opponent will be routed after this cell is played
-    const target = hoveredCell.cellIndex;
-    const targetWillRemainPlayable = (() => {
-      if (target !== hoveredCell.boardIndex) {
-        return engine.isSubBoardPlayable(target);
-      }
-      // If routing back to same board, ensure at least 1 other empty cell remains & isn't just won
-      const emptyOthers = engine.boards[target].filter(
-        (v, idx) => v === -1 && idx !== hoveredCell.cellIndex
-      ).length;
-      return emptyOthers > 0;
-    })();
-    return targetWillRemainPlayable ? target : -1;
-  }, [showRoutingHints, canInteract, hoveredCell, engine]);
+    if (!showRoutingHints || !activePreviewCell) return null;
+    return computeRoutingTarget(activePreviewCell.boardIndex, activePreviewCell.cellIndex);
+  }, [showRoutingHints, canInteract, activePreviewCell, engine, version]);
+
+  useEffect(() => {
+    if (!activePreviewCell) {
+      onHoverTargetChange?.(null);
+      return;
+    }
+    onHoverTargetChange?.(
+      computeRoutingTarget(activePreviewCell.boardIndex, activePreviewCell.cellIndex)
+    );
+  }, [canInteract, activePreviewCell, engine, version, onHoverTargetChange]);
 
   const winningSet = useMemo(() => new Set(engine.winningLine ?? []), [engine.winningLine]);
 
   const handleHover = (boardIndex: number, cellIndex: number) => {
     setHoveredCell({ boardIndex, cellIndex });
-    if (engine.canPlace(boardIndex, cellIndex)) {
-      const targetPlayable = engine.isSubBoardPlayable(cellIndex);
-      onHoverTargetChange?.(targetPlayable ? cellIndex : -1);
-    } else {
-      onHoverTargetChange?.(null);
-    }
   };
 
   const handleClearHover = () => {
     setHoveredCell(null);
-    onHoverTargetChange?.(null);
   };
 
   const renderMark = (playerId: number, size: 'cell' | 'big') => {
@@ -247,8 +267,9 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
                 const isLastMove =
                   engine.lastMove?.boardIndex === boardIdx &&
                   engine.lastMove?.cellIndex === cellIdx;
-                const isHovered =
-                  hoveredCell?.boardIndex === boardIdx && hoveredCell?.cellIndex === cellIdx;
+                const isPreviewed =
+                  activePreviewCell?.boardIndex === boardIdx &&
+                  activePreviewCell?.cellIndex === cellIdx;
                 const isKeyboardCursor =
                   canInteract &&
                   showCursor &&
@@ -297,7 +318,7 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
                       >
                         {renderMark(cellVal, 'cell')}
                       </div>
-                    ) : isLegal && isHovered ? (
+                    ) : isLegal && isPreviewed ? (
                       <div className="w-full h-full opacity-35 pointer-events-none">
                         {renderMark(currentPlayer.id, 'cell')}
                       </div>

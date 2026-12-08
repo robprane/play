@@ -35,6 +35,7 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
       <div className="w-full grid grid-cols-[auto_1fr] md:grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 min-h-[2.75rem]">
         <button
           type="button"
+          data-nav-back="true"
           onClick={onBack}
           className="order-1 justify-self-start h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
@@ -55,6 +56,7 @@ export const GameOptionsStep: React.FC<GameOptionsStepProps> = ({
           {isHost ? (
             <button
               data-reaction-target="options-next-btn"
+              data-autofocus="primary"
               type="button"
               onClick={onNext}
               className="h-10 min-w-[8.5rem] px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-medium text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow shrink-0"

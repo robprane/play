@@ -170,6 +170,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
       >
         <button
           type="button"
+          data-nav-back="true"
           onClick={onBack}
           className="order-1 justify-self-start h-10 px-3.5 rounded-xl game-control backdrop-blur-md text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
@@ -219,6 +220,7 @@ export const PlayersStep: React.FC<PlayersStepProps> = ({
           {isHost ? (
             <button
               data-reaction-target="start-match-btn"
+              data-autofocus="primary"
               type="button"
               disabled={!canStartMatch}
               onClick={onStartGame}

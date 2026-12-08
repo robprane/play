@@ -45,6 +45,7 @@ import {
 } from './platform/components/BoardReactionsOverlay';
 import { GameOptionsStep } from './platform/components/GameOptionsStep';
 import { GamePickerStep } from './platform/components/GamePickerStep';
+import { IdentityModal } from './platform/components/IdentityModal';
 import { IdentityStep } from './platform/components/IdentityStep';
 import { ModeStep } from './platform/components/ModeStep';
 import { PlatformTopBar } from './platform/components/PlatformTopBar';
@@ -311,6 +312,7 @@ export const App: React.FC = () => {
   const [activeSave, setActiveSave] = useState<UniversalSaveRecord | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
   const [showQuickSettings, setShowQuickSettings] = useState(false);
+  const [showIdentityModal, setShowIdentityModal] = useState(false);
   const [sfxOn, setSfxOn] = useState(() => soundManager.isSfxEnabled());
   const [musicOn, setMusicOn] = useState(() => soundManager.isMusicEnabled());
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
@@ -772,6 +774,7 @@ export const App: React.FC = () => {
       setNavDirection('back');
       setShowSaveManager(false);
       setShowQuickSettings(false);
+      setShowIdentityModal(false);
       setAutosaveConflict(null);
       setRoomPickMode(false);
 
@@ -1545,14 +1548,7 @@ export const App: React.FC = () => {
             inRoom={inRoomSetup}
             roomCode={activeRoomCode}
             onGoHome={leaveRoomAndGoHome}
-            onEditIdentity={() =>
-              navigateScreen({
-                kind: 'identity',
-                afterConfirm: inRoomSetup ? 'room' : 'mode',
-                pendingRoomCode: activeRoomCode || undefined,
-                returnScreen: screen,
-              })
-            }
+            onEditIdentity={() => setShowIdentityModal(true)}
             onOpenQuickSettings={() => setShowQuickSettings(true)}
             insideGameTheme={insideGameTheme}
           />
@@ -1888,6 +1884,19 @@ export const App: React.FC = () => {
           savesCount={saves.length}
           onOpenSaveManager={() => setShowSaveManager(true)}
           onClose={() => setShowQuickSettings(false)}
+        />
+      )}
+
+      {/* Player Identity Edit Modal */}
+      {showIdentityModal && !activeSave && (
+        <IdentityModal
+          variant={insideGameTheme ? 'game' : 'platform'}
+          initialName={profile.displayName}
+          onSubmitName={(name) => {
+            handleUpdatePlayerName(name);
+            setShowIdentityModal(false);
+          }}
+          onClose={() => setShowIdentityModal(false)}
         />
       )}
 

@@ -26,13 +26,13 @@ class SoundService {
   })();
   private musicTrackUrl: string | null = null;
   private musicAudio: HTMLAudioElement | null = null;
-  private musicSavedTime = 0;
-  private musicSavedTrackUrl: string | null = null;
+  private audioCurrentUrl: string | null = null;
+  private audioSavedTimeByUrl = new Map<string, number>();
+  private audioFadeTimer: number | null = null;
   private musicOpSeq = 0;
   private audioCtx: AudioContext | null = null;
   private patternPlayer = new PatternPlayer();
-  private synthLastPreset: string | null = null;
-  private synthSavedCycle = 0;
+  private synthSavedCycleByPreset = new Map<string, number>();
   private pendingMusicResume = false;
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private loadingBuffers: Map<string, Promise<AudioBuffer | null>> = new Map();
@@ -66,25 +66,57 @@ class SoundService {
     }
   }
 
-  private saveCurrentAudioPosition(): void {
-    if (
-      this.musicAudio &&
-      this.musicTrackUrl &&
-      !this.musicTrackUrl.startsWith('synth:') &&
-      Number.isFinite(this.musicAudio.currentTime) &&
-      this.musicAudio.currentTime > 0
-    ) {
-      this.musicSavedTime = this.musicAudio.currentTime;
-      this.musicSavedTrackUrl = this.musicTrackUrl;
+  private cancelAudioFade(): void {
+    if (this.audioFadeTimer !== null) {
+      window.clearInterval(this.audioFadeTimer);
+      this.audioFadeTimer = null;
     }
   }
 
-  private restoreMusicPosition(audio: HTMLAudioElement): void {
-    if (this.musicSavedTrackUrl !== this.musicTrackUrl || this.musicSavedTime <= 0) return;
+  private fadeAudioElement(
+    audio: HTMLAudioElement,
+    targetVolume: number,
+    durationMs: number,
+    onComplete?: () => void
+  ): void {
+    this.cancelAudioFade();
+    const startVol = audio.volume;
+    const clampedTarget = Math.max(0, Math.min(1, targetVolume));
+    if (durationMs <= 20 || Math.abs(startVol - clampedTarget) < 0.005) {
+      audio.volume = clampedTarget;
+      onComplete?.();
+      return;
+    }
+    const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.audioFadeTimer = window.setInterval(() => {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const progress = Math.min(1, (now - startTime) / durationMs);
+      audio.volume = Math.max(0, Math.min(1, startVol + (clampedTarget - startVol) * progress));
+      if (progress >= 1) {
+        this.cancelAudioFade();
+        onComplete?.();
+      }
+    }, 25);
+  }
+
+  private saveCurrentAudioPosition(trackUrl = this.audioCurrentUrl ?? this.musicTrackUrl): void {
+    if (
+      this.musicAudio &&
+      trackUrl &&
+      !trackUrl.startsWith('synth:') &&
+      Number.isFinite(this.musicAudio.currentTime) &&
+      this.musicAudio.currentTime > 0
+    ) {
+      this.audioSavedTimeByUrl.set(trackUrl, this.musicAudio.currentTime);
+    }
+  }
+
+  private restoreMusicPosition(audio: HTMLAudioElement, trackUrl = this.musicTrackUrl): void {
+    if (!trackUrl) return;
+    const savedTime = this.audioSavedTimeByUrl.get(trackUrl) ?? 0;
+    if (savedTime <= 0) return;
     const safeTime =
-      Number.isFinite(audio.duration) && audio.duration > 0
-        ? this.musicSavedTime % audio.duration
-        : this.musicSavedTime;
+      Number.isFinite(audio.duration) && audio.duration > 0 ? savedTime % audio.duration : savedTime;
     if (Math.abs(audio.currentTime - safeTime) > 0.5) {
       try {
         audio.currentTime = safeTime;
@@ -97,6 +129,7 @@ class SoundService {
   private handleAppBackgrounded(): void {
     this.isAppActive = false;
     this.musicOpSeq++;
+    this.cancelAudioFade();
     this.pauseSynthMusic();
     this.saveCurrentAudioPosition();
     if (this.musicAudio && !this.musicAudio.paused) {
@@ -251,20 +284,22 @@ class SoundService {
       }
       return;
     }
+    const prevTrack = this.musicTrackUrl;
+    if (prevTrack && !prevTrack.startsWith('synth:')) {
+      this.saveCurrentAudioPosition(prevTrack);
+    }
     this.musicTrackUrl = normalized;
     this.musicOpSeq++;
-    this.musicSavedTime = 0;
-    this.musicSavedTrackUrl = normalized;
-    this.stopSynthMusic();
-    this.synthSavedCycle = 0;
-    this.synthLastPreset = null;
-    if (this.musicAudio && normalized && !normalized.startsWith('synth:')) {
-      this.musicAudio.pause();
-      try {
-        this.musicAudio.currentTime = 0;
-      } catch {
-        // ignore seek error before load
-      }
+    // Gracefully crossfade out outgoing synth pattern while keeping its saved cycle
+    this.stopSynthMusic(0.6);
+    // Gracefully fade out outgoing URL audio when leaving for another track or menu
+    if (this.musicAudio && !this.musicAudio.paused && prevTrack && !prevTrack.startsWith('synth:')) {
+      const audio = this.musicAudio;
+      this.fadeAudioElement(audio, 0, 480, () => {
+        if (this.musicTrackUrl !== prevTrack && !audio.paused) {
+          audio.pause();
+        }
+      });
     }
     this.syncMusicPlayback();
   }
@@ -275,16 +310,18 @@ class SoundService {
   }
 
   private pauseSynthMusic(): void {
-    if (this.patternPlayer.getActivePreset()) {
-      this.synthSavedCycle = this.patternPlayer.pause();
+    const active = this.patternPlayer.getActivePreset();
+    if (active) {
+      this.synthSavedCycleByPreset.set(active, this.patternPlayer.pause());
     }
   }
 
-  private stopSynthMusic(): void {
-    if (this.patternPlayer.getActivePreset()) {
-      this.synthSavedCycle = this.patternPlayer.pause();
+  private stopSynthMusic(fadeOutSec = 0.28): void {
+    const active = this.patternPlayer.getActivePreset();
+    if (active) {
+      this.synthSavedCycleByPreset.set(active, this.patternPlayer.pause());
     }
-    this.patternPlayer.stop();
+    this.patternPlayer.stop(fadeOutSec);
   }
 
   private startSynthMusic(presetKey: string): void {
@@ -315,17 +352,17 @@ class SoundService {
       return;
     }
 
-    const resumeCycle = this.synthLastPreset === presetKey ? this.synthSavedCycle : 0;
-    this.stopSynthMusic();
+    const resumeCycle = this.synthSavedCycleByPreset.get(presetKey) ?? 0;
+    this.stopSynthMusic(0.6);
     this.pendingMusicResume = false;
-    this.synthLastPreset = presetKey;
-    this.patternPlayer.start(ctx, presetKey, resumeCycle);
+    this.patternPlayer.start(ctx, presetKey, resumeCycle, 0.6);
   }
 
   private syncMusicPlayback(): void {
     if (!this.musicEnabled || !this.musicTrackUrl) {
       this.musicOpSeq++;
-      this.stopSynthMusic();
+      this.cancelAudioFade();
+      this.stopSynthMusic(0.3);
       this.saveCurrentAudioPosition();
       if (this.musicAudio && !this.musicAudio.paused) {
         this.musicAudio.pause();
@@ -336,6 +373,7 @@ class SoundService {
 
     if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) {
       this.musicOpSeq++;
+      this.cancelAudioFade();
       this.pauseSynthMusic();
       this.saveCurrentAudioPosition();
       if (this.musicAudio && !this.musicAudio.paused) {
@@ -346,65 +384,68 @@ class SoundService {
     }
 
     if (this.musicTrackUrl.startsWith('synth:')) {
-      if (this.musicAudio && !this.musicAudio.paused) {
-        this.musicAudio.pause();
-      }
       const presetKey = this.musicTrackUrl.slice('synth:'.length);
       this.startSynthMusic(presetKey);
       return;
     }
 
-    // URL-based audio track
-    this.stopSynthMusic();
+    // URL-based audio track (fade cleanly and restore saved timestamp)
+    this.stopSynthMusic(0.6);
+    this.cancelAudioFade();
+    const targetUrl = this.musicTrackUrl;
     if (!this.musicAudio) {
       const audio = new Audio();
       audio.loop = true;
       audio.preload = 'auto';
-      audio.volume = 0.25;
+      audio.volume = 0;
       audio.setAttribute('playsinline', '');
-      audio.src = this.musicTrackUrl;
+      audio.src = targetUrl;
+      this.audioCurrentUrl = targetUrl;
       audio.addEventListener('playing', () => {
         this.pendingMusicResume = false;
       });
       audio.addEventListener('timeupdate', () => {
-        if (!audio.paused && Number.isFinite(audio.currentTime) && audio.currentTime > 0) {
-          this.musicSavedTime = audio.currentTime;
-          this.musicSavedTrackUrl = this.musicTrackUrl;
+        if (
+          !audio.paused &&
+          this.audioCurrentUrl &&
+          this.musicTrackUrl === this.audioCurrentUrl &&
+          Number.isFinite(audio.currentTime) &&
+          audio.currentTime > 0
+        ) {
+          this.audioSavedTimeByUrl.set(this.audioCurrentUrl, audio.currentTime);
         }
       });
       audio.addEventListener('pause', () => {
         if (
           this.musicEnabled &&
-          this.musicTrackUrl &&
-          !this.musicTrackUrl.startsWith('synth:') &&
+          this.audioCurrentUrl &&
           Number.isFinite(audio.currentTime) &&
           audio.currentTime > 0
         ) {
-          this.musicSavedTime = audio.currentTime;
-          this.musicSavedTrackUrl = this.musicTrackUrl;
+          this.audioSavedTimeByUrl.set(this.audioCurrentUrl, audio.currentTime);
         }
       });
       this.musicAudio = audio;
     } else {
-      const resolvedUrl = new URL(this.musicTrackUrl, window.location.href).href;
+      const resolvedUrl = new URL(targetUrl, window.location.href).href;
       if (this.musicAudio.src !== resolvedUrl) {
-        this.musicAudio.src = this.musicTrackUrl;
+        this.saveCurrentAudioPosition(this.audioCurrentUrl);
+        this.musicAudio.src = targetUrl;
       }
+      this.audioCurrentUrl = targetUrl;
     }
 
     const audio = this.musicAudio;
+    const savedPos = this.audioSavedTimeByUrl.get(targetUrl) ?? 0;
     if (audio.paused) {
       const seq = ++this.musicOpSeq;
-      this.restoreMusicPosition(audio);
-      if (
-        audio.readyState < 1 &&
-        this.musicSavedTrackUrl === this.musicTrackUrl &&
-        this.musicSavedTime > 0
-      ) {
-        audio.addEventListener('loadedmetadata', () => this.restoreMusicPosition(audio), {
+      this.restoreMusicPosition(audio, targetUrl);
+      if (audio.readyState < 1 && savedPos > 0) {
+        audio.addEventListener('loadedmetadata', () => this.restoreMusicPosition(audio, targetUrl), {
           once: true,
         });
       }
+      audio.volume = 0.001;
       audio
         .play()
         .then(() => {
@@ -412,7 +453,8 @@ class SoundService {
             seq !== this.musicOpSeq ||
             !this.musicEnabled ||
             !this.isAppActive ||
-            (typeof document !== 'undefined' && document.hidden)
+            (typeof document !== 'undefined' && document.hidden) ||
+            this.musicTrackUrl !== targetUrl
           ) {
             if (!audio.paused) {
               audio.pause();
@@ -420,7 +462,8 @@ class SoundService {
             return;
           }
           this.pendingMusicResume = false;
-          this.restoreMusicPosition(audio);
+          this.restoreMusicPosition(audio, targetUrl);
+          this.fadeAudioElement(audio, 0.25, 550);
         })
         .catch(() => {
           if (seq === this.musicOpSeq) {
@@ -429,6 +472,7 @@ class SoundService {
         });
     } else {
       this.pendingMusicResume = false;
+      this.fadeAudioElement(audio, 0.25, 450);
     }
   }
 

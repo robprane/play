@@ -54,6 +54,7 @@ function getFocusableCandidates(scope: HTMLElement, excludeBoard: boolean): HTML
   return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => {
     if ((el as HTMLButtonElement).disabled) return false;
     if (el.getAttribute('aria-disabled') === 'true') return false;
+    if (el.closest('[data-spatial-nav="ignore"]')) return false;
     if (excludeBoard && el.closest('[data-board-anchor="root"]')) return false;
     return isElementVisible(el);
   });
@@ -64,9 +65,17 @@ function pickInitialFocus(
   modal: HTMLElement | null
 ): HTMLElement | undefined {
   if (candidates.length === 0) return undefined;
+  const primary = candidates.find((el) => el.getAttribute('data-autofocus') === 'primary');
+  if (primary) return primary;
+  const card = candidates.find((el) => el.getAttribute('data-autofocus') === 'card');
+  if (card) return card;
   const preferred = candidates.find((el) => el.getAttribute('data-autofocus') === 'true');
   if (preferred) return preferred;
   if (!modal) {
+    const mainNonBack = candidates.find(
+      (el) => Boolean(el.closest('main')) && el.getAttribute('data-nav-back') !== 'true'
+    );
+    if (mainNonBack) return mainNonBack;
     const inMain = candidates.find((el) => Boolean(el.closest('main')));
     if (inMain) return inMain;
   }
@@ -82,8 +91,10 @@ function findSpatialNeighbor(
   const ax = (a.left + a.right) / 2;
   const ay = (a.top + a.bottom) / 2;
 
-  let best: HTMLElement | null = null;
-  let bestScore = Infinity;
+  let bestAligned: HTMLElement | null = null;
+  let bestAlignedScore = Infinity;
+  let bestCone: HTMLElement | null = null;
+  let bestConeScore = Infinity;
 
   for (const cand of candidates) {
     if (cand === current) continue;
@@ -91,48 +102,72 @@ function findSpatialNeighbor(
     const bx = (b.left + b.right) / 2;
     const by = (b.top + b.bottom) / 2;
 
-    let valid = false;
-    let edgeGap = 0;
-    let centerDist = 0;
-    let orthoDist = 0;
-    let overlaps = false;
+    if (dir === 'right' || dir === 'left') {
+      const isRight = dir === 'right';
+      const ahead = isRight
+        ? b.left >= a.left + 8 && bx > ax + 4 && b.right > a.right + 4
+        : b.right <= a.right - 8 && bx < ax - 4 && b.left < a.left - 4;
+      if (!ahead) continue;
 
-    if (dir === 'right') {
-      valid = bx > ax + 4;
-      edgeGap = Math.max(0, b.left - a.right);
-      centerDist = bx - ax;
-      orthoDist = Math.abs(by - ay);
-      overlaps = Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 4;
-    } else if (dir === 'left') {
-      valid = bx < ax - 4;
-      edgeGap = Math.max(0, a.left - b.right);
-      centerDist = ax - bx;
-      orthoDist = Math.abs(by - ay);
-      overlaps = Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 4;
-    } else if (dir === 'down') {
-      valid = by > ay + 4;
-      edgeGap = Math.max(0, b.top - a.bottom);
-      centerDist = by - ay;
-      orthoDist = Math.abs(bx - ax);
-      overlaps = Math.min(a.right, b.right) > Math.max(a.left, b.left) + 4;
+      const vOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      const edgeGap = isRight ? Math.max(0, b.left - a.right) : Math.max(0, a.left - b.right);
+      const dy = Math.abs(by - ay);
+      const dx = Math.abs(bx - ax);
+
+      if (vOverlap >= -6) {
+        const score = edgeGap + dy * 0.45;
+        if (score < bestAlignedScore) {
+          bestAlignedScore = score;
+          bestAligned = cand;
+        }
+      } else if ((isRight ? b.left >= a.right - 12 : b.right <= a.left + 12) && dx >= dy * 0.65) {
+        const score = edgeGap * 1.2 + dy * 3.0 + dx * 0.25;
+        if (score < bestConeScore) {
+          bestConeScore = score;
+          bestCone = cand;
+        }
+      }
     } else {
-      valid = by < ay - 4;
-      edgeGap = Math.max(0, a.top - b.bottom);
-      centerDist = ay - by;
-      orthoDist = Math.abs(bx - ax);
-      overlaps = Math.min(a.right, b.right) > Math.max(a.left, b.left) + 4;
-    }
+      const isDown = dir === 'down';
+      const ahead = isDown
+        ? b.top >= a.top + 8 && by > ay + 4 && b.bottom > a.bottom + 4
+        : b.bottom <= a.bottom - 8 && by < ay - 4 && b.top < a.top - 4;
+      if (!ahead) continue;
 
-    if (!valid) continue;
+      const hOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const edgeGap = isDown ? Math.max(0, b.top - a.bottom) : Math.max(0, a.top - b.bottom);
+      const dx = Math.abs(bx - ax);
+      const dy = Math.abs(by - ay);
 
-    const score = edgeGap * 1.4 + centerDist * 0.35 + orthoDist * (overlaps ? 0.55 : 2.8);
-    if (score < bestScore) {
-      bestScore = score;
-      best = cand;
+      if (hOverlap >= -6) {
+        const score = edgeGap + dx * 0.45;
+        if (score < bestAlignedScore) {
+          bestAlignedScore = score;
+          bestAligned = cand;
+        }
+      } else if ((isDown ? b.top >= a.bottom - 12 : b.bottom <= a.top + 12) && dy >= dx * 0.65) {
+        const score = edgeGap * 1.2 + dx * 3.0 + dy * 0.25;
+        if (score < bestConeScore) {
+          bestConeScore = score;
+          bestCone = cand;
+        }
+      }
     }
   }
 
-  return best;
+  return bestAligned ?? bestCone;
+}
+
+function triggerNavigateBack(): boolean {
+  if (typeof document === 'undefined') return false;
+  const backBtn = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-nav-back="true"]')
+  ).find((el) => !(el as HTMLButtonElement).disabled && isElementVisible(el));
+  if (backBtn) {
+    backBtn.click();
+    return true;
+  }
+  return false;
 }
 
 function moveSpatialFocus(dir: NavDir, modality: InputModality): boolean {
@@ -238,6 +273,24 @@ export function installSpatialAndGamepadNavigation(): () => void {
       return;
     }
 
+    if (e.key === 'Escape' && !getTopOpenModal() && !isGameBoardActive()) {
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        active.blur();
+        return;
+      }
+      if (triggerNavigateBack()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
+    }
+
     if (e.key === 'Backspace' && !isGameBoardActive()) {
       const active = document.activeElement as HTMLElement | null;
       if (
@@ -252,7 +305,7 @@ export function installSpatialAndGamepadNavigation(): () => void {
       if (modal) {
         dispatchSyntheticKey('Escape');
       } else {
-        window.history.back();
+        triggerNavigateBack();
       }
     }
   };
@@ -386,7 +439,7 @@ export function installSpatialAndGamepadNavigation(): () => void {
             active.blur();
             playFocusTick();
           } else {
-            window.history.back();
+            triggerNavigateBack();
           }
         }
       }

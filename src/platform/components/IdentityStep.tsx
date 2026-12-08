@@ -35,6 +35,7 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
           <div className="w-full flex items-center justify-start">
             <button
               type="button"
+              data-nav-back="true"
               onClick={onBack}
               className="play-chip h-9 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5"
             >
@@ -78,6 +79,7 @@ export const IdentityStep: React.FC<IdentityStepProps> = ({
 
         <button
           type="submit"
+          data-autofocus="primary"
           className="play-gradient-btn w-full h-12 rounded-2xl font-medium text-base inline-flex items-center justify-center gap-2 whitespace-nowrap"
         >
           <span>

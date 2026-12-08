@@ -26,12 +26,13 @@ export class PatternPlayer {
     return this.timerId !== null && this.bus !== null && this.track !== null;
   }
 
-  public start(ctx: AudioContext, presetKey: string, resumeCycle = 0): void {
-    this.stop();
+  public start(ctx: AudioContext, presetKey: string, resumeCycle = 0, fadeSec = 0.55): void {
+    this.stop(fadeSec);
 
     const track = TRACK_DEFINITIONS[presetKey] ?? TRACK_DEFINITIONS.lobby;
     const bus = createTrackBus(ctx, {
       masterGain: track.masterGain,
+      fadeInSec: fadeSec,
       reverb: track.reverb,
       delay: track.delay,
     });
@@ -85,13 +86,13 @@ export class PatternPlayer {
     return true;
   }
 
-  public stop(): void {
+  public stop(fadeOutSec = 0.25): void {
     if (this.timerId !== null) {
       window.clearInterval(this.timerId);
       this.timerId = null;
     }
     if (this.bus) {
-      this.bus.dispose();
+      this.bus.dispose(fadeOutSec);
       this.bus = null;
     }
     this.track = null;

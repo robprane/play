@@ -4,6 +4,7 @@ export type ReverbPreset = 'room' | 'hall' | 'temple';
 
 export interface TrackFxConfig {
   masterGain: number;
+  fadeInSec?: number;
   reverb?: {
     preset: ReverbPreset;
     wet: number;
@@ -21,7 +22,7 @@ export interface TrackBus {
   delaySend: GainNode;
   reverbSend: GainNode;
   masterGain: GainNode;
-  dispose: () => void;
+  dispose: (fadeOutSec?: number) => void;
 }
 
 export type VoiceName =
@@ -162,11 +163,12 @@ export function createTrackBus(ctx: AudioContext, fx: TrackFxConfig): TrackBus {
   compressor.attack.value = 0.008;
   compressor.release.value = 0.18;
 
+  const fadeInSec = Math.max(0.05, fx.fadeInSec ?? 0.55);
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
   masterGain.gain.linearRampToValueAtTime(
     Math.max(0.01, Math.min(0.6, fx.masterGain)),
-    ctx.currentTime + 0.38
+    ctx.currentTime + fadeInSec
   );
 
   input.connect(warmthFilter);
@@ -232,14 +234,15 @@ export function createTrackBus(ctx: AudioContext, fx: TrackFxConfig): TrackBus {
   }
 
   let disposed = false;
-  const dispose = () => {
+  const dispose = (fadeOutSec = 0.45) => {
     if (disposed) return;
     disposed = true;
+    const safeFade = Math.max(0.05, fadeOutSec);
     try {
       const now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.16);
+      masterGain.gain.linearRampToValueAtTime(0.0001, now + safeFade);
     } catch {
       // ignore
     }
@@ -251,7 +254,7 @@ export function createTrackBus(ctx: AudioContext, fx: TrackFxConfig): TrackBus {
           // ignore
         }
       }
-    }, 220);
+    }, Math.ceil(safeFade * 1000) + 80);
   };
 
   return { input, delaySend, reverbSend, masterGain, dispose };

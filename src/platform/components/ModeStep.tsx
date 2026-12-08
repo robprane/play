@@ -34,6 +34,7 @@ export const ModeStep: React.FC<ModeStepProps> = ({
           {/* Local Play */}
           <button
             type="button"
+            data-autofocus="card"
             onClick={onChooseLocal}
             className="play-card rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 group"
           >

@@ -26,6 +26,7 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
         <div className="w-full flex items-center justify-start min-h-[2.5rem]">
           <button
             type="button"
+            data-nav-back="true"
             onClick={onBack}
             className="play-chip h-10 px-3.5 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
@@ -50,12 +51,13 @@ export const GamePickerStep: React.FC<GamePickerStepProps> = ({
               : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
         }`}
       >
-        {ACTIVE_GAME_MANIFESTS.map((game: GameManifest<unknown>) => {
+        {ACTIVE_GAME_MANIFESTS.map((game: GameManifest<unknown>, idx) => {
           const isSelected = selectedGameId === game.id;
           return (
             <button
               key={game.id}
               data-reaction-target={`game:${game.id}`}
+              data-autofocus={idx === 0 ? 'card' : undefined}
               type="button"
               disabled={!canSelect}
               onClick={() => onSelectGame(game.id)}

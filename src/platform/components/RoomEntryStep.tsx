@@ -35,6 +35,7 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
+            data-nav-back="true"
             onClick={onBack}
             className="play-chip h-9 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 shrink-0"
           >
@@ -47,6 +48,7 @@ export const RoomEntryStep: React.FC<RoomEntryStepProps> = ({
 
         <button
           type="button"
+          data-autofocus="primary"
           onClick={onCreateRoom}
           className="play-gradient-btn w-full h-13 rounded-2xl font-medium text-base inline-flex items-center justify-center gap-2 whitespace-nowrap"
         >

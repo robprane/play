@@ -231,6 +231,7 @@ const DeckFollowerRow: React.FC<DeckFollowerRowProps> = ({
             <input
               type="text"
               inputMode="numeric"
+              data-spatial-nav="ignore"
               value={draft !== null ? draft : String(effectiveValue)}
               onFocus={(e) => {
                 setDraft(String(effectiveValue));

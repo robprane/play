@@ -842,7 +842,15 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!engine || showSettingsModal || showDeckModal || showRulesModal) return;
+      if (
+        !engine ||
+        showSettingsModal ||
+        showDeckModal ||
+        showRulesModal ||
+        (engine.turnPhase === 'GAME_OVER' && endGameSequenceDone && !hideGameOverModal)
+      ) {
+        return;
+      }
       const target = e.target instanceof Element ? e.target : null;
       if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
         return;

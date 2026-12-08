@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { focusInitialElementIfKeyboardOrGamepad } from './input/spatialNavigation';
+import {
+  blurHeaderIfBoardActive,
+  focusInitialElementIfKeyboardOrGamepad,
+} from './input/spatialNavigation';
 import {
   playDialogClose,
   playDialogOpen,
@@ -45,7 +48,7 @@ function ensureEscapeListener(): void {
   if (typeof window === 'undefined' || escapeListenerBound) return;
   escapeListenerBound = true;
   window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.defaultPrevented || stack.length === 0) return;
+    if (e.defaultPrevented || e.repeat || stack.length === 0) return;
     const isEsc = e.key === 'Escape';
     const isZ = e.code === 'KeyZ';
     if (!isEsc && !isZ) return;
@@ -91,7 +94,10 @@ function unregisterDialogBack(id: number): void {
         playDialogClose();
       }
     }, 20);
-    window.requestAnimationFrame(() => focusInitialElementIfKeyboardOrGamepad());
+    window.requestAnimationFrame(() => {
+      blurHeaderIfBoardActive();
+      focusInitialElementIfKeyboardOrGamepad();
+    });
   } else {
     playDialogClose();
   }
@@ -117,7 +123,10 @@ export function registerDialogBack(
   playDialogOpen();
 
   if (typeof window !== 'undefined') {
-    window.requestAnimationFrame(() => focusInitialElementIfKeyboardOrGamepad());
+    window.requestAnimationFrame(() => {
+      blurHeaderIfBoardActive();
+      focusInitialElementIfKeyboardOrGamepad();
+    });
   }
 
   if (!guardActive && pendingProgrammaticBacks === 0) {

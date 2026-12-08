@@ -169,6 +169,26 @@ function findSpatialNeighbor(
   return bestAligned ?? bestCone;
 }
 
+function openGameMenu(): boolean {
+  if (typeof document === 'undefined') return false;
+  const menuBtn = document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]');
+  if (menuBtn && !(menuBtn as HTMLButtonElement).disabled && isElementVisible(menuBtn)) {
+    menuBtn.click();
+    return true;
+  }
+  return false;
+}
+
+export function blurHeaderIfBoardActive(): void {
+  if (typeof document === 'undefined') return;
+  if (!getTopOpenModal() && isBoardInteractive()) {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest('header')) {
+      active.blur();
+    }
+  }
+}
+
 function triggerExitInspectBoard(): boolean {
   if (typeof document === 'undefined') return false;
   const btn = document.querySelector<HTMLElement>('[data-match-results-btn="true"]');
@@ -347,6 +367,9 @@ export function installSpatialAndGamepadNavigation(): () => void {
     const dir = dirMap[e.key];
     if (dir) {
       if (isGameBoardActive()) {
+        if (active && active.closest('header')) {
+          active.blur();
+        }
         setInputModality('keyboard');
         return;
       }
@@ -388,6 +411,9 @@ export function installSpatialAndGamepadNavigation(): () => void {
       e.preventDefault();
       e.stopPropagation();
       if (boardActive) {
+        if (active && active.closest('header')) {
+          active.blur();
+        }
         dispatchSyntheticKey('Enter');
         return;
       }
@@ -411,28 +437,46 @@ export function installSpatialAndGamepadNavigation(): () => void {
     // Z / Escape -> Cancel in game or Back in menus (modals handled by dialogBackStack)
     if (isGameBoardActive()) {
       if (e.code === 'KeyZ' && !inTextInput) {
+        if (e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (active && active.closest('header')) {
+          active.blur();
+        }
         setInputModality('keyboard');
         e.preventDefault();
         e.stopPropagation();
         const uncancelled = dispatchSyntheticKey('Escape');
         if (uncancelled) {
-          document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]')?.click();
+          openGameMenu();
         }
         return;
       }
       if (e.key === 'Escape' && e.isTrusted) {
+        if (e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (active && active.closest('header')) {
+          active.blur();
+        }
         setInputModality('keyboard');
-        // Check defaultPrevented after all synchronous board keydown handlers finish
-        queueMicrotask(() => {
+        // Wait a macrotask so the entire keydown dispatch (including dialogBackStack) completes first
+        window.setTimeout(() => {
           if (!e.defaultPrevented && !getTopOpenModal() && isGameBoardActive()) {
-            document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]')?.click();
+            openGameMenu();
           }
-        });
+        }, 0);
       }
       return;
     }
 
     if ((e.key === 'Escape' || e.code === 'KeyZ') && !getTopOpenModal()) {
+      if (e.repeat) {
+        e.preventDefault();
+        return;
+      }
       if (inTextInput) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -446,10 +490,10 @@ export function installSpatialAndGamepadNavigation(): () => void {
         e.preventDefault();
         e.stopPropagation();
         active.blur();
-        playFocusTick();
+        openGameMenu();
         return;
       }
-      if (triggerExitInspectBoard() || triggerNavigateBack()) {
+      if (triggerExitInspectBoard() || triggerNavigateBack() || openGameMenu()) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -600,15 +644,15 @@ export function installSpatialAndGamepadNavigation(): () => void {
         } else if (isGameBoardActive()) {
           const uncancelled = dispatchSyntheticKey('Escape');
           if (uncancelled) {
-            document.querySelector<HTMLElement>('[data-reaction-target="menu-btn"]')?.click();
+            openGameMenu();
           }
         } else {
           const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           if (active && active.closest('header') && isBoardInteractive()) {
             active.blur();
-            playFocusTick();
-          } else if (!triggerExitInspectBoard()) {
-            triggerNavigateBack();
+            openGameMenu();
+          } else if (!triggerExitInspectBoard() && !triggerNavigateBack()) {
+            openGameMenu();
           }
         }
       }

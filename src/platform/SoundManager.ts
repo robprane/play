@@ -1,103 +1,9 @@
+import { PatternPlayer } from './music/PatternPlayer';
+
 const SFX_STORAGE_KEY = 'play_oreki_sfx_v1';
 const MUSIC_STORAGE_KEY = 'play_oreki_music_v1';
 
 export const PLATFORM_MENU_MUSIC_URL = 'synth:lobby';
-
-interface SynthBar {
-  chord: number[];
-  bell: number;
-}
-
-const SYNTH_PRESETS: Record<string, { intervalMs: number; noteDuration: number; bars: SynthBar[] }> = {
-  // Warm mellow tabletop lounge progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
-  lobby: {
-    intervalMs: 4200,
-    noteDuration: 4.5,
-    bars: [
-      { chord: [261.63, 329.63, 392.0, 493.88], bell: 659.25 },
-      { chord: [220.0, 261.63, 329.63, 392.0], bell: 523.25 },
-      { chord: [174.61, 220.0, 261.63, 329.63], bell: 587.33 },
-      { chord: [196.0, 246.94, 293.66, 329.63], bell: 783.99 },
-    ],
-  },
-  // Crisp minimalist maritime progression: Dmaj9 -> Bm7 -> Gmaj7 -> Aadd9
-  coastal: {
-    intervalMs: 3400,
-    noteDuration: 3.6,
-    bars: [
-      { chord: [293.66, 369.99, 440.0, 659.25], bell: 587.33 },
-      { chord: [246.94, 293.66, 369.99, 440.0], bell: 659.25 },
-      { chord: [196.0, 246.94, 293.66, 369.99], bell: 739.99 },
-      { chord: [220.0, 277.18, 329.63, 493.88], bell: 880.0 },
-    ],
-  },
-  // Emerald tabletop salon progression: Em9 -> Cmaj7 -> Am9 -> D9sus4
-  emerald: {
-    intervalMs: 3800,
-    noteDuration: 4.1,
-    bars: [
-      { chord: [164.81, 246.94, 293.66, 369.99], bell: 587.33 },
-      { chord: [196.0, 261.63, 329.63, 493.88], bell: 659.25 },
-      { chord: [220.0, 261.63, 329.63, 493.88], bell: 739.99 },
-      { chord: [196.0, 293.66, 329.63, 440.0], bell: 659.25 },
-    ],
-  },
-  // Carved-wood warm desert lounge progression: Dm9 -> Bbmaj7 -> Gm9 -> A7sus4
-  oasis: {
-    intervalMs: 4000,
-    noteDuration: 4.3,
-    bars: [
-      { chord: [146.83, 220.0, 261.63, 329.63], bell: 587.33 },
-      { chord: [233.08, 293.66, 349.23, 440.0], bell: 659.25 },
-      { chord: [196.0, 233.08, 293.66, 349.23], bell: 523.25 },
-      { chord: [220.0, 293.66, 329.63, 392.0], bell: 587.33 },
-    ],
-  },
-  // Crisp indigo polyrhythm progression (Ultimate Tic-Tac-Toe): Fm9 -> DbMaj7 -> Bbm9 -> C7sus4
-  indigo: {
-    intervalMs: 3600,
-    noteDuration: 3.9,
-    bars: [
-      { chord: [174.61, 261.63, 311.13, 392.0], bell: 698.46 },
-      { chord: [138.59, 207.65, 261.63, 329.63], bell: 622.25 },
-      { chord: [233.08, 277.18, 349.23, 415.3], bell: 783.99 },
-      { chord: [130.81, 196.0, 233.08, 349.23], bell: 659.25 },
-    ],
-  },
-  // Tranquil bamboo zen progression (Gomoku): Amaj9 -> F#m7 -> Dmaj7 -> E6
-  zen: {
-    intervalMs: 4400,
-    noteDuration: 4.7,
-    bars: [
-      { chord: [220.0, 277.18, 329.63, 493.88], bell: 659.25 },
-      { chord: [185.0, 277.18, 329.63, 440.0], bell: 554.37 },
-      { chord: [146.83, 220.0, 277.18, 369.99], bell: 739.99 },
-      { chord: [164.81, 246.94, 329.63, 415.3], bell: 659.25 },
-    ],
-  },
-  // Shimmering crystalline prism progression (Hex): EbMaj9 -> Cm9 -> AbMaj7 -> Bbadd9
-  prism: {
-    intervalMs: 3500,
-    noteDuration: 3.8,
-    bars: [
-      { chord: [155.56, 233.08, 293.66, 392.0], bell: 783.99 },
-      { chord: [130.81, 196.0, 233.08, 293.66], bell: 622.25 },
-      { chord: [207.65, 261.63, 311.13, 392.0], bell: 698.46 },
-      { chord: [233.08, 293.66, 349.23, 523.25], bell: 783.99 },
-    ],
-  },
-  // Classic parchment-velvet progression (Nine Men's Morris): Gm9 -> Ebmaj7 -> Cm7 -> D7sus4
-  velvet: {
-    intervalMs: 4100,
-    noteDuration: 4.4,
-    bars: [
-      { chord: [196.0, 233.08, 293.66, 440.0], bell: 587.33 },
-      { chord: [155.56, 233.08, 293.66, 392.0], bell: 622.25 },
-      { chord: [130.81, 196.0, 233.08, 311.13], bell: 587.33 },
-      { chord: [146.83, 220.0, 261.63, 392.0], bell: 659.25 },
-    ],
-  },
-};
 
 class SoundService {
   private sfxEnabled = (() => {
@@ -123,13 +29,9 @@ class SoundService {
   private musicSavedTrackUrl: string | null = null;
   private musicOpSeq = 0;
   private audioCtx: AudioContext | null = null;
-  private synthTimer: number | null = null;
-  private synthMasterGain: GainNode | null = null;
-  private synthFilter: BiquadFilterNode | null = null;
-  private synthActivePreset: string | null = null;
+  private patternPlayer = new PatternPlayer();
   private synthLastPreset: string | null = null;
-  private synthNextBarCtxTime = 0;
-  private synthStep = 0;
+  private synthSavedCycle = 0;
   private pendingMusicResume = false;
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private loadingBuffers: Map<string, Promise<AudioBuffer | null>> = new Map();
@@ -352,9 +254,9 @@ class SoundService {
     this.musicOpSeq++;
     this.musicSavedTime = 0;
     this.musicSavedTrackUrl = normalized;
-    this.synthStep = 0;
-    this.synthLastPreset = null;
     this.stopSynthMusic();
+    this.synthSavedCycle = 0;
+    this.synthLastPreset = null;
     if (this.musicAudio && normalized && !normalized.startsWith('synth:')) {
       this.musicAudio.pause();
       try {
@@ -372,101 +274,16 @@ class SoundService {
   }
 
   private pauseSynthMusic(): void {
-    if (this.synthTimer !== null) {
-      window.clearTimeout(this.synthTimer);
-      this.synthTimer = null;
+    if (this.patternPlayer.getActivePreset()) {
+      this.synthSavedCycle = this.patternPlayer.pause();
     }
   }
 
   private stopSynthMusic(): void {
-    this.pauseSynthMusic();
-    const master = this.synthMasterGain;
-    this.synthMasterGain = null;
-    this.synthFilter = null;
-    this.synthActivePreset = null;
-    this.synthNextBarCtxTime = 0;
-    if (master && this.audioCtx) {
-      try {
-        const now = this.audioCtx.currentTime;
-        master.gain.cancelScheduledValues(now);
-        master.gain.setValueAtTime(master.gain.value, now);
-        master.gain.linearRampToValueAtTime(0.0001, now + 0.14);
-        window.setTimeout(() => {
-          try {
-            master.disconnect();
-          } catch {
-            // ignore
-          }
-        }, 180);
-      } catch {
-        // ignore
-      }
+    if (this.patternPlayer.getActivePreset()) {
+      this.synthSavedCycle = this.patternPlayer.pause();
     }
-  }
-
-  private scheduleSynthBar(
-    ctx: AudioContext,
-    target: AudioNode,
-    presetKey: string
-  ): void {
-    const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
-    const bar = preset.bars[this.synthStep % preset.bars.length];
-    this.synthStep += 1;
-    this.synthNextBarCtxTime = ctx.currentTime + preset.intervalMs / 1000;
-
-    const now = ctx.currentTime;
-    const dur = preset.noteDuration;
-
-    bar.chord.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const voiceGain = ctx.createGain();
-      osc.type = idx === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      const peak = idx === 0 ? 0.22 : 0.11;
-      voiceGain.gain.setValueAtTime(0.0001, now);
-      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.65);
-      voiceGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(voiceGain);
-      voiceGain.connect(target);
-      osc.start(now);
-      osc.stop(now + dur + 0.08);
-    });
-
-    // Gentle high bell chime half-way into the bar
-    const bellStart = now + dur * 0.42;
-    const bellOsc = ctx.createOscillator();
-    const bellGain = ctx.createGain();
-    bellOsc.type = 'sine';
-    bellOsc.frequency.setValueAtTime(bar.bell, bellStart);
-    bellGain.gain.setValueAtTime(0.0001, bellStart);
-    bellGain.gain.linearRampToValueAtTime(0.075, bellStart + 0.08);
-    bellGain.gain.exponentialRampToValueAtTime(0.0008, bellStart + 1.5);
-    bellOsc.connect(bellGain);
-    bellGain.connect(target);
-    bellOsc.start(bellStart);
-    bellOsc.stop(bellStart + 1.6);
-  }
-
-  private scheduleNextSynthBar(presetKey: string, delayMs: number): void {
-    this.pauseSynthMusic();
-    this.synthTimer = window.setTimeout(() => {
-      this.synthTimer = null;
-      if (
-        !this.isAppActive ||
-        (typeof document !== 'undefined' && document.hidden) ||
-        !this.musicEnabled ||
-        this.synthActivePreset !== presetKey ||
-        !this.audioCtx ||
-        !this.synthFilter
-      ) {
-        return;
-      }
-      if (this.audioCtx.state === 'running') {
-        this.scheduleSynthBar(this.audioCtx, this.synthFilter, presetKey);
-        const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
-        this.scheduleNextSynthBar(presetKey, preset.intervalMs);
-      }
-    }, Math.max(0, delayMs));
+    this.patternPlayer.stop();
   }
 
   private startSynthMusic(presetKey: string): void {
@@ -491,43 +308,17 @@ class SoundService {
       return;
     }
 
-    if (
-      this.synthActivePreset === presetKey &&
-      this.synthMasterGain &&
-      this.synthFilter
-    ) {
+    if (this.patternPlayer.getActivePreset() === presetKey) {
       this.pendingMusicResume = false;
-      if (this.synthTimer === null) {
-        const remainingMs = Math.max(0, (this.synthNextBarCtxTime - ctx.currentTime) * 1000);
-        this.scheduleNextSynthBar(presetKey, remainingMs);
-      }
+      this.patternPlayer.resume(ctx);
       return;
     }
 
-    const keepStep = this.synthLastPreset === presetKey;
-    const savedStep = this.synthStep;
+    const resumeCycle = this.synthLastPreset === presetKey ? this.synthSavedCycle : 0;
     this.stopSynthMusic();
     this.pendingMusicResume = false;
-    this.synthActivePreset = presetKey;
     this.synthLastPreset = presetKey;
-    this.synthStep = keepStep ? savedStep : 0;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1050;
-
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.45);
-
-    filter.connect(master);
-    master.connect(ctx.destination);
-    this.synthMasterGain = master;
-    this.synthFilter = filter;
-
-    const preset = SYNTH_PRESETS[presetKey] ?? SYNTH_PRESETS.lobby;
-    this.scheduleSynthBar(ctx, filter, presetKey);
-    this.scheduleNextSynthBar(presetKey, preset.intervalMs);
+    this.patternPlayer.start(ctx, presetKey, resumeCycle);
   }
 
   private syncMusicPlayback(): void {

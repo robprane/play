@@ -452,8 +452,17 @@ export const CarcassonneSetupOptions: React.FC<CarcassonneSetupOptionsProps> = (
               key={exp.deck}
               data-reaction-target={`carc-deck:${exp.deck}`}
               role={canToggle ? 'button' : undefined}
+              tabIndex={canToggle ? 0 : undefined}
+              aria-pressed={canToggle ? isSelected : undefined}
               onClick={() => {
                 if (canToggle) setDeckCount(exp.deck, count > 0 ? 0 : 1);
+              }}
+              onKeyDown={(e) => {
+                if (!canToggle) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setDeckCount(exp.deck, count > 0 ? 0 : 1);
+                }
               }}
               className={`${
                 canToggle ? 'cursor-pointer' : 'cursor-default'

@@ -54,6 +54,7 @@ export const NineMensMorrisSetupOptions: React.FC<
       <button
         type="button"
         disabled={readOnly}
+        aria-pressed={safeCfg.allowFlying}
         onClick={() => update({ allowFlying: !safeCfg.allowFlying })}
         className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
           safeCfg.allowFlying ? 'game-accent-card shadow' : 'game-surface-interactive'
@@ -81,6 +82,7 @@ export const NineMensMorrisSetupOptions: React.FC<
       <button
         type="button"
         disabled={readOnly}
+        aria-pressed={safeCfg.allowDiagonals}
         onClick={() => update({ allowDiagonals: !safeCfg.allowDiagonals })}
         className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
           safeCfg.allowDiagonals ? 'game-accent-card shadow' : 'game-surface-interactive'

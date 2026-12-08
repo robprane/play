@@ -21,6 +21,14 @@ import {
   consumeDialogGuardForNavigation,
   handleDialogPopState,
 } from './platform/dialogBackStack';
+import { installSpatialAndGamepadNavigation } from './platform/input/spatialNavigation';
+import {
+  installGlobalUiSoundListeners,
+  playNavBack,
+  playNavForward,
+  playToggleOff,
+  playToggleOn,
+} from './platform/uiAudio';
 import {
   PlatformI18nContext,
   PLATFORM_MESSAGES,
@@ -439,6 +447,16 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
+  // Install global UI sounds + Keyboard Arrow & Gamepad spatial navigation
+  useEffect(() => {
+    const cleanupAudio = installGlobalUiSoundListeners();
+    const cleanupNav = installSpatialAndGamepadNavigation();
+    return () => {
+      cleanupAudio();
+      cleanupNav();
+    };
+  }, []);
+
   // Prune expired reactions based on dynamic text-length lifetime (>= 5s)
   useEffect(() => {
     if (reactions.length === 0) return undefined;
@@ -462,6 +480,7 @@ export const App: React.FC = () => {
 
   const pushGameHistoryEntry = useCallback(
     (gameId: string) => {
+      playNavForward();
       try {
         const replacingGuard = consumeDialogGuardForNavigation();
         historyDepthRef.current += 1;
@@ -484,11 +503,25 @@ export const App: React.FC = () => {
   );
 
   const handleToggleSfx = useCallback(() => {
-    setSfxOn(soundManager.toggleSfx());
+    const wasOn = soundManager.isSfxEnabled();
+    if (wasOn) {
+      playToggleOff();
+      setSfxOn(soundManager.toggleSfx());
+    } else {
+      const next = soundManager.toggleSfx();
+      setSfxOn(next);
+      if (next) playToggleOn();
+    }
   }, []);
 
   const handleToggleMusic = useCallback(() => {
-    setMusicOn(soundManager.toggleMusic());
+    const next = soundManager.toggleMusic();
+    setMusicOn(next);
+    if (next) {
+      playToggleOn();
+    } else {
+      playToggleOff();
+    }
   }, []);
 
   const handleInstallPwa = useCallback(() => {
@@ -498,7 +531,17 @@ export const App: React.FC = () => {
   }, [deferredInstallPrompt]);
 
   const navigateScreen = useCallback(
-    (next: WizardScreen, gameId?: string, replace = false) => {
+    (
+      next: WizardScreen,
+      gameId?: string,
+      replace = false,
+      navSound: 'forward' | 'back' | 'none' = 'forward'
+    ) => {
+      if (navSound === 'forward') {
+        playNavForward();
+      } else if (navSound === 'back') {
+        playNavBack();
+      }
       const targetGameId = gameId ?? selectedGameIdRef.current;
       const url = screenToUrl(next, targetGameId);
       const stateObj: PlayHistoryState = {
@@ -507,7 +550,7 @@ export const App: React.FC = () => {
         inGame: false,
       };
       const replacingGuard = consumeDialogGuardForNavigation();
-      setNavDirection('forward');
+      setNavDirection(navSound === 'back' ? 'back' : 'forward');
       setRoomPickMode(false);
       setScreen(next);
       try {
@@ -534,7 +577,7 @@ export const App: React.FC = () => {
         window.history.back();
         return;
       }
-      navigateScreen(fallback, gameId, true);
+      navigateScreen(fallback, gameId, true, 'back');
     },
     [navigateScreen]
   );
@@ -725,6 +768,7 @@ export const App: React.FC = () => {
         historyDepthRef.current -= 1;
       }
 
+      playNavBack();
       setNavDirection('back');
       setShowSaveManager(false);
       setShowQuickSettings(false);
@@ -1116,7 +1160,7 @@ export const App: React.FC = () => {
       mpManager.leaveRoom();
     }
     setActiveSave(null);
-    navigateScreen({ kind: 'mode' });
+    navigateScreen({ kind: 'mode' }, undefined, false, 'back');
   };
 
   const buildFreshSave = (
@@ -1408,6 +1452,7 @@ export const App: React.FC = () => {
             if (activeSave.mode === 'webrtc' && isHost) {
               mpManager.broadcastReturnToRoom();
             }
+            playNavBack();
             setActiveSave(null);
           }}
           onExitToHome={leaveRoomAndGoHome}

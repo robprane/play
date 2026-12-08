@@ -678,6 +678,7 @@ export const NineMensMorrisGameView: React.FC<NineMensMorrisGameViewProps> = ({
           canInteract={isLocalHumanTurn && !reactionPickMode}
           animationsEnabled={animationsEnabled}
           resolvedTheme={resolvedTheme}
+          modalOpen={showSettingsModal || showRulesModal}
           onAction={(action) => commitMoveAction(currentPlayer.id, action)}
         />
 
@@ -824,6 +825,7 @@ export const NineMensMorrisGameView: React.FC<NineMensMorrisGameViewProps> = ({
             <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;

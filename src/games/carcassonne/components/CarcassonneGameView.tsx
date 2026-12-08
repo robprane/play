@@ -835,6 +835,60 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       const currPl = engine.getCurrentPlayer();
       if (!canLocalUserControlPlayer(currPl)) return;
 
+      if (engine.turnPhase === 'PLACE_TILE') {
+        const arrowVecs: Record<string, [number, number] | undefined> = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+        };
+        const vec = arrowVecs[e.key];
+        if (vec) {
+          const target = e.target as HTMLElement | null;
+          if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+            return;
+          }
+          const slots = engine.getBorderSlots();
+          if (slots.length > 0) {
+            e.preventDefault();
+            if (!pendingPlacement) {
+              setPendingPlacement({
+                place: slots[0].place,
+                rotation: slots[0].validRotations[0],
+              });
+            } else {
+              const [dx, dy] = vec;
+              let best = pendingPlacement.place;
+              let bestSlot = slots[0];
+              let bestScore = Infinity;
+              let found = false;
+              for (const s of slots) {
+                const vx = s.place.x - pendingPlacement.place.x;
+                const vy = s.place.y - pendingPlacement.place.y;
+                if (vx === 0 && vy === 0) continue;
+                const proj = vx * dx + vy * dy;
+                if (proj <= 0) continue;
+                const ortho = Math.abs(dx !== 0 ? vy : vx);
+                const score = proj + ortho * 2.1;
+                if (score < bestScore) {
+                  bestScore = score;
+                  best = s.place;
+                  bestSlot = s;
+                  found = true;
+                }
+              }
+              if (found) {
+                const rot = bestSlot.validRotations.includes(pendingPlacement.rotation)
+                  ? pendingPlacement.rotation
+                  : bestSlot.validRotations[0];
+                setPendingPlacement({ place: best, rotation: rot });
+              }
+            }
+          }
+          return;
+        }
+      }
+
       if (engine.turnPhase === 'PLACE_TILE' && pendingPlacement) {
         if (e.key === 'r' || e.key === 'R') {
           const slot = engine
@@ -1697,6 +1751,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
@@ -1726,6 +1781,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={autoSkipNoFollowers}
               onClick={() => {
                 setAutoSkipNoFollowers((prev) => {
                   const next = !prev;

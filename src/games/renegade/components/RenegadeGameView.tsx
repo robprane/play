@@ -866,6 +866,7 @@ export const RenegadeGameView: React.FC<RenegadeGameViewProps> = ({
             <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
@@ -895,6 +896,7 @@ export const RenegadeGameView: React.FC<RenegadeGameViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={showHints}
               onClick={() => {
                 setShowHints((prev) => {
                   const next = !prev;

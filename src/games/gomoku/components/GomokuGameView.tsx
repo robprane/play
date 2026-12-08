@@ -757,6 +757,7 @@ export const GomokuGameView: React.FC<GomokuGameViewProps> = ({
             <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;

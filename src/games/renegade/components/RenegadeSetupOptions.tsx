@@ -135,6 +135,7 @@ export const RenegadeSetupOptions: React.FC<GameSetupOptionsProps<RenegadeConfig
           data-reaction-target="renegade-misere"
           type="button"
           disabled={readOnly}
+          aria-pressed={safeCfg.misere}
           onClick={() => update({ misere: !safeCfg.misere })}
           className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
             safeCfg.misere ? 'game-accent-card shadow' : 'game-surface-interactive'

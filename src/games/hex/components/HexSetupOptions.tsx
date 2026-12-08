@@ -90,6 +90,7 @@ export const HexSetupOptions: React.FC<GameSetupOptionsProps<HexConfig>> = ({
       <button
         type="button"
         disabled={readOnly}
+        aria-pressed={safeCfg.swapRule}
         onClick={() => update({ swapRule: !safeCfg.swapRule })}
         className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
           safeCfg.swapRule ? 'game-accent-card shadow' : 'game-surface-interactive'

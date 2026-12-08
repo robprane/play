@@ -15,6 +15,7 @@ interface NineMensMorrisBoardProps {
   canInteract: boolean;
   animationsEnabled: boolean;
   resolvedTheme: ResolvedTheme;
+  modalOpen?: boolean;
   onAction: (action: NineMensMorrisMoveAction) => void;
 }
 
@@ -28,10 +29,13 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
   canInteract,
   animationsEnabled,
   resolvedTheme,
+  modalOpen = false,
   onAction,
 }) => {
   const [selectedNode, setSelectedNode] = useState<number | null>(null);
   const [hoveredNode, setHoveredNode] = useState<number | null>(null);
+  const [focusedNode, setFocusedNode] = useState<number | null>(null);
+  const [showCursor, setShowCursor] = useState(false);
 
   const currentPlayer = engine.getCurrentPlayer();
   const phase = engine.phase;
@@ -134,6 +138,67 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
       }
     }
   };
+
+  useEffect(() => {
+    if (!canInteract || modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && target.closest('header')) return;
+
+      const dirs: Record<string, [number, number] | undefined> = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+      };
+      const vec = dirs[e.key];
+      if (vec) {
+        e.preventDefault();
+        setShowCursor(true);
+        if (focusedNode === null) {
+          let first = 0;
+          for (let i = 0; i < 24; i++) {
+            if (isNodeClickable(i)) {
+              first = i;
+              break;
+            }
+          }
+          setFocusedNode(first);
+          return;
+        }
+        const [cx, cy] = NMM_NODE_COORDS[focusedNode];
+        const [dx, dy] = vec;
+        let best = focusedNode;
+        let bestScore = Infinity;
+        for (let i = 0; i < 24; i++) {
+          if (i === focusedNode) continue;
+          const [nx, ny] = NMM_NODE_COORDS[i];
+          const vx = nx - cx;
+          const vy = ny - cy;
+          const proj = vx * dx + vy * dy;
+          if (proj <= 0) continue;
+          const ortho = Math.abs(dx !== 0 ? vy : vx);
+          const score = proj + ortho * 2.2;
+          if (score < bestScore) {
+            bestScore = score;
+            best = i;
+          }
+        }
+        setFocusedNode(best);
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (focusedNode !== null && isNodeClickable(focusedNode)) {
+          e.preventDefault();
+          handleNodeClick(focusedNode);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const edges = engine.config.allowDiagonals
     ? [...NMM_BASE_EDGES, ...NMM_DIAG_EDGES]
@@ -250,8 +315,14 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
             return (
               <g
                 key={node}
-                onClick={() => handleNodeClick(node)}
-                onMouseEnter={() => setHoveredNode(node)}
+                onClick={() => {
+                  setShowCursor(false);
+                  handleNodeClick(node);
+                }}
+                onMouseEnter={() => {
+                  setShowCursor(false);
+                  setHoveredNode(node);
+                }}
                 onMouseLeave={() => setHoveredNode((curr) => (curr === node ? null : curr))}
                 onKeyDown={(e) => {
                   if ((e.key === 'Enter' || e.key === ' ') && clickable) {
@@ -266,6 +337,19 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
               >
                 {/* Invisible generous hit area */}
                 <circle cx={cx} cy={cy} r="33" fill="transparent" />
+
+                {/* Keyboard / Gamepad Cursor Ring */}
+                {canInteract && showCursor && focusedNode === node && (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r="31"
+                    fill="none"
+                    stroke="#fbbf24"
+                    strokeWidth="3.5"
+                    strokeDasharray="6 4"
+                  />
+                )}
 
                 {/* Socket */}
                 <circle

@@ -51,6 +51,7 @@ export const UltimateTTTSetupOptions: React.FC<GameSetupOptionsProps<UltimateTTT
         <button
           type="button"
           disabled={readOnly}
+          aria-pressed={safeCfg.allowFreeChoiceOnWon}
           onClick={() => update({ allowFreeChoiceOnWon: !safeCfg.allowFreeChoiceOnWon })}
           className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
             safeCfg.allowFreeChoiceOnWon ? 'game-accent-card shadow' : 'game-surface-interactive'
@@ -77,6 +78,7 @@ export const UltimateTTTSetupOptions: React.FC<GameSetupOptionsProps<UltimateTTT
         <button
           type="button"
           disabled={readOnly}
+          aria-pressed={safeCfg.tiebreakBySubBoards}
           onClick={() => update({ tiebreakBySubBoards: !safeCfg.tiebreakBySubBoards })}
           className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
             safeCfg.tiebreakBySubBoards ? 'game-accent-card shadow' : 'game-surface-interactive'

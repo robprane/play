@@ -137,6 +137,7 @@ export const MancalaSetupOptions: React.FC<GameSetupOptionsProps<MancalaConfig>>
           data-reaction-target="mancala-extraturn"
           type="button"
           disabled={readOnly}
+          aria-pressed={safeCfg.extraTurn}
           onClick={() => update({ extraTurn: !safeCfg.extraTurn })}
           className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
             safeCfg.extraTurn ? 'game-accent-card shadow' : 'game-surface-interactive'

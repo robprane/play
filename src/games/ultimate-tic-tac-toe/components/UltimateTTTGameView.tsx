@@ -630,6 +630,7 @@ export const UltimateTTTGameView: React.FC<UltimateTTTGameViewProps> = ({
           animationsEnabled={animationsEnabled}
           showRoutingHints={showRoutingHints}
           resolvedTheme={resolvedTheme}
+          modalOpen={showSettingsModal || showRulesModal}
           onPlaceMark={(boardIndex, cellIndex) =>
             commitMoveAction(currentPlayer.id, { type: 'PLACE', boardIndex, cellIndex })
           }
@@ -791,6 +792,7 @@ export const UltimateTTTGameView: React.FC<UltimateTTTGameViewProps> = ({
             <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
@@ -820,6 +822,7 @@ export const UltimateTTTGameView: React.FC<UltimateTTTGameViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={showRoutingHints}
               onClick={() => {
                 setShowRoutingHints((prev) => {
                   const next = !prev;

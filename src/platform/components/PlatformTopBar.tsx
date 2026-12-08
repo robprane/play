@@ -125,6 +125,7 @@ export const PlatformTopBar: React.FC<PlatformTopBarProps> = ({
 
           <button
             type="button"
+            data-platform-settings-btn="true"
             onClick={onOpenQuickSettings}
             title={t('nav.quickSettings')}
             aria-label={t('nav.quickSettings')}

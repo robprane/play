@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { getPlatformColorMeta } from '../../../platform/colors';
 import { ResolvedTheme } from '../../../platform/theme';
 import { UltimateTTTEngine } from '../engine/UltimateTTTEngine';
@@ -10,16 +10,19 @@ interface UltimateTTTBoardProps {
   animationsEnabled: boolean;
   showRoutingHints: boolean;
   resolvedTheme: ResolvedTheme;
+  modalOpen?: boolean;
   onPlaceMark: (boardIndex: number, cellIndex: number) => void;
   onHoverTargetChange?: (targetBoard: number | null) => void;
 }
 
 export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
   engine,
+  version,
   canInteract,
   animationsEnabled,
   showRoutingHints,
   resolvedTheme,
+  modalOpen = false,
   onPlaceMark,
   onHoverTargetChange,
 }) => {
@@ -27,6 +30,86 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
     boardIndex: number;
     cellIndex: number;
   } | null>(null);
+  const [cursor, setCursor] = useState<{ boardIndex: number; cellIndex: number }>({
+    boardIndex: 4,
+    cellIndex: 4,
+  });
+  const [showCursor, setShowCursor] = useState(false);
+
+  // Keep keyboard cursor inside valid active sub-board when forced
+  useEffect(() => {
+    if (!canInteract) {
+      setHoveredCell(null);
+      return;
+    }
+    if (engine.activeBoard !== null) {
+      const targetBoard = engine.activeBoard;
+      if (cursor.boardIndex !== targetBoard || !engine.canPlace(cursor.boardIndex, cursor.cellIndex)) {
+        const nextCell = engine.boards[targetBoard]?.findIndex((v) => v === -1) ?? 4;
+        setCursor({ boardIndex: targetBoard, cellIndex: nextCell >= 0 ? nextCell : 4 });
+      }
+    } else if (!engine.canPlace(cursor.boardIndex, cursor.cellIndex)) {
+      for (let b = 0; b < 9; b++) {
+        if (!engine.isSubBoardPlayable(b)) continue;
+        const cIdx = engine.boards[b].findIndex((v) => v === -1);
+        if (cIdx !== -1) {
+          setCursor({ boardIndex: b, cellIndex: cIdx });
+          break;
+        }
+      }
+    }
+  }, [canInteract, version, engine, cursor.boardIndex, cursor.cellIndex]);
+
+  useEffect(() => {
+    if (!canInteract || modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && target.closest('header')) return;
+
+      const moves: Record<string, [number, number] | undefined> = {
+        ArrowUp: [-1, 0],
+        ArrowDown: [1, 0],
+        ArrowLeft: [0, -1],
+        ArrowRight: [0, 1],
+      };
+      const delta = moves[e.key];
+      if (delta) {
+        e.preventDefault();
+        setShowCursor(true);
+        const [dr, dc] = delta;
+        let nextBoard = cursor.boardIndex;
+        let nextCell = cursor.cellIndex;
+
+        if (engine.activeBoard !== null) {
+          nextBoard = engine.activeBoard;
+          const lr = (Math.floor(cursor.cellIndex / 3) + dr + 3) % 3;
+          const lc = ((cursor.cellIndex % 3) + dc + 3) % 3;
+          nextCell = lr * 3 + lc;
+        } else {
+          const gr =
+            (Math.floor(cursor.boardIndex / 3) * 3 + Math.floor(cursor.cellIndex / 3) + dr + 9) % 9;
+          const gc =
+            ((cursor.boardIndex % 3) * 3 + (cursor.cellIndex % 3) + dc + 9) % 9;
+          nextBoard = Math.floor(gr / 3) * 3 + Math.floor(gc / 3);
+          nextCell = (gr % 3) * 3 + (gc % 3);
+        }
+        const nextPos = { boardIndex: nextBoard, cellIndex: nextCell };
+        setCursor(nextPos);
+        handleHover(nextBoard, nextCell);
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (engine.canPlace(cursor.boardIndex, cursor.cellIndex)) {
+          e.preventDefault();
+          onPlaceMark(cursor.boardIndex, cursor.cellIndex);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const p0Color = getPlatformColorMeta(engine.players[0]?.color ?? 2);
   const p1Color = getPlatformColorMeta(engine.players[1]?.color ?? 0);
@@ -161,33 +244,44 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
                   engine.lastMove?.cellIndex === cellIdx;
                 const isHovered =
                   hoveredCell?.boardIndex === boardIdx && hoveredCell?.cellIndex === cellIdx;
+                const isKeyboardCursor =
+                  canInteract &&
+                  showCursor &&
+                  cursor.boardIndex === boardIdx &&
+                  cursor.cellIndex === cellIdx;
 
                 return (
                   <button
                     key={cellIdx}
                     type="button"
                     disabled={!isLegal}
-                    onMouseEnter={() => handleHover(boardIdx, cellIdx)}
+                    onMouseEnter={() => {
+                      setShowCursor(false);
+                      handleHover(boardIdx, cellIdx);
+                    }}
                     onFocus={() => handleHover(boardIdx, cellIdx)}
                     onClick={(e) => {
                       if (!isLegal) return;
                       e.stopPropagation();
+                      setShowCursor(false);
                       handleClearHover();
                       onPlaceMark(boardIdx, cellIdx);
                     }}
                     aria-label={`Board ${boardIdx + 1}, Cell ${cellIdx + 1}`}
                     className={`relative rounded-md sm:rounded-lg flex items-center justify-center p-1 sm:p-1.5 transition ${
-                      isLastMove
-                        ? isLight
-                          ? 'bg-violet-100 ring-1 ring-violet-400/70'
-                          : 'bg-violet-950/70 ring-1 ring-violet-400/60'
-                        : isLegal
+                      isKeyboardCursor
+                        ? 'ring-2 ring-amber-400 bg-violet-500/20 border border-amber-400'
+                        : isLastMove
                           ? isLight
-                            ? 'bg-white hover:bg-violet-50 border border-slate-200/90 hover:border-violet-400'
-                            : 'bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-violet-400/70'
-                          : isLight
-                            ? 'bg-slate-100/65 border border-slate-200/50 cursor-default'
-                            : 'bg-slate-950/55 border border-slate-900/80 cursor-default'
+                            ? 'bg-violet-100 ring-1 ring-violet-400/70'
+                            : 'bg-violet-950/70 ring-1 ring-violet-400/60'
+                          : isLegal
+                            ? isLight
+                              ? 'bg-white hover:bg-violet-50 border border-slate-200/90 hover:border-violet-400'
+                              : 'bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-violet-400/70'
+                            : isLight
+                              ? 'bg-slate-100/65 border border-slate-200/50 cursor-default'
+                              : 'bg-slate-950/55 border border-slate-900/80 cursor-default'
                     }`}
                   >
                     {cellVal !== -1 ? (

@@ -1,4 +1,10 @@
 import { useEffect, useRef } from 'react';
+import {
+  playDialogClose,
+  playDialogOpen,
+  suppressDialogCloseSound,
+  wasDialogOpenedRecently,
+} from './uiAudio';
 
 interface DialogEntry {
   id: number;
@@ -73,6 +79,16 @@ function unregisterDialogBack(id: number): void {
       }
     }, 0);
   }
+
+  if (typeof window !== 'undefined') {
+    window.setTimeout(() => {
+      if (!wasDialogOpenedRecently(45)) {
+        playDialogClose();
+      }
+    }, 20);
+  } else {
+    playDialogClose();
+  }
 }
 
 export function registerDialogBack(
@@ -91,6 +107,8 @@ export function registerDialogBack(
     onClose,
     closeOnEscapeInInput: options?.closeOnEscapeInInput,
   });
+
+  playDialogOpen();
 
   if (!guardActive && pendingProgrammaticBacks === 0) {
     pushGuard();
@@ -139,6 +157,7 @@ export function consumeDialogGuardForNavigation(): boolean {
     window.clearTimeout(cleanupTimer);
     cleanupTimer = null;
   }
+  suppressDialogCloseSound(180);
   const replacingGuard = isCurrentStateDialogGuard();
   guardActive = false;
   return replacingGuard;

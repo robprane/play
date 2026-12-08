@@ -90,6 +90,7 @@ export const GomokuSetupOptions: React.FC<GameSetupOptionsProps<GomokuConfig>> =
       <button
         type="button"
         disabled={readOnly}
+        aria-pressed={safeCfg.exactFive}
         onClick={() => update({ exactFive: !safeCfg.exactFive })}
         className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
           safeCfg.exactFive ? 'game-accent-card shadow' : 'game-surface-interactive'

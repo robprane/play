@@ -589,16 +589,16 @@ export function triggerVoice(
     }
 
     filter.type = voice === 'oud' ? 'lowpass' : 'lowpass';
-    const peakCut = params.cutoff ?? (voice === 'koto' ? 3200 : voice === 'lute' ? 2800 : 2100);
+    const peakCut = params.cutoff ?? (voice === 'koto' ? 2400 : voice === 'lute' ? 2100 : 1850);
     filter.frequency.setValueAtTime(peakCut, time);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), time + tail * 0.65);
-    filter.Q.value = voice === 'koto' ? 2.4 : 1.4;
+    filter.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 1.3), time + tail * 0.65);
+    filter.Q.value = voice === 'koto' ? 1.3 : 1.1;
 
     const osc2Gain = ctx.createGain();
-    osc2Gain.gain.value = voice === 'lute' ? 0.25 : 0.45;
+    osc2Gain.gain.value = voice === 'lute' ? 0.22 : 0.36;
 
     amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.56, time + 0.006);
+    amp.gain.linearRampToValueAtTime(g * 0.54, time + 0.008);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
 
     osc1.connect(filter);
@@ -625,13 +625,13 @@ export function triggerVoice(
     carrier.type = 'sine';
     carrier.frequency.setValueAtTime(freq, time);
     mod.type = 'sine';
-    mod.frequency.setValueAtTime(freq * (isGlass ? 2.0 : 1.414), time);
+    mod.frequency.setValueAtTime(freq * (isGlass ? 3.0 : 2.0), time);
 
-    modGain.gain.setValueAtTime(freq * (isGlass ? 1.8 : 2.3), time);
-    modGain.gain.exponentialRampToValueAtTime(0.01, time + tail * 0.45);
+    modGain.gain.setValueAtTime(freq * (isGlass ? 0.55 : 0.8), time);
+    modGain.gain.exponentialRampToValueAtTime(0.01, time + tail * 0.4);
 
     amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.55, time + 0.01);
+    amp.gain.linearRampToValueAtTime(g * 0.52, time + 0.014);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
 
     mod.connect(modGain);
@@ -726,14 +726,14 @@ export function triggerVoice(
     osc.type = voice === 'pulse' ? 'square' : 'sawtooth';
     osc.frequency.setValueAtTime(freq, time);
 
-    const cut = params.cutoff ?? 2800;
+    const cut = params.cutoff ?? 2200;
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(cut, time);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(260, cut * 0.2), time + tail);
-    filter.Q.value = 4.2;
+    filter.frequency.exponentialRampToValueAtTime(Math.max(240, cut * 0.24), time + tail);
+    filter.Q.value = 2.0;
 
     amp.gain.setValueAtTime(0.0001, time);
-    amp.gain.linearRampToValueAtTime(g * 0.42, time + 0.006);
+    amp.gain.linearRampToValueAtTime(g * 0.38, time + 0.009);
     amp.gain.exponentialRampToValueAtTime(0.0002, time + tail);
 
     osc.connect(filter);

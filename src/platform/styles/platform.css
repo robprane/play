@@ -647,3 +647,25 @@ canvas {
     animation: none !important;
   }
 }
+
+/* Spatial Keyboard & Gamepad Navigation Focus Rings */
+:root[data-input-modality="pointer"] :focus:not(:focus-visible) {
+  outline: none;
+}
+
+:root[data-input-modality="keyboard"] button:focus-visible,
+:root[data-input-modality="keyboard"] a:focus-visible,
+:root[data-input-modality="keyboard"] input:focus-visible,
+:root[data-input-modality="keyboard"] select:focus-visible,
+:root[data-input-modality="keyboard"] [role="button"]:focus-visible,
+:root[data-input-modality="keyboard"] [tabindex]:focus-visible,
+:root[data-input-modality="gamepad"] button:focus,
+:root[data-input-modality="gamepad"] a:focus,
+:root[data-input-modality="gamepad"] input:focus,
+:root[data-input-modality="gamepad"] select:focus,
+:root[data-input-modality="gamepad"] [role="button"]:focus,
+:root[data-input-modality="gamepad"] [tabindex]:focus {
+  outline: 2.5px solid #fb923c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.25);
+}

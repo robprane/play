@@ -129,6 +129,7 @@ export const FourInARowSetupOptions: React.FC<GameSetupOptionsProps<FourInARowCo
           data-reaction-target="f4-popout"
           type="button"
           disabled={readOnly}
+          aria-pressed={safeCfg.popOut}
           onClick={() => update({ popOut: !safeCfg.popOut })}
           className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between gap-3 disabled:opacity-80 ${
             safeCfg.popOut ? 'game-accent-card shadow' : 'game-surface-interactive'

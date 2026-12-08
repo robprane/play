@@ -1103,6 +1103,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
             <div className="text-base font-medium game-accent-text">{t('game.gameplay')}</div>
             <button
               type="button"
+              aria-pressed={animationsEnabled}
               onClick={() => {
                 setAnimationsEnabled((prev) => {
                   const next = !prev;
@@ -1133,6 +1134,7 @@ export const MancalaGameView: React.FC<MancalaGameViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={showPreview}
               onClick={() => {
                 setShowPreview((prev) => {
                   const next = !prev;

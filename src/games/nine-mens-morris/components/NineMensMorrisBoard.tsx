@@ -34,8 +34,13 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
 }) => {
   const [selectedNode, setSelectedNode] = useState<number | null>(null);
   const [hoveredNode, setHoveredNode] = useState<number | null>(null);
-  const [focusedNode, setFocusedNode] = useState<number | null>(null);
-  const [showCursor, setShowCursor] = useState(false);
+  const [focusedNode, setFocusedNode] = useState<number | null>(0);
+  const [showCursor, setShowCursor] = useState(
+    () =>
+      typeof document !== 'undefined' &&
+      (document.documentElement.dataset.inputModality === 'keyboard' ||
+        document.documentElement.dataset.inputModality === 'gamepad')
+  );
 
   const currentPlayer = engine.getCurrentPlayer();
   const phase = engine.phase;
@@ -194,6 +199,9 @@ export const NineMensMorrisBoard: React.FC<NineMensMorrisBoardProps> = ({
           e.preventDefault();
           handleNodeClick(focusedNode);
         }
+      } else if (e.key === 'Escape' && selectedNode !== null) {
+        e.preventDefault();
+        setSelectedNode(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);

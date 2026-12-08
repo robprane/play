@@ -565,6 +565,7 @@ export const GomokuGameView: React.FC<GomokuGameViewProps> = ({
       {/* Main Board Stage */}
       <main
         ref={mainStageRef}
+        data-board-anchor="root"
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();

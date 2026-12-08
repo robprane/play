@@ -36,6 +36,7 @@ interface BoardCanvasProps {
   highlightedScoreEvent?: ScoreEvent | null;
   highlightedPlayerId?: number | null;
   selectedFollowerKind: FollowerKind;
+  focusedFollowerConnectorIndex?: number | null;
   festivalReturnMode: boolean;
   pendingPlacement: { place: Place; rotation: Direction } | null;
   onSelectSlot: (place: Place, rotation: Direction) => void;
@@ -215,6 +216,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
   highlightedScoreEvent = null,
   highlightedPlayerId = null,
   selectedFollowerKind,
+  focusedFollowerConnectorIndex = null,
   festivalReturnMode,
   pendingPlacement,
   onSelectSlot,
@@ -1476,8 +1478,10 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
         const mx = (engine.lastPlacedTile.place.x - 0.5 + opt.position.x) * TILE_SIZE;
         const my = (engine.lastPlacedTile.place.y - 0.5 + opt.position.y) * TILE_SIZE;
         const isHovered =
-          hoveredFollowerOption &&
-          hoveredFollowerOption.connectorIndex === opt.connectorIndex;
+          (hoveredFollowerOption &&
+            hoveredFollowerOption.connectorIndex === opt.connectorIndex) ||
+          (focusedFollowerConnectorIndex !== null &&
+            opt.connectorIndex === focusedFollowerConnectorIndex);
 
         ctx.save();
         const r = isHovered ? 20 : 16;
@@ -1634,6 +1638,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({
     hoveredBoardFollower,
     pendingPlacement,
     selectedFollowerKind,
+    focusedFollowerConnectorIndex,
     festivalReturnMode,
     showBrokenSlots,
     highlightedPlayerId,

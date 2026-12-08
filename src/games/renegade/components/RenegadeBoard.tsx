@@ -46,6 +46,12 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
     row: Math.floor(size / 2) - 1,
     col: Math.floor(size / 2) - 1,
   });
+  const [keyboardActive, setKeyboardActive] = useState<boolean>(
+    () =>
+      typeof document !== 'undefined' &&
+      (document.documentElement.dataset.inputModality === 'keyboard' ||
+        document.documentElement.dataset.inputModality === 'gamepad')
+  );
 
   useEffect(() => {
     setFocusedCell((prev) => ({
@@ -94,8 +100,11 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
     if (hoveredCell && legalMoveMap.has(`${hoveredCell.row},${hoveredCell.col}`)) {
       return hoveredCell;
     }
+    if (keyboardActive && legalMoveMap.has(`${focusedCell.row},${focusedCell.col}`)) {
+      return focusedCell;
+    }
     return null;
-  }, [canInteract, hoveredCell, legalMoveMap]);
+  }, [canInteract, hoveredCell, keyboardActive, focusedCell, legalMoveMap]);
 
   const previewFlips = useMemo(() => {
     if (!previewCoord) return [];
@@ -117,22 +126,32 @@ export const RenegadeBoard: React.FC<RenegadeBoardProps> = ({
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
       if (e.key === 'ArrowUp') {
         e.preventDefault();
+        setKeyboardActive(true);
+        setHoveredCell(null);
         setFocusedCell((prev) => ({ row: (prev.row - 1 + size) % size, col: prev.col }));
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
+        setKeyboardActive(true);
+        setHoveredCell(null);
         setFocusedCell((prev) => ({ row: (prev.row + 1) % size, col: prev.col }));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
+        setKeyboardActive(true);
+        setHoveredCell(null);
         setFocusedCell((prev) => ({ row: prev.row, col: (prev.col - 1 + size) % size }));
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
+        setKeyboardActive(true);
+        setHoveredCell(null);
         setFocusedCell((prev) => ({ row: prev.row, col: (prev.col + 1) % size }));
       } else if (e.key === 'Tab' && legalList.length > 0) {
         e.preventDefault();
+        setKeyboardActive(true);
+        setHoveredCell(null);
         const currIdx = legalList.findIndex(
           (p) => p.row === focusedCell.row && p.col === focusedCell.col
         );

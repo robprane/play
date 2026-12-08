@@ -21,7 +21,10 @@ import {
   consumeDialogGuardForNavigation,
   handleDialogPopState,
 } from './platform/dialogBackStack';
-import { installSpatialAndGamepadNavigation } from './platform/input/spatialNavigation';
+import {
+  focusInitialElementIfKeyboardOrGamepad,
+  installSpatialAndGamepadNavigation,
+} from './platform/input/spatialNavigation';
 import {
   installGlobalUiSoundListeners,
   playNavBack,
@@ -74,11 +77,11 @@ import {
 
 type WizardScreen =
   | {
-      kind: 'identity';
-      afterConfirm: 'mode' | 'room';
-      pendingRoomCode?: string;
-      returnScreen?: WizardScreen;
-    }
+    kind: 'identity';
+    afterConfirm: 'mode' | 'room';
+    pendingRoomCode?: string;
+    returnScreen?: WizardScreen;
+  }
   | { kind: 'mode' }
   | { kind: 'room-entry' }
   | { kind: 'setup'; playMode: 'local' | 'room'; roomCode?: string; step: RoomLobbyStep };
@@ -337,7 +340,7 @@ export const App: React.FC = () => {
   const voluntarySpectatorsRef = useRef<Set<string>>(new Set());
   const connectedPeersRef = useRef<ConnectedPeerInfo[]>([]);
   connectedPeersRef.current = connectedPeers;
-  const seatActionHandlerRef = useRef<(peerId: string, action: GuestSeatAction) => void>(() => {});
+  const seatActionHandlerRef = useRef<(peerId: string, action: GuestSeatAction) => void>(() => { });
   const gameBridgeRef = useRef<ActiveGameBridge | null>(null);
   const activeSaveRef = useRef(activeSave);
   activeSaveRef.current = activeSave;
@@ -458,6 +461,28 @@ export const App: React.FC = () => {
       cleanupNav();
     };
   }, []);
+
+  // Auto-focus primary CTA or first card after screen/modal transitions in keyboard/gamepad mode
+  useEffect(() => {
+    const raf1 = window.requestAnimationFrame(() => {
+      focusInitialElementIfKeyboardOrGamepad();
+    });
+    const timer = window.setTimeout(() => {
+      focusInitialElementIfKeyboardOrGamepad();
+    }, 90);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.clearTimeout(timer);
+    };
+  }, [
+    screen,
+    selectedGameId,
+    activeSave?.id,
+    showQuickSettings,
+    showSaveManager,
+    showIdentityModal,
+    autosaveConflict,
+  ]);
 
   // Prune expired reactions based on dynamic text-length lifetime (>= 5s)
   useEffect(() => {
@@ -1032,10 +1057,10 @@ export const App: React.FC = () => {
         return prev.map((p, idx) =>
           idx === seatIdx
             ? {
-                ...p,
-                ownerPeerId: undefined,
-                name: tp('players.seatFallback', { num: idx + 1 }),
-              }
+              ...p,
+              ownerPeerId: undefined,
+              name: tp('players.seatFallback', { num: idx + 1 }),
+            }
             : p
         );
       });
@@ -1186,14 +1211,14 @@ export const App: React.FC = () => {
       mode === 'local'
         ? slots.map((s) => ({ ...s, ownerPeerId: undefined, ownerClientId: undefined }))
         : slots.map((s) => {
-            if (s.isAI || !s.ownerPeerId) return s;
-            if (s.ownerClientId) return s;
-            const matchedClientId =
-              s.ownerPeerId === mpManager.localPeer.peerId
-                ? mpManager.localPeer.clientId
-                : connectedPeersRef.current.find((c) => c.peerId === s.ownerPeerId)?.clientId;
-            return matchedClientId ? { ...s, ownerClientId: matchedClientId } : s;
-          });
+          if (s.isAI || !s.ownerPeerId) return s;
+          if (s.ownerClientId) return s;
+          const matchedClientId =
+            s.ownerPeerId === mpManager.localPeer.peerId
+              ? mpManager.localPeer.clientId
+              : connectedPeersRef.current.find((c) => c.peerId === s.ownerPeerId)?.clientId;
+          return matchedClientId ? { ...s, ownerClientId: matchedClientId } : s;
+        });
 
     const localPlayerIds = finalizedPlayers
       .map((p, idx) => {
@@ -1512,213 +1537,208 @@ export const App: React.FC = () => {
   return (
     <PlatformI18nContext.Provider value={i18nState}>
       <PlatformThemeContext.Provider value={resolvedTheme}>
-      {activeSave ? (
-        renderActiveGame()
-      ) : (
-        <div
-          className={`app-dvh w-screen overflow-y-auto overflow-x-hidden flex flex-col relative ${
-            insideGameTheme
+        {activeSave ? (
+          renderActiveGame()
+        ) : (
+          <div
+            className={`app-dvh w-screen overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col relative ${insideGameTheme
               ? selectedManifest.shellThemeClass || selectedManifest.themeClass
               : 'platform-shell'
-          }`}
-        >
-          {/* Cross-fading Layered Backdrops for Smooth Platform <-> Game Transitions */}
-          <div
-            aria-hidden="true"
-            className={`fixed inset-0 pointer-events-none platform-shell-backdrop transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              insideGameTheme ? 'opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
-            }`}
+              }`}
           >
-            <RadialWovenBackground theme={resolvedTheme} />
-          </div>
-
-          {selectedManifest.backdropClass && (
+            {/* Cross-fading Layered Backdrops for Smooth Platform <-> Game Transitions */}
             <div
               aria-hidden="true"
-              className={`fixed inset-0 pointer-events-none ${selectedManifest.backdropClass} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                insideGameTheme ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
-              }`}
-            />
-          )}
-
-          {/* Persistent Top Bar */}
-          <PlatformTopBar
-            profile={profile}
-            currentStep={breadcrumbKey}
-            inRoom={inRoomSetup}
-            roomCode={activeRoomCode}
-            onGoHome={leaveRoomAndGoHome}
-            onEditIdentity={() => setShowIdentityModal(true)}
-            onOpenQuickSettings={() => setShowQuickSettings(true)}
-            insideGameTheme={insideGameTheme}
-          />
-
-          {/* Main Wizard Body */}
-          <main
-            ref={roomAreaRef}
-            onContextMenu={(e) => {
-              if (!inRoomSetup) return;
-              e.preventDefault();
-              openLobbyReactionAt(e.clientX, e.clientY);
-            }}
-            onTouchStart={(e) => {
-              if (!inRoomSetup || e.touches.length !== 1) return;
-              const target = e.target as HTMLElement | null;
-              if (target?.closest('input, textarea, select')) return;
-              const t = e.touches[0];
-              const cx = t.clientX;
-              const cy = t.clientY;
-              longPressTimerRef.current = window.setTimeout(() => {
-                openLobbyReactionAt(cx, cy);
-              }, 480);
-            }}
-            onTouchMove={() => {
-              if (longPressTimerRef.current !== null) {
-                window.clearTimeout(longPressTimerRef.current);
-                longPressTimerRef.current = null;
-              }
-            }}
-            onTouchEnd={() => {
-              if (longPressTimerRef.current !== null) {
-                window.clearTimeout(longPressTimerRef.current);
-                longPressTimerRef.current = null;
-              }
-            }}
-            onTouchCancel={() => {
-              if (longPressTimerRef.current !== null) {
-                window.clearTimeout(longPressTimerRef.current);
-                longPressTimerRef.current = null;
-              }
-            }}
-            className={`relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5 ${
-              inRoomSetup ? 'no-touch-select' : ''
-            }`}
-          >
-            {/* Room Spatial Reaction Overlay (covers all room steps cleanly via right-click/long-press/React btn) */}
-            {inRoomSetup && (
-              <BoardReactionsOverlay
-                reactions={reactions}
-                onSubmitReaction={handleSendReaction}
-                defaultScope="board-normalized"
-                externalPickerRequest={lobbyPickerRequest}
-                externalPickMode={roomPickMode}
-                onExternalPickModeChange={setRoomPickMode}
-                hideTriggerButton
-              />
-            )}
-
-            {/* Room Banner when in an Online Room */}
-            {inRoomSetup && activeRoomCode && (
-              <RoomBanner
-                mpManager={mpManager}
-                roomCode={activeRoomCode}
-                connectedPeers={connectedPeers}
-                isHost={isHost}
-                hostPeerId={hostPeerId}
-                reactionPickMode={roomPickMode}
-                onToggleReactionPickMode={() => setRoomPickMode((v) => !v)}
-                onTransferHost={(pid) => mpManager.transferHost(pid)}
-                onLeaveRoom={leaveRoomAndGoHome}
-                insideGameTheme={insideGameTheme}
-              />
-            )}
-
-            <div
-              key={stepTransitionKey}
-              className={`${
-                navDirection === 'back' ? 'play-step-back' : 'play-step-forward'
-              } flex-1 flex flex-col`}
+              className={`fixed inset-0 pointer-events-none platform-shell-backdrop transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${insideGameTheme ? 'opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
+                }`}
             >
-              {/* Step 1: Identity */}
-              {screen.kind === 'identity' && (
-                <IdentityStep
-                  initialName={profile.displayName}
-                  pendingRoomCode={screen.pendingRoomCode}
-                  onBack={
-                    screen.returnScreen
-                      ? () => goBackOrNavigate(screen.returnScreen!)
-                      : undefined
-                  }
-                  onSubmitName={(name) => {
-                    handleUpdatePlayerName(name);
-                    if (screen.returnScreen) {
-                      goBackOrNavigate(screen.returnScreen);
-                    } else if (screen.afterConfirm === 'room' && screen.pendingRoomCode) {
-                      enterRoom(screen.pendingRoomCode);
-                    } else {
-                      navigateScreen({ kind: 'mode' });
+              <RadialWovenBackground theme={resolvedTheme} />
+            </div>
+
+            {selectedManifest.backdropClass && (
+              <div
+                aria-hidden="true"
+                className={`fixed inset-0 pointer-events-none ${selectedManifest.backdropClass} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${insideGameTheme ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+                  }`}
+              />
+            )}
+
+            {/* Persistent Top Bar */}
+            <PlatformTopBar
+              profile={profile}
+              currentStep={breadcrumbKey}
+              inRoom={inRoomSetup}
+              roomCode={activeRoomCode}
+              onGoHome={leaveRoomAndGoHome}
+              onEditIdentity={() => setShowIdentityModal(true)}
+              onOpenQuickSettings={() => setShowQuickSettings(true)}
+              insideGameTheme={insideGameTheme}
+            />
+
+            {/* Main Wizard Body */}
+            <main
+              ref={roomAreaRef}
+              onContextMenu={(e) => {
+                if (!inRoomSetup) return;
+                e.preventDefault();
+                openLobbyReactionAt(e.clientX, e.clientY);
+              }}
+              onTouchStart={(e) => {
+                if (!inRoomSetup || e.touches.length !== 1) return;
+                const target = e.target as HTMLElement | null;
+                if (target?.closest('input, textarea, select')) return;
+                const t = e.touches[0];
+                const cx = t.clientX;
+                const cy = t.clientY;
+                longPressTimerRef.current = window.setTimeout(() => {
+                  openLobbyReactionAt(cx, cy);
+                }, 480);
+              }}
+              onTouchMove={() => {
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                  longPressTimerRef.current = null;
+                }
+              }}
+              onTouchEnd={() => {
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                  longPressTimerRef.current = null;
+                }
+              }}
+              onTouchCancel={() => {
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                  longPressTimerRef.current = null;
+                }
+              }}
+              className={`relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5 ${inRoomSetup ? 'no-touch-select' : ''
+                }`}
+            >
+              {/* Room Spatial Reaction Overlay (covers all room steps cleanly via right-click/long-press/React btn) */}
+              {inRoomSetup && (
+                <BoardReactionsOverlay
+                  reactions={reactions}
+                  onSubmitReaction={handleSendReaction}
+                  defaultScope="board-normalized"
+                  externalPickerRequest={lobbyPickerRequest}
+                  externalPickMode={roomPickMode}
+                  onExternalPickModeChange={setRoomPickMode}
+                  hideTriggerButton
+                />
+              )}
+
+              {/* Room Banner when in an Online Room */}
+              {inRoomSetup && activeRoomCode && (
+                <RoomBanner
+                  mpManager={mpManager}
+                  roomCode={activeRoomCode}
+                  connectedPeers={connectedPeers}
+                  isHost={isHost}
+                  hostPeerId={hostPeerId}
+                  reactionPickMode={roomPickMode}
+                  onToggleReactionPickMode={() => setRoomPickMode((v) => !v)}
+                  onTransferHost={(pid) => mpManager.transferHost(pid)}
+                  onLeaveRoom={leaveRoomAndGoHome}
+                  insideGameTheme={insideGameTheme}
+                />
+              )}
+
+              <div
+                key={stepTransitionKey}
+                className={`${navDirection === 'back' ? 'play-step-back' : 'play-step-forward'
+                  } flex-1 flex flex-col`}
+              >
+                {/* Step 1: Identity */}
+                {screen.kind === 'identity' && (
+                  <IdentityStep
+                    initialName={profile.displayName}
+                    pendingRoomCode={screen.pendingRoomCode}
+                    onBack={
+                      screen.returnScreen
+                        ? () => goBackOrNavigate(screen.returnScreen!)
+                        : undefined
                     }
-                  }}
-                />
-              )}
+                    onSubmitName={(name) => {
+                      handleUpdatePlayerName(name);
+                      if (screen.returnScreen) {
+                        goBackOrNavigate(screen.returnScreen);
+                      } else if (screen.afterConfirm === 'room' && screen.pendingRoomCode) {
+                        enterRoom(screen.pendingRoomCode);
+                      } else {
+                        navigateScreen({ kind: 'mode' });
+                      }
+                    }}
+                  />
+                )}
 
-              {/* Step 2: Mode Selection */}
-              {screen.kind === 'mode' && (
-                <ModeStep
-                  unfinishedSaves={unfinishedSaves}
-                  totalSavesCount={saves.length}
-                  onChooseLocal={() =>
-                    navigateScreen({ kind: 'setup', playMode: 'local', step: 'game' })
-                  }
-                  onChooseOnline={() => navigateScreen({ kind: 'room-entry' })}
-                  onResumeSave={(s) => void handleResumeFromAnySave(s)}
-                  onDeleteSave={(id) =>
-                    void saveRepository.deleteSave(id).then(refreshPersistence)
-                  }
-                  onOpenSaveManager={() => setShowSaveManager(true)}
-                />
-              )}
+                {/* Step 2: Mode Selection */}
+                {screen.kind === 'mode' && (
+                  <ModeStep
+                    unfinishedSaves={unfinishedSaves}
+                    totalSavesCount={saves.length}
+                    onChooseLocal={() =>
+                      navigateScreen({ kind: 'setup', playMode: 'local', step: 'game' })
+                    }
+                    onChooseOnline={() => navigateScreen({ kind: 'room-entry' })}
+                    onResumeSave={(s) => void handleResumeFromAnySave(s)}
+                    onDeleteSave={(id) =>
+                      void saveRepository.deleteSave(id).then(refreshPersistence)
+                    }
+                    onOpenSaveManager={() => setShowSaveManager(true)}
+                  />
+                )}
 
-              {/* Step 3 (Online only): Create or Join Room */}
-              {screen.kind === 'room-entry' && (
-                <RoomEntryStep
-                  recentRooms={recentRooms}
-                  onCreateRoom={() => enterRoom()}
-                  onJoinRoom={(code) => enterRoom(code)}
-                  onDeleteRoomHistory={(code) =>
-                    void saveRepository.deleteRoomHistory(code).then(refreshPersistence)
-                  }
-                  onBack={() => goBackOrNavigate({ kind: 'mode' })}
-                />
-              )}
+                {/* Step 3 (Online only): Create or Join Room */}
+                {screen.kind === 'room-entry' && (
+                  <RoomEntryStep
+                    recentRooms={recentRooms}
+                    onCreateRoom={() => enterRoom()}
+                    onJoinRoom={(code) => enterRoom(code)}
+                    onDeleteRoomHistory={(code) =>
+                      void saveRepository.deleteRoomHistory(code).then(refreshPersistence)
+                    }
+                    onBack={() => goBackOrNavigate({ kind: 'mode' })}
+                  />
+                )}
 
-              {/* Step 4: Game Selection */}
-              {screen.kind === 'setup' && screen.step === 'game' && (
-                <GamePickerStep
-                  selectedGameId={selectedGameId}
-                  canSelect={isHost}
-                  onSelectGame={(gid) => {
-                    setSelectedGameId(gid);
-                    const m = getGameManifest(gid);
-                    if (screen.playMode === 'local') {
-                      const savedPlayers = savedPlayersByGameRef.current[gid];
-                      if (savedPlayers && savedPlayers.length >= (m?.minPlayers ?? 2)) {
-                        const clamped = m ? savedPlayers.slice(0, m.maxPlayers) : savedPlayers;
-                        setPlayers(
-                          clamped.map((p, idx) =>
-                            idx === 0 && !p.isAI ? { ...p, name: profile.displayName } : p
-                          )
-                        );
+                {/* Step 4: Game Selection */}
+                {screen.kind === 'setup' && screen.step === 'game' && (
+                  <GamePickerStep
+                    selectedGameId={selectedGameId}
+                    canSelect={isHost}
+                    onSelectGame={(gid) => {
+                      setSelectedGameId(gid);
+                      const m = getGameManifest(gid);
+                      if (screen.playMode === 'local') {
+                        const savedPlayers = savedPlayersByGameRef.current[gid];
+                        if (savedPlayers && savedPlayers.length >= (m?.minPlayers ?? 2)) {
+                          const clamped = m ? savedPlayers.slice(0, m.maxPlayers) : savedPlayers;
+                          setPlayers(
+                            clamped.map((p, idx) =>
+                              idx === 0 && !p.isAI ? { ...p, name: profile.displayName } : p
+                            )
+                          );
+                        } else if (m && players.length > m.maxPlayers) {
+                          setPlayers((prev) => prev.slice(0, m.maxPlayers));
+                        }
                       } else if (m && players.length > m.maxPlayers) {
                         setPlayers((prev) => prev.slice(0, m.maxPlayers));
                       }
-                    } else if (m && players.length > m.maxPlayers) {
-                      setPlayers((prev) => prev.slice(0, m.maxPlayers));
-                    }
-                    navigateScreen(
-                      {
-                        kind: 'setup',
-                        playMode: screen.playMode,
-                        roomCode: screen.roomCode,
-                        step: 'options',
-                      },
-                      gid
-                    );
-                  }}
-                  onBack={
-                    screen.playMode === 'local'
-                      ? () => goBackOrNavigate({ kind: 'mode' })
-                      : () => {
+                      navigateScreen(
+                        {
+                          kind: 'setup',
+                          playMode: screen.playMode,
+                          roomCode: screen.roomCode,
+                          step: 'options',
+                        },
+                        gid
+                      );
+                    }}
+                    onBack={
+                      screen.playMode === 'local'
+                        ? () => goBackOrNavigate({ kind: 'mode' })
+                        : () => {
                           voluntarySpectatorsRef.current.clear();
                           if (mpManager.roomCode) {
                             mpManager.leaveRoom();
@@ -1726,74 +1746,74 @@ export const App: React.FC = () => {
                           setActiveSave(null);
                           goBackOrNavigate({ kind: 'room-entry' });
                         }
-                  }
-                />
-              )}
+                    }
+                  />
+                )}
 
-              {/* Step 5: Game-Specific Options / Expansions (Inside Game's Own Theme!) */}
-              {screen.kind === 'setup' && screen.step === 'options' && (
-                <GameOptionsStep
-                  manifest={selectedManifest}
-                  gameConfig={gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig}
-                  onChangeGameConfig={(cfg) => {
-                    setGameConfigs((prev) => ({ ...prev, [selectedGameId]: cfg }));
-                    const strippedPlayers = stripOwnerPeerIds(players);
-                    savedPlayersByGameRef.current[selectedGameId] = strippedPlayers;
-                    void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: strippedPlayers,
-                      config: cfg,
-                    });
-                  }}
-                  isHost={isHost}
-                  onBack={() =>
-                    goBackOrNavigate({
-                      kind: 'setup',
-                      playMode: screen.playMode,
-                      roomCode: screen.roomCode,
-                      step: 'game',
-                    })
-                  }
-                  onNext={() =>
-                    navigateScreen({
-                      kind: 'setup',
-                      playMode: screen.playMode,
-                      roomCode: screen.roomCode,
-                      step: 'players',
-                    })
-                  }
-                  renderGameSetupOptions={({ gameId, config, onChangeConfig, readOnly }) => {
-                    const SetupOptions = getGameModule(gameId)?.LazySetupOptions;
-                    if (!SetupOptions) return null;
-                    return (
-                      <Suspense
-                        fallback={
-                          <div className="text-sm game-text-muted">{tp('options.loading')}</div>
-                        }
-                      >
-                        <SetupOptions
-                          config={config}
-                          onChangeConfig={(c) => onChangeConfig(c)}
-                          readOnly={readOnly}
-                        />
-                      </Suspense>
-                    );
-                  }}
-                />
-              )}
+                {/* Step 5: Game-Specific Options / Expansions (Inside Game's Own Theme!) */}
+                {screen.kind === 'setup' && screen.step === 'options' && (
+                  <GameOptionsStep
+                    manifest={selectedManifest}
+                    gameConfig={gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig}
+                    onChangeGameConfig={(cfg) => {
+                      setGameConfigs((prev) => ({ ...prev, [selectedGameId]: cfg }));
+                      const strippedPlayers = stripOwnerPeerIds(players);
+                      savedPlayersByGameRef.current[selectedGameId] = strippedPlayers;
+                      void saveRepository.saveGamePreferences(selectedGameId, {
+                        players: strippedPlayers,
+                        config: cfg,
+                      });
+                    }}
+                    isHost={isHost}
+                    onBack={() =>
+                      goBackOrNavigate({
+                        kind: 'setup',
+                        playMode: screen.playMode,
+                        roomCode: screen.roomCode,
+                        step: 'game',
+                      })
+                    }
+                    onNext={() =>
+                      navigateScreen({
+                        kind: 'setup',
+                        playMode: screen.playMode,
+                        roomCode: screen.roomCode,
+                        step: 'players',
+                      })
+                    }
+                    renderGameSetupOptions={({ gameId, config, onChangeConfig, readOnly }) => {
+                      const SetupOptions = getGameModule(gameId)?.LazySetupOptions;
+                      if (!SetupOptions) return null;
+                      return (
+                        <Suspense
+                          fallback={
+                            <div className="text-sm game-text-muted">{tp('options.loading')}</div>
+                          }
+                        >
+                          <SetupOptions
+                            config={config}
+                            onChangeConfig={(c) => onChangeConfig(c)}
+                            readOnly={readOnly}
+                          />
+                        </Suspense>
+                      );
+                    }}
+                  />
+                )}
 
-              {/* Step 6: Players & Bots (Inside Game's Own Theme!) */}
-              {screen.kind === 'setup' && screen.step === 'players' && (
-                <PlayersStep
-                  manifest={selectedManifest}
-                  isOnlineRoom={inRoomSetup}
-                  isHost={isHost}
-                  localPeerId={mpManager.localPeer.peerId}
-                  localPlayerName={mpManager.localPeer.playerName}
-                  connectedPeers={connectedPeers}
-                  players={players}
-                  onChangePlayers={(next) => {
-                    const enriched = inRoomSetup
-                      ? next.map((p) => {
+                {/* Step 6: Players & Bots (Inside Game's Own Theme!) */}
+                {screen.kind === 'setup' && screen.step === 'players' && (
+                  <PlayersStep
+                    manifest={selectedManifest}
+                    isOnlineRoom={inRoomSetup}
+                    isHost={isHost}
+                    localPeerId={mpManager.localPeer.peerId}
+                    localPlayerName={mpManager.localPeer.playerName}
+                    connectedPeers={connectedPeers}
+                    players={players}
+                    onChangePlayers={(next) => {
+                      const enriched = inRoomSetup
+                        ? next.map((p) => {
                           if (p.isAI || !p.ownerPeerId) {
                             return { ...p, ownerPeerId: undefined, ownerClientId: undefined };
                           }
@@ -1806,159 +1826,159 @@ export const App: React.FC = () => {
                             ownerClientId: clientId ?? p.ownerClientId,
                           };
                         })
-                      : next;
-                    if (inRoomSetup) {
-                      const prevAssigned = new Set(
-                        players.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
-                      );
-                      const nextAssigned = new Set(
-                        enriched.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
-                      );
-                      for (const pid of prevAssigned) {
-                        if (!nextAssigned.has(pid)) {
-                          voluntarySpectatorsRef.current.add(pid);
+                        : next;
+                      if (inRoomSetup) {
+                        const prevAssigned = new Set(
+                          players.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
+                        );
+                        const nextAssigned = new Set(
+                          enriched.filter((p) => !p.isAI && p.ownerPeerId).map((p) => p.ownerPeerId as string)
+                        );
+                        for (const pid of prevAssigned) {
+                          if (!nextAssigned.has(pid)) {
+                            voluntarySpectatorsRef.current.add(pid);
+                          }
+                        }
+                        for (const pid of nextAssigned) {
+                          voluntarySpectatorsRef.current.delete(pid);
                         }
                       }
-                      for (const pid of nextAssigned) {
-                        voluntarySpectatorsRef.current.delete(pid);
-                      }
+                      const stripped = stripOwnerPeerIds(enriched);
+                      savedPlayersByGameRef.current[selectedGameId] = stripped;
+                      setPlayers(enriched);
+                      void saveRepository.saveGamePreferences(selectedGameId, {
+                        players: stripped,
+                        config: gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig,
+                      });
+                    }}
+                    onRequestPickColor={(color) =>
+                      mpManager.sendGuestSeatAction({ kind: 'pick-color', color })
                     }
-                    const stripped = stripOwnerPeerIds(enriched);
-                    savedPlayersByGameRef.current[selectedGameId] = stripped;
-                    setPlayers(enriched);
-                    void saveRepository.saveGamePreferences(selectedGameId, {
-                      players: stripped,
-                      config: gameConfigs[selectedGameId] ?? selectedManifest.defaultConfig,
-                    });
-                  }}
-                  onRequestPickColor={(color) =>
-                    mpManager.sendGuestSeatAction({ kind: 'pick-color', color })
-                  }
-                  onRequestSpectate={() => mpManager.sendGuestSeatAction({ kind: 'spectate' })}
-                  onRequestJoinSeat={() => mpManager.sendGuestSeatAction({ kind: 'join-seat' })}
-                  aiPresets={aiPresetsByGame[selectedGameId]}
-                  autosave={currentAutosave}
-                  onResumeAutosave={(s) => void handleResumeFromAnySave(s)}
-                  onBack={() =>
-                    goBackOrNavigate({
-                      kind: 'setup',
-                      playMode: screen.playMode,
-                      roomCode: screen.roomCode,
-                      step: 'options',
-                    })
-                  }
-                  onStartGame={() =>
-                    void attemptStartNewGame(
-                      selectedGameId,
-                      inRoomSetup ? 'webrtc' : 'local',
-                      activeRoomCode,
-                      players
-                    )
-                  }
-                />
-              )}
-            </div>
-          </main>
-        </div>
-      )}
+                    onRequestSpectate={() => mpManager.sendGuestSeatAction({ kind: 'spectate' })}
+                    onRequestJoinSeat={() => mpManager.sendGuestSeatAction({ kind: 'join-seat' })}
+                    aiPresets={aiPresetsByGame[selectedGameId]}
+                    autosave={currentAutosave}
+                    onResumeAutosave={(s) => void handleResumeFromAnySave(s)}
+                    onBack={() =>
+                      goBackOrNavigate({
+                        kind: 'setup',
+                        playMode: screen.playMode,
+                        roomCode: screen.roomCode,
+                        step: 'options',
+                      })
+                    }
+                    onStartGame={() =>
+                      void attemptStartNewGame(
+                        selectedGameId,
+                        inRoomSetup ? 'webrtc' : 'local',
+                        activeRoomCode,
+                        players
+                      )
+                    }
+                  />
+                )}
+              </div>
+            </main>
+          </div>
+        )}
 
-      {/* Unified Quick Settings Modal (Platform Shell & Game Lobby) */}
-      {showQuickSettings && !activeSave && (
-        <QuickSettingsModal
-          title={
-            insideGameTheme
-              ? tp('settings.gameTitle', {
+        {/* Unified Quick Settings Modal (Platform Shell & Game Lobby) */}
+        {showQuickSettings && !activeSave && (
+          <QuickSettingsModal
+            title={
+              insideGameTheme
+                ? tp('settings.gameTitle', {
                   title: resolveLocalizedText(selectedManifest.title, i18nState.locale),
                 })
-              : tp('settings.title')
-          }
-          variant={insideGameTheme ? 'game' : 'platform'}
-          themePreference={themePreference}
-          onChangeTheme={setThemePreference}
-          sfxOn={sfxOn}
-          onToggleSfx={handleToggleSfx}
-          musicOn={musicOn}
-          onToggleMusic={handleToggleMusic}
-          canInstallPwa={Boolean(deferredInstallPrompt)}
-          onInstallPwa={handleInstallPwa}
-          savesCount={saves.length}
-          onOpenSaveManager={() => setShowSaveManager(true)}
-          onClose={() => setShowQuickSettings(false)}
-        />
-      )}
+                : tp('settings.title')
+            }
+            variant={insideGameTheme ? 'game' : 'platform'}
+            themePreference={themePreference}
+            onChangeTheme={setThemePreference}
+            sfxOn={sfxOn}
+            onToggleSfx={handleToggleSfx}
+            musicOn={musicOn}
+            onToggleMusic={handleToggleMusic}
+            canInstallPwa={Boolean(deferredInstallPrompt)}
+            onInstallPwa={handleInstallPwa}
+            savesCount={saves.length}
+            onOpenSaveManager={() => setShowSaveManager(true)}
+            onClose={() => setShowQuickSettings(false)}
+          />
+        )}
 
-      {/* Player Identity Edit Modal */}
-      {showIdentityModal && !activeSave && (
-        <IdentityModal
-          variant={insideGameTheme ? 'game' : 'platform'}
-          initialName={profile.displayName}
-          onSubmitName={(name) => {
-            handleUpdatePlayerName(name);
-            setShowIdentityModal(false);
-          }}
-          onClose={() => setShowIdentityModal(false)}
-        />
-      )}
+        {/* Player Identity Edit Modal */}
+        {showIdentityModal && !activeSave && (
+          <IdentityModal
+            variant={insideGameTheme ? 'game' : 'platform'}
+            initialName={profile.displayName}
+            onSubmitName={(name) => {
+              handleUpdatePlayerName(name);
+              setShowIdentityModal(false);
+            }}
+            onClose={() => setShowIdentityModal(false)}
+          />
+        )}
 
-      {/* Save Manager Modal */}
-      {showSaveManager && (
-        <SaveManagerModal
-          saves={saves}
-          activeRoomContext={
-            inRoomSetup && activeRoomCode
-              ? {
+        {/* Save Manager Modal */}
+        {showSaveManager && (
+          <SaveManagerModal
+            saves={saves}
+            activeRoomContext={
+              inRoomSetup && activeRoomCode
+                ? {
                   roomCode: activeRoomCode,
                   isHost,
                   connectedCount: connectedPeers.length + 1,
                 }
-              : null
-          }
-          initialGameFilter={screen.kind === 'setup' ? selectedGameId : 'all'}
-          onResumeLocal={(s) => void handleResumeFromAnySave(s, { forceLocal: true })}
-          onJoinRoom={(roomCode) => {
-            setShowSaveManager(false);
-            enterRoom(roomCode);
-          }}
-          onResumeInRoom={(s) => void handleResumeFromAnySave(s)}
-          onRename={async (id, newName) => {
-            await saveRepository.renameSave(id, newName);
-            await refreshPersistence();
-          }}
-          onDelete={async (id) => {
-            await saveRepository.deleteSave(id);
-            await refreshPersistence();
-          }}
-          onClose={() => setShowSaveManager(false)}
-        />
-      )}
+                : null
+            }
+            initialGameFilter={screen.kind === 'setup' ? selectedGameId : 'all'}
+            onResumeLocal={(s) => void handleResumeFromAnySave(s, { forceLocal: true })}
+            onJoinRoom={(roomCode) => {
+              setShowSaveManager(false);
+              enterRoom(roomCode);
+            }}
+            onResumeInRoom={(s) => void handleResumeFromAnySave(s)}
+            onRename={async (id, newName) => {
+              await saveRepository.renameSave(id, newName);
+              await refreshPersistence();
+            }}
+            onDelete={async (id) => {
+              await saveRepository.deleteSave(id);
+              await refreshPersistence();
+            }}
+            onClose={() => setShowSaveManager(false)}
+          />
+        )}
 
-      {/* Autosave Overwrite Protection Modal */}
-      {autosaveConflict && (
-        <AutosaveConflictModal
-          existingAutosave={autosaveConflict.existingAutosave}
-          gameTitle={autosaveConflict.gameTitle}
-          onSaveToManualAndProceed={async (manualName) => {
-            await saveRepository.cloneSaveToManual(
-              autosaveConflict.existingAutosave.id,
-              manualName
-            );
-            const fresh = autosaveConflict.createNewSave();
-            setAutosaveConflict(null);
-            await launchSaveRecord(fresh);
-          }}
-          onOverwriteAndProceed={async () => {
-            const fresh = autosaveConflict.createNewSave();
-            setAutosaveConflict(null);
-            await launchSaveRecord(fresh);
-          }}
-          onResumeExisting={() => {
-            const existing = autosaveConflict.existingAutosave;
-            setAutosaveConflict(null);
-            setActiveSave(existing);
-          }}
-          onCancel={() => setAutosaveConflict(null)}
-        />
-      )}
+        {/* Autosave Overwrite Protection Modal */}
+        {autosaveConflict && (
+          <AutosaveConflictModal
+            existingAutosave={autosaveConflict.existingAutosave}
+            gameTitle={autosaveConflict.gameTitle}
+            onSaveToManualAndProceed={async (manualName) => {
+              await saveRepository.cloneSaveToManual(
+                autosaveConflict.existingAutosave.id,
+                manualName
+              );
+              const fresh = autosaveConflict.createNewSave();
+              setAutosaveConflict(null);
+              await launchSaveRecord(fresh);
+            }}
+            onOverwriteAndProceed={async () => {
+              const fresh = autosaveConflict.createNewSave();
+              setAutosaveConflict(null);
+              await launchSaveRecord(fresh);
+            }}
+            onResumeExisting={() => {
+              const existing = autosaveConflict.existingAutosave;
+              setAutosaveConflict(null);
+              setActiveSave(existing);
+            }}
+            onCancel={() => setAutosaveConflict(null)}
+          />
+        )}
       </PlatformThemeContext.Provider>
     </PlatformI18nContext.Provider>
   );

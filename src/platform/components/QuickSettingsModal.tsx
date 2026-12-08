@@ -77,6 +77,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={resolvedTitle}
+        data-modal-scroll="true"
         className={`rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 play-modal-enter ${
           isGame ? 'game-modal' : 'play-glass'
         }`}

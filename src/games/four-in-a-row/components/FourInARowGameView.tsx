@@ -614,6 +614,7 @@ export const FourInARowGameView: React.FC<FourInARowGameViewProps> = ({
       {/* Main Board Stage */}
       <main
         ref={mainStageRef}
+        data-board-anchor="root"
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();

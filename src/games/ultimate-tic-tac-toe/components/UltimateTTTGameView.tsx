@@ -589,6 +589,7 @@ export const UltimateTTTGameView: React.FC<UltimateTTTGameViewProps> = ({
       {/* Main Board Stage */}
       <main
         ref={mainStageRef}
+        data-board-anchor="root"
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();

@@ -513,6 +513,12 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
 
     const [hoveredPit, setHoveredPit] = useState<number | null>(null);
     const [focusedSlot, setFocusedSlot] = useState<number>(0);
+    const [keyboardActive, setKeyboardActive] = useState<boolean>(
+      () =>
+        typeof document !== 'undefined' &&
+        (document.documentElement.dataset.inputModality === 'keyboard' ||
+          document.documentElement.dataset.inputModality === 'gamepad')
+    );
 
     useEffect(() => {
       if (!canInteract) {
@@ -539,13 +545,17 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
       if (!canInteract || modalOpen) return;
       const onKeyDown = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement | null;
-        if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+        if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
+          setKeyboardActive(true);
+          setHoveredPit(null);
           setFocusedSlot((prev) => (prev - 1 + 6) % 6);
         } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
+          setKeyboardActive(true);
+          setHoveredPit(null);
           setFocusedSlot((prev) => (prev + 1) % 6);
         } else if (e.key === 'Enter' || e.key === ' ') {
           const pit = activeVisualPits[focusedSlot];
@@ -556,6 +566,8 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
         } else if (e.key >= '1' && e.key <= '6') {
           const idx = Number(e.key) - 1;
           const pit = activeVisualPits[idx];
+          setKeyboardActive(true);
+          setHoveredPit(null);
           setFocusedSlot(idx);
           if (pit !== undefined && engine.canSow(pit, currentPlayer.id)) {
             e.preventDefault();
@@ -567,10 +579,17 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
       return () => window.removeEventListener('keydown', onKeyDown);
     }, [canInteract, modalOpen, activeVisualPits, focusedSlot, engine, currentPlayer.id, onSowPit]);
 
+    const focusedPit = activeVisualPits[focusedSlot];
     const activePreviewPit =
       canInteract && hoveredPit !== null && engine.canSow(hoveredPit, currentPlayer.id)
         ? hoveredPit
-        : null;
+        : canInteract &&
+            keyboardActive &&
+            hoveredPit === null &&
+            focusedPit !== undefined &&
+            engine.canSow(focusedPit, currentPlayer.id)
+          ? focusedPit
+          : null;
 
     const hoverPreview = useMemo(() => {
       if (activePreviewPit === null) return null;
@@ -672,6 +691,7 @@ export const MancalaBoard = forwardRef<MancalaBoardHandle, MancalaBoardProps>(
                 }
                 onMouseEnter={() => {
                   if (playable) {
+                    setKeyboardActive(false);
                     setHoveredPit(pitIndex);
                     if (visualIndex !== -1) setFocusedSlot(visualIndex);
                   }

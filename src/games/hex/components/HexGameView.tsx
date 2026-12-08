@@ -424,6 +424,21 @@ export const HexGameView: React.FC<HexGameViewProps> = ({
   const canSwapNow = isLocalHumanTurn && engine.canSwap();
   const reactionsEnabled = save.mode === 'webrtc';
 
+  // Keyboard shortcut 'S' for Swap Rule when eligible
+  useEffect(() => {
+    if (!canSwapNow || showSettingsModal || showRulesModal || reactionPickMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        commitMoveAction(currentPlayer.id, { type: 'SWAP' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canSwapNow, showSettingsModal, showRulesModal, reactionPickMode, commitMoveAction, currentPlayer.id]);
+
   const localOutcome = ((): 'win' | 'loss' | 'neutral' => {
     if (engine.winnerId === null) return 'neutral';
     const localPlayerIds = new Set(
@@ -562,6 +577,7 @@ export const HexGameView: React.FC<HexGameViewProps> = ({
       {/* Main Board Stage */}
       <main
         ref={mainStageRef}
+        data-board-anchor="root"
         onContextMenu={(e) => {
           if (!reactionsEnabled) return;
           e.preventDefault();

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { focusInitialElementIfKeyboardOrGamepad } from './input/spatialNavigation';
 import {
   playDialogClose,
   playDialogOpen,
@@ -44,14 +45,18 @@ function ensureEscapeListener(): void {
   if (typeof window === 'undefined' || escapeListenerBound) return;
   escapeListenerBound = true;
   window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || e.defaultPrevented || stack.length === 0) return;
+    if (e.defaultPrevented || stack.length === 0) return;
+    const isEsc = e.key === 'Escape';
+    const isZ = e.code === 'KeyZ';
+    if (!isEsc && !isZ) return;
+
     const top = stack[stack.length - 1];
     const target = e.target as HTMLElement | null;
-    if (
-      !top.closeOnEscapeInInput &&
+    const inInput = Boolean(
       target &&
-      (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
-    ) {
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
+    );
+    if (inInput && (!isEsc || !top.closeOnEscapeInInput)) {
       return;
     }
     e.preventDefault();
@@ -86,6 +91,7 @@ function unregisterDialogBack(id: number): void {
         playDialogClose();
       }
     }, 20);
+    window.requestAnimationFrame(() => focusInitialElementIfKeyboardOrGamepad());
   } else {
     playDialogClose();
   }
@@ -109,6 +115,10 @@ export function registerDialogBack(
   });
 
   playDialogOpen();
+
+  if (typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => focusInitialElementIfKeyboardOrGamepad());
+  }
 
   if (!guardActive && pendingProgrammaticBacks === 0) {
     pushGuard();

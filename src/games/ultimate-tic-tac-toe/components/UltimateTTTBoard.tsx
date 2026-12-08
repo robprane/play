@@ -34,7 +34,12 @@ export const UltimateTTTBoard: React.FC<UltimateTTTBoardProps> = ({
     boardIndex: 4,
     cellIndex: 4,
   });
-  const [showCursor, setShowCursor] = useState(false);
+  const [showCursor, setShowCursor] = useState(
+    () =>
+      typeof document !== 'undefined' &&
+      (document.documentElement.dataset.inputModality === 'keyboard' ||
+        document.documentElement.dataset.inputModality === 'gamepad')
+  );
 
   // Keep keyboard cursor inside valid active sub-board when forced
   useEffect(() => {

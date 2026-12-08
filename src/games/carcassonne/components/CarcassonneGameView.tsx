@@ -120,6 +120,9 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     place: Place;
     rotation: Direction;
   } | null>(null);
+  const [focusedFollowerConnectorIndex, setFocusedFollowerConnectorIndex] = useState<
+    number | null
+  >(null);
   const [selectedFollowerKind, setSelectedFollowerKind] = useState<FollowerKind>('normal');
   const [festivalReturnMode, setFestivalReturnMode] = useState(false);
   const [highlightedPlayerId, setHighlightedPlayerId] = useState<number | null>(null);
@@ -819,16 +822,38 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!engine || engine.turnPhase !== 'PLACE_FOLLOWER') {
+      setFocusedFollowerConnectorIndex(null);
+      return;
+    }
+    const opts = engine.getFollowerPlacementOptions();
+    if (opts.length > 0 && document.documentElement.dataset.inputModality !== 'pointer') {
+      setFocusedFollowerConnectorIndex((prev) =>
+        prev !== null && opts.some((o) => o.connectorIndex === prev)
+          ? prev
+          : opts[0].connectorIndex
+      );
+    } else {
+      setFocusedFollowerConnectorIndex(null);
+    }
+  }, [engine, version]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!engine || showSettingsModal || showDeckModal || showRulesModal) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+        return;
+      }
       if (
         e.key === 'Escape' &&
         highlightedPlayerId !== null &&
         !pendingPlacement &&
         engine.turnPhase !== 'PLACE_FOLLOWER'
       ) {
+        e.preventDefault();
         setHighlightedPlayerId(null);
         return;
       }
@@ -844,10 +869,6 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
         };
         const vec = arrowVecs[e.key];
         if (vec) {
-          const target = e.target as HTMLElement | null;
-          if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
-            return;
-          }
           const slots = engine.getBorderSlots();
           if (slots.length > 0) {
             e.preventDefault();
@@ -890,7 +911,8 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       }
 
       if (engine.turnPhase === 'PLACE_TILE' && pendingPlacement) {
-        if (e.key === 'r' || e.key === 'R') {
+        if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+          e.preventDefault();
           const slot = engine
             .getBorderSlots()
             .find(
@@ -904,12 +926,65 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
             setPendingPlacement({ place: pendingPlacement.place, rotation: nextRot });
           }
         } else if (e.key === 'Enter') {
+          e.preventDefault();
           handleConfirmTilePlacement(pendingPlacement.place, pendingPlacement.rotation);
         } else if (e.key === 'Escape') {
+          e.preventDefault();
           setPendingPlacement(null);
         }
       } else if (engine.turnPhase === 'PLACE_FOLLOWER') {
-        if (e.key === ' ') {
+        const opts = engine.getFollowerPlacementOptions();
+        if (
+          (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowDown') &&
+          opts.length > 0
+        ) {
+          e.preventDefault();
+          const cycleList: (number | null)[] = [...opts.map((o) => o.connectorIndex), null];
+          const currIdx = cycleList.indexOf(focusedFollowerConnectorIndex);
+          const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+          const nextIdx = currIdx === -1 ? 0 : (currIdx + step + cycleList.length) % cycleList.length;
+          setFocusedFollowerConnectorIndex(cycleList[nextIdx]);
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const opt =
+            focusedFollowerConnectorIndex !== null
+              ? opts.find((o) => o.connectorIndex === focusedFollowerConnectorIndex) ?? null
+              : null;
+          if (opt) {
+            const kindToUse = opt.allowedKinds.includes(selectedFollowerKind)
+              ? selectedFollowerKind
+              : opt.allowedKinds[0];
+            const pid = currPl.id;
+            const tb = engine.turnNumber;
+            if (engine.placeFollower(opt.connectorIndex, kindToUse)) {
+              commitPendingTileAndFollowerMoves(pid, tb, {
+                type: 'PLACE_FOLLOWER',
+                connectorIndex: opt.connectorIndex,
+                kind: kindToUse,
+              });
+              playCarcassonneSound(
+                kindToUse === 'big'
+                  ? 'big_follower_placed'
+                  : kindToUse === 'builder'
+                    ? 'builder_placed'
+                    : kindToUse === 'pig'
+                      ? 'pig_placed'
+                      : 'follower_placed'
+              );
+              bumpVersion();
+            }
+          } else {
+            const pid = currPl.id;
+            const tb = engine.turnNumber;
+            if (engine.skipFollower()) {
+              commitPendingTileAndFollowerMoves(pid, tb, { type: 'SKIP_FOLLOWER' });
+              playCarcassonneSound('turn_finished');
+              bumpVersion();
+            }
+          }
+        } else if (e.key === ' ') {
           e.preventDefault();
           const pid = currPl.id;
           const tb = engine.turnNumber;
@@ -1235,7 +1310,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
       </header>
 
       {/* Main Board Area */}
-      <main className="relative flex-1 w-full overflow-hidden">
+      <main data-board-anchor="root" className="relative flex-1 w-full overflow-hidden">
         <BoardCanvas
           engine={engine}
           version={version}
@@ -1249,6 +1324,7 @@ export const CarcassonneGameView: React.FC<CarcassonneGameViewProps> = ({
           }
           highlightedPlayerId={highlightedPlayerId}
           selectedFollowerKind={selectedFollowerKind}
+          focusedFollowerConnectorIndex={focusedFollowerConnectorIndex}
           festivalReturnMode={festivalReturnMode}
           pendingPlacement={pendingPlacement}
           onSelectSlot={(place, rot) => {

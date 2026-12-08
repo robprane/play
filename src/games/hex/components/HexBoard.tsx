@@ -45,7 +45,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
       if (e.key === 'ArrowUp') {
         e.preventDefault();

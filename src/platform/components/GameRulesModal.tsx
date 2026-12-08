@@ -100,6 +100,7 @@ export const GameRulesModal: React.FC<GameRulesModalProps> = ({
         </div>
 
         <div
+          data-modal-scroll="true"
           data-reaction-scroll-clip="true"
           className="p-4 sm:p-5 overflow-y-auto space-y-5"
         >

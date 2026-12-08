@@ -44,6 +44,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
   const { width: cols, height: rows, popOut } = engine.config;
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [focusedCol, setFocusedCol] = useState<number>(() => Math.floor(cols / 2));
+  const [popOutFocus, setPopOutFocus] = useState(false);
 
   useEffect(() => {
     setFocusedCol((prev) => Math.max(0, Math.min(cols - 1, prev)));
@@ -54,25 +55,49 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
   useEffect(() => {
     if (!canInteract) {
       setHoveredCol(null);
+      setPopOutFocus(false);
+    } else if (!popOut || engine.isGameOver() || !engine.canPopOut(focusedCol, engine.getCurrentPlayer().id)) {
+      setPopOutFocus(false);
     }
-  }, [canInteract, version]);
+  }, [canInteract, version, popOut, engine, focusedCol]);
 
-  // Keyboard navigation for desktop play
+  // Keyboard navigation for desktop & gamepad play
   useEffect(() => {
     if (!canInteract || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && (target.closest('header') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
 
+      const popOutAllowed = popOut && !engine.isGameOver();
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        setFocusedCol((prev) => (prev - 1 + cols) % cols);
+        const nextCol = (focusedCol - 1 + cols) % cols;
+        setFocusedCol(nextCol);
+        if (!popOutAllowed || !engine.canPopOut(nextCol, engine.getCurrentPlayer().id)) {
+          setPopOutFocus(false);
+        }
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        setFocusedCol((prev) => (prev + 1) % cols);
+        const nextCol = (focusedCol + 1) % cols;
+        setFocusedCol(nextCol);
+        if (!popOutAllowed || !engine.canPopOut(nextCol, engine.getCurrentPlayer().id)) {
+          setPopOutFocus(false);
+        }
+      } else if (e.key === 'ArrowDown' || e.key === 'p' || e.key === 'P') {
+        if (popOutAllowed && engine.canPopOut(focusedCol, engine.getCurrentPlayer().id)) {
+          e.preventDefault();
+          setPopOutFocus(e.key === 'ArrowDown' ? true : !popOutFocus);
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (popOutFocus) {
+          e.preventDefault();
+          setPopOutFocus(false);
+        }
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (engine.canDrop(focusedCol)) {
+        if (popOutFocus && popOutAllowed && engine.canPopOut(focusedCol, engine.getCurrentPlayer().id)) {
+          onPopOutDisc(focusedCol);
+        } else if (engine.canDrop(focusedCol)) {
           onDropDisc(focusedCol);
         }
       } else if (e.key >= '1' && e.key <= '9') {
@@ -80,6 +105,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
         if (idx >= 0 && idx < cols) {
           e.preventDefault();
           setFocusedCol(idx);
+          setPopOutFocus(false);
           if (engine.canDrop(idx)) {
             onDropDisc(idx);
           }
@@ -88,7 +114,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [canInteract, modalOpen, cols, focusedCol, engine, onDropDisc]);
+  }, [canInteract, modalOpen, cols, focusedCol, popOut, popOutFocus, engine, onDropDisc, onPopOutDisc]);
 
   const currentPlayer = engine.getCurrentPlayer();
   const activeColor = getPlatformColorMeta(currentPlayer.color);
@@ -116,6 +142,7 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
   const activePreviewCol = hoveredCol ?? (canInteract ? focusedCol : null);
   const showPreview =
     canInteract &&
+    !popOutFocus &&
     activePreviewCol !== null &&
     activePreviewCol >= 0 &&
     activePreviewCol < cols &&
@@ -440,9 +467,9 @@ export const FourInARowBoard: React.FC<FourInARowBoardProps> = ({
                     <circle
                       r="21"
                       fill={activeColor.hex}
-                      fillOpacity="0.28"
-                      stroke={activeColor.hex}
-                      strokeWidth="2.2"
+                      fillOpacity={popOutFocus && focusedCol === c ? '0.48' : '0.28'}
+                      stroke={popOutFocus && focusedCol === c ? '#fde047' : activeColor.hex}
+                      strokeWidth={popOutFocus && focusedCol === c ? '3.6' : '2.2'}
                     />
                     <path
                       d="M0 -8 V7 M-6.5 1.5 L0 8 L6.5 1.5"

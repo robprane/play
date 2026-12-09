@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Download,
   FolderOpen,
@@ -6,6 +6,7 @@ import {
   Monitor,
   Moon,
   Music,
+  Pause,
   Settings,
   Sun,
   Volume2,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PlatformMessageKey, SUPPORTED_LOCALES, useI18n } from '../i18n';
 import { useDialogBackHandler } from '../dialogBackStack';
+import { soundManager } from '../SoundManager';
 import { ThemePreference } from '../theme';
 
 export interface QuickSettingsModalProps {
@@ -63,6 +65,7 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
   const { locale, setLocale, t } = useI18n();
   const isGame = variant !== 'platform';
   const resolvedTitle = title ?? t('settings.title');
+  const [pauseUnfocused, setPauseUnfocused] = useState(() => soundManager.isPauseWhenUnfocused());
 
   useDialogBackHandler(true, onClose);
 
@@ -245,6 +248,26 @@ export const QuickSettingsModal: React.FC<QuickSettingsModalProps> = ({
             >
               <Music className="w-4 h-4 shrink-0" />
               <span>{t(musicOn ? 'settings.musicOn' : 'settings.musicOff')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPauseUnfocused(soundManager.togglePauseWhenUnfocused())}
+              aria-pressed={pauseUnfocused}
+              className={`col-span-2 h-10 px-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap ${
+                isGame
+                  ? pauseUnfocused
+                    ? 'game-accent-card'
+                    : 'game-control game-text-muted'
+                  : pauseUnfocused
+                    ? 'play-accent-pill'
+                    : 'play-chip play-text-muted'
+              }`}
+            >
+              <Pause className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                {t(pauseUnfocused ? 'settings.pauseUnfocusedOn' : 'settings.pauseUnfocusedOff')}
+              </span>
             </button>
           </div>
         </div>

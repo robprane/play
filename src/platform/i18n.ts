@@ -100,6 +100,8 @@ const PLATFORM_MESSAGES_EN = {
   'settings.sfxOff': 'SFX: Off',
   'settings.musicOn': 'Music: On',
   'settings.musicOff': 'Music: Off',
+  'settings.pauseUnfocusedOn': 'Pause music when unfocused: On',
+  'settings.pauseUnfocusedOff': 'Pause music when unfocused: Off',
   'settings.installApp': 'Install App',
   'settings.savedGamesCount': 'Saved Games ({{count}})',
 
@@ -259,6 +261,8 @@ const PLATFORM_MESSAGES_RU: Record<PlatformMessageKey, string> = {
   'settings.sfxOff': 'Эффекты: Выкл',
   'settings.musicOn': 'Музыка: Вкл',
   'settings.musicOff': 'Музыка: Выкл',
+  'settings.pauseUnfocusedOn': 'Пауза музыки без фокуса: Вкл',
+  'settings.pauseUnfocusedOff': 'Пауза музыки без фокуса: Выкл',
   'settings.installApp': 'Установить приложение',
   'settings.savedGamesCount': 'Сохранения ({{count}})',
 

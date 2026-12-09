@@ -2,6 +2,8 @@ import { createTrackBus, TrackBus, triggerVoice } from './synthVoices';
 import { PatternLayer, PatternTrack, TRACK_DEFINITIONS } from './tracks';
 
 const LOOKAHEAD_SEC = 0.15;
+/** Hidden tabs only get ~1s timer ticks, so schedule further ahead to avoid audio gaps. */
+const HIDDEN_LOOKAHEAD_SEC = 2.0;
 const SCHEDULER_INTERVAL_MS = 35;
 
 /**
@@ -127,7 +129,9 @@ export class PatternPlayer {
     if (!ctx || !bus || !track || ctx.state !== 'running') return;
 
     const now = ctx.currentTime;
-    const windowEndCycle = (now + LOOKAHEAD_SEC - this.cycleOriginCtxTime) * track.cps;
+    const lookahead =
+      typeof document !== 'undefined' && document.hidden ? HIDDEN_LOOKAHEAD_SEC : LOOKAHEAD_SEC;
+    const windowEndCycle = (now + lookahead - this.cycleOriginCtxTime) * track.cps;
     if (windowEndCycle <= this.scheduledUpToCycle) return;
 
     const firstCycle = Math.max(0, Math.floor(this.scheduledUpToCycle));

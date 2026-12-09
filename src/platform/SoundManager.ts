@@ -2,6 +2,7 @@ import { PatternPlayer } from './music/PatternPlayer';
 
 const SFX_STORAGE_KEY = 'play_oreki_sfx_v1';
 const MUSIC_STORAGE_KEY = 'play_oreki_music_v1';
+const PAUSE_UNFOCUSED_STORAGE_KEY = 'play_oreki_pause_unfocused_v1';
 
 export const PLATFORM_MENU_MUSIC_URL = 'synth:lobby';
 
@@ -24,6 +25,17 @@ class SoundService {
       return true;
     }
   })();
+  private pauseWhenUnfocused = (() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const saved = window.localStorage.getItem(PAUSE_UNFOCUSED_STORAGE_KEY);
+      return saved === 'false' ? false : true;
+    } catch {
+      return true;
+    }
+  })();
+  /** Set when the page is really being hidden/frozen by the browser (pagehide / freeze). */
+  private hardSuspended = false;
   private musicTrackUrl: string | null = null;
   private musicAudio: HTMLAudioElement | null = null;
   private audioCurrentUrl: string | null = null;
@@ -53,14 +65,14 @@ class SoundService {
       window.addEventListener('keydown', handleFirstGesture, { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          this.handleAppBackgrounded();
+          this.handleAppBackgrounded(false);
         } else {
           this.handleAppForegrounded();
         }
       });
-      window.addEventListener('blur', () => this.handleAppBackgrounded());
-      window.addEventListener('pagehide', () => this.handleAppBackgrounded());
-      document.addEventListener('freeze', () => this.handleAppBackgrounded());
+      window.addEventListener('blur', () => this.handleAppBackgrounded(false));
+      window.addEventListener('pagehide', () => this.handleAppBackgrounded(true));
+      document.addEventListener('freeze', () => this.handleAppBackgrounded(true));
       window.addEventListener('focus', () => this.handleAppForegrounded());
       window.addEventListener('pageshow', () => this.handleAppForegrounded());
     }
@@ -126,8 +138,24 @@ class SoundService {
     }
   }
 
-  private handleAppBackgrounded(): void {
+  /**
+   * Music may keep playing in the background when the user disabled "pause when unfocused",
+   * except when the browser is genuinely suspending the page (pagehide / freeze).
+   */
+  private canPlayMusicNow(): boolean {
+    if (this.hardSuspended) return false;
+    if (!this.pauseWhenUnfocused) return true;
+    return this.isAppActive && (typeof document === 'undefined' || !document.hidden);
+  }
+
+  private handleAppBackgrounded(hard = false): void {
     this.isAppActive = false;
+    if (hard) {
+      this.hardSuspended = true;
+    } else if (!this.pauseWhenUnfocused) {
+      // Keep music running while the site is unfocused; SFX stay gated by isAppActive.
+      return;
+    }
     this.musicOpSeq++;
     this.cancelAudioFade();
     this.pauseSynthMusic();
@@ -144,15 +172,12 @@ class SoundService {
   private handleAppForegrounded(): void {
     if (typeof document !== 'undefined' && document.hidden) return;
     this.isAppActive = true;
+    this.hardSuspended = false;
     if (this.audioCtx && this.audioCtx.state !== 'running') {
       this.audioCtx
         .resume()
         .then(() => {
-          if (
-            this.isAppActive &&
-            (typeof document === 'undefined' || !document.hidden) &&
-            this.musicEnabled
-          ) {
+          if (this.canPlayMusicNow() && this.musicEnabled) {
             this.syncMusicPlayback();
           }
         })
@@ -186,6 +211,7 @@ class SoundService {
   public unlock(): void {
     if (typeof document === 'undefined' || !document.hidden) {
       this.isAppActive = true;
+      this.hardSuspended = false;
     }
 
     try {
@@ -203,11 +229,7 @@ class SoundService {
         ctx
           .resume()
           .then(() => {
-            if (
-              this.musicEnabled &&
-              this.isAppActive &&
-              (typeof document === 'undefined' || !document.hidden)
-            ) {
+            if (this.musicEnabled && this.canPlayMusicNow()) {
               this.syncMusicPlayback();
             }
           })
@@ -228,13 +250,27 @@ class SoundService {
       }
     }
 
-    if (
-      this.musicEnabled &&
-      this.isAppActive &&
-      (typeof document === 'undefined' || !document.hidden)
-    ) {
+    if (this.musicEnabled && this.canPlayMusicNow()) {
       this.syncMusicPlayback();
     }
+  }
+
+  public isPauseWhenUnfocused(): boolean {
+    return this.pauseWhenUnfocused;
+  }
+
+  public setPauseWhenUnfocused(val: boolean): void {
+    this.pauseWhenUnfocused = val;
+    try {
+      window.localStorage.setItem(PAUSE_UNFOCUSED_STORAGE_KEY, String(val));
+    } catch {
+      // ignore storage restrictions
+    }
+  }
+
+  public togglePauseWhenUnfocused(): boolean {
+    this.setPauseWhenUnfocused(!this.pauseWhenUnfocused);
+    return this.pauseWhenUnfocused;
   }
 
   public isSfxEnabled(): boolean {
@@ -334,8 +370,7 @@ class SoundService {
         .resume()
         .then(() => {
           if (
-            this.isAppActive &&
-            (typeof document === 'undefined' || !document.hidden) &&
+            this.canPlayMusicNow() &&
             this.musicEnabled &&
             this.musicTrackUrl === `synth:${presetKey}`
           ) {
@@ -371,7 +406,7 @@ class SoundService {
       return;
     }
 
-    if (!this.isAppActive || (typeof document !== 'undefined' && document.hidden)) {
+    if (!this.canPlayMusicNow()) {
       this.musicOpSeq++;
       this.cancelAudioFade();
       this.pauseSynthMusic();
@@ -452,8 +487,7 @@ class SoundService {
           if (
             seq !== this.musicOpSeq ||
             !this.musicEnabled ||
-            !this.isAppActive ||
-            (typeof document !== 'undefined' && document.hidden) ||
+            !this.canPlayMusicNow() ||
             this.musicTrackUrl !== targetUrl
           ) {
             if (!audio.paused) {

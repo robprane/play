@@ -252,6 +252,9 @@ export function installGlobalUiSoundListeners(): () => void {
   };
 
   const onClick = (e: MouseEvent) => {
+    // NOTE: registered in the CAPTURE phase so React handlers that call stopPropagation()
+    // (dialog containers, nested buttons) or re-render the clicked node cannot swallow the sound.
+    // That also means aria-pressed / data-ui-toggle still hold their PRE-click value here.
     if (nowMs() - lastSpecificSoundAt < 95) return;
 
     const el = (e.target as HTMLElement | null)?.closest?.(INTERACTIVE_SELECTOR) as HTMLElement | null;
@@ -277,28 +280,16 @@ export function installGlobalUiSoundListeners(): () => void {
         playToggleOn();
         return;
       }
-      const prev = preClickToggleState.get(el);
-      if (prev !== undefined) {
-        if (prev === 'true') playToggleOff();
-        else playToggleOn();
-      } else {
-        const curr = el.getAttribute('aria-pressed');
-        if (curr === 'true') playToggleOn();
-        else playToggleOff();
-      }
+      const prev = preClickToggleState.get(el) ?? el.getAttribute('aria-pressed');
+      if (prev === 'true') playToggleOff();
+      else playToggleOn();
       return;
     }
 
     if (el.hasAttribute('data-ui-toggle')) {
-      const prev = preClickToggleState.get(el);
-      if (prev !== undefined) {
-        if (prev === 'on' || prev === 'true') playToggleOff();
-        else playToggleOn();
-      } else {
-        const curr = el.getAttribute('data-ui-toggle');
-        if (curr === 'on' || curr === 'true') playToggleOn();
-        else playToggleOff();
-      }
+      const prev = preClickToggleState.get(el) ?? el.getAttribute('data-ui-toggle');
+      if (prev === 'on' || prev === 'true') playToggleOff();
+      else playToggleOn();
       return;
     }
 
@@ -307,11 +298,11 @@ export function installGlobalUiSoundListeners(): () => void {
 
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('keydown', onKeyDown, true);
-  document.addEventListener('click', onClick, false);
+  document.addEventListener('click', onClick, true);
 
   return () => {
     document.removeEventListener('pointerdown', onPointerDown, true);
     document.removeEventListener('keydown', onKeyDown, true);
-    document.removeEventListener('click', onClick, false);
+    document.removeEventListener('click', onClick, true);
   };
 }

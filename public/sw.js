@@ -1,4 +1,4 @@
-const CACHE_NAME = 'play-oreki-v36';
+const CACHE_NAME = 'play-oreki-v37';
 const CORE_SHELL = [
   '/',
   '/manifest.webmanifest?v=4',
